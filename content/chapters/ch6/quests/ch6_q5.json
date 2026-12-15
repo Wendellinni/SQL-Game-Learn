@@ -1,0 +1,447 @@
+{
+  "id": "ch6_q5",
+  "chapter_id": "ch6",
+  "title": "The Mirror Bond",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "self_join"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The doorway's two faces speak in turn. 'A table may join itself,' says one. 'And two lists may meet in full,' says the other."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Mentors are heroes too. The heroes table points at *itself*. To name a hero's mentor, you join heroes to heroes."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Then two rarer spells: FULL JOIN, which keeps both sides, and CROSS JOIN, which pairs everything with everything."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Mirrors, full circles, every pairing. You have every kind of join now."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One curse remains on this bridge. It makes totals lie. Tomorrow we break it."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q5_l1",
+      "title": "Self-joins",
+      "body": "`heroes.mentor_id` holds another hero's `hero_id`. To show the mentor's name, join heroes to itself with **two different aliases**:\n\n```sql\nSELECT h.name AS hero, m.name AS mentor\nFROM heroes AS h\nJOIN heroes AS m ON m.hero_id = h.mentor_id;\n```\n\nThink of `h` and `m` as two copies of the same table: one playing *apprentice*, one playing *mentor*. Use LEFT JOIN to keep heroes with no mentor.",
+      "examples": [
+        {
+          "sql": "SELECT h.name AS hero, m.name AS mentor FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id ORDER BY hero;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Heroes and their mentors"
+        }
+      ],
+      "excel_bridge": "Like an employee sheet with a ManagerID column, where you XLOOKUP the manager's name from the same sheet. Power BI handles this with `PATH()` functions."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c1",
+      "title": "Masters and apprentices",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Name each hero who has a mentor, beside their mentor's name."
+        }
+      ],
+      "task": "Return the hero's name as **hero** and their mentor's name as **mentor**, only for heroes with a mentor. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "self_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, m.name AS mentor FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Join heroes to heroes, with two aliases.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The apprentice's `mentor_id` matches the mentor's `hero_id`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Two aliases turn one table into two roles. An inner join keeps only heroes whose mentor_id matches.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c2",
+      "title": "Apprentice counts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many apprentices has each mentor taught?"
+        }
+      ],
+      "task": "Return each mentor's name as **mentor** and their number of apprentices as **apprentices**. Sort by **apprentices** highest first, then **mentor**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "self_join",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT m.name AS mentor, COUNT(*) AS apprentices FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id GROUP BY m.name ORDER BY apprentices DESC, mentor;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same self-join, then group by the mentor.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`GROUP BY m.name`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... GROUP BY m.name ORDER BY apprentices DESC, mentor;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "After the self-join, each row is one apprentice-mentor pair. Grouping by mentor counts apprentices.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c3",
+      "title": "The great mentors",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A wise mentor is far ahead of their student. Find every pairing where the mentor is at least 12 levels above the apprentice."
+        }
+      ],
+      "task": "Return the hero's name as **hero**, their `level` as **hero_level**, the mentor's name as **mentor**, the mentor's level as **mentor_level**, and the difference (mentor minus hero) as **gap**, where the gap is **at least 12**. Sort by **gap** highest first, then **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "self_join",
+        "where_compare"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, h.level AS hero_level, m.name AS mentor, m.level AS mentor_level, m.level - h.level AS gap FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id WHERE m.level - h.level >= 12 ORDER BY gap DESC, hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Self-join, then compare columns from the two copies.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE m.level - h.level >= 12`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT h.name AS hero, h.level AS hero_level, m.name AS mentor, m.level AS mentor_level, m.level - h.level AS gap FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id WHERE m.level - h.level >= 12 ORDER BY gap DESC, hero;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A self-join puts two rows of the same table side by side, so you can compare them. The same pattern finds employees who earn more than their managers, a classic interview question.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch6_q5_l2",
+      "title": "FULL JOIN and CROSS JOIN",
+      "body": "- `FULL JOIN` keeps **all rows from both sides**, with NULLs wherever there's no match. It's good for reconciling two lists.\n- `CROSS JOIN` pairs **every** row of A with **every** row of B (rows A × rows B). It has no ON clause. Use it to build grids and combinations, and use it carefully.\n\n```sql\nSELECT m.name AS monster, b.monster_name AS bounty_for, b.bounty_gold\nFROM monsters AS m\nFULL JOIN bounties AS b ON b.monster_name = m.name;\n```\n\nThat shows monsters without bounties *and* bounties for monsters not in the bestiary.",
+      "examples": [
+        {
+          "sql": "SELECT m.name AS monster, b.monster_name AS bounty_for, b.bounty_gold FROM monsters AS m FULL JOIN bounties AS b ON b.monster_name = m.name ORDER BY monster, bounty_for;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Reconciling two lists"
+        },
+        {
+          "sql": "SELECT g.name AS guild, d.name AS dungeon FROM guilds AS g CROSS JOIN dungeons AS d ORDER BY guild, dungeon LIMIT 12;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Every guild × every dungeon"
+        }
+      ],
+      "excel_bridge": "FULL JOIN is Power Query's **Full Outer** merge. CROSS JOIN is like adding a custom column that holds a whole table and then expanding it: every combination."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c4",
+      "title": "The bounty reconciliation",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The bounty board and the bestiary disagree. Show both lists side by side: every monster, every bounty, matched where possible."
+        }
+      ],
+      "task": "FULL JOIN `monsters` and `bounties` on the monster's name. Return `m.name` as **monster**, `b.monster_name` as **bounty_for** and `bounty_gold`. Sort by **monster** (NULLs last), then **bounty_for**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT m.name AS monster, b.monster_name AS bounty_for, b.bounty_gold FROM monsters AS m FULL JOIN bounties AS b ON b.monster_name = m.name ORDER BY monster, bounty_for;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Neither list is the \"main\" one, so keep both.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`FROM monsters AS m FULL JOIN bounties AS b ON b.monster_name = m.name`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY monster, bounty_for;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "FULL JOIN keeps monsters with no bounty (bounty columns NULL) and bounties with no known monster (monster NULL). This is how you reconcile two ledgers.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c5",
+      "title": "The patrol grid",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Council wants a patrol roster: every guild paired with every dungeon of depth 5 or deeper."
+        }
+      ],
+      "task": "Return every combination of a guild's name (**guild**) and a dungeon's name (**dungeon**) for dungeons with `depth` **5 or more**. Sort by **guild**, then **dungeon**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, d.name AS dungeon FROM guilds AS g CROSS JOIN dungeons AS d WHERE d.depth >= 5 ORDER BY guild, dungeon;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Every guild with every deep dungeon: a CROSS JOIN.",
+          "xp_cost": 3
+        },
+        {
+          "text": "CROSS JOIN has no ON. Filter the dungeons with WHERE.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`FROM guilds AS g CROSS JOIN dungeons AS d WHERE d.depth >= 5`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "7 guilds × 3 deep dungeons = 21 rows. CROSS JOIN builds the grid and WHERE trims it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c6",
+      "title": "Echo: Hero labels",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Workshop: label each hero *Name (class)*, in capitals for the class."
+        }
+      ],
+      "task": "From `heroes`, return one column **label** like `Aldric Vane (WARRIOR)`. Sort by **label**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "string_functions"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name || ' (' || UPPER(class) || ')' AS label FROM heroes ORDER BY label;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Concatenate with ||, and UPPER the class.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`name || ' (' || UPPER(class) || ')'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name || ' (' || UPPER(class) || ')' AS label FROM heroes ORDER BY label;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Concatenation plus a function.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q5_c7",
+      "title": "Riddle: Guildmates in mentorship",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A mentorship is *sworn* when mentor and apprentice share a guild. List every sworn pair, with the guild's name."
+        }
+      ],
+      "task": "Return the apprentice's name as **hero**, the mentor's name as **mentor** and their shared guild's name as **guild**, for pairs where both belong to the **same** guild. Sort by **guild**, then **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "self_join",
+        "multi_join"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, m.name AS mentor, g.name AS guild FROM heroes AS h JOIN heroes AS m ON m.hero_id = h.mentor_id JOIN guilds AS g ON g.guild_id = h.guild_id WHERE h.guild_id = m.guild_id ORDER BY guild, hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Self-join for the mentor, then a third join for the guild name.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Compare the two guild_ids: `h.guild_id = m.guild_id`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... JOIN guilds AS g ON g.guild_id = h.guild_id WHERE h.guild_id = m.guild_id ORDER BY guild, hero;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Three joins over two tables: heroes twice, guilds once. Comparing h.guild_id to m.guild_id finds the matching pairs, and NULL guilds never compare equal, so the unguilded drop out.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

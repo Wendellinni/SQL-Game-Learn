@@ -49,6 +49,16 @@
         "y": 0.42
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch6",
+      "title": "The Bridge of Bonds",
+      "topic_line": "JOINs",
+      "map_position": {
+        "x": 0.66,
+        "y": 0.36
+      },
+      "side_quests_after": []
     }
   ]
 }

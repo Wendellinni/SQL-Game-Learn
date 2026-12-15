@@ -1,0 +1,431 @@
+{
+  "id": "ch6_q3",
+  "chapter_id": "ch6",
+  "title": "The Missing Ones",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "anti_join"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Under the bridge, in the chasm's dark, faint shapes drift: records that point at nothing, and records nothing points at."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Analysts are often asked about what is *absent*. Customers who never ordered. Products no one bought. Heroes who never fought."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The left path finds them. Join, then keep only the rows where the right side came back empty."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You found the forgotten and the never-used. The Blight's favorite hiding places."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Now: crossing more than one span at once."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q3_l1",
+      "title": "The anti-join pattern",
+      "body": "To find rows in A with **no match** in B:\n\n```sql\nSELECT g.name\nFROM guilds AS g\nLEFT JOIN heroes AS h ON h.guild_id = g.guild_id\nWHERE h.hero_id IS NULL;\n```\n\nLEFT JOIN keeps every guild. Guilds with no members get NULL in every hero column. `WHERE h.hero_id IS NULL` keeps only those.\n\nTest the right table's **key** (or another column that is never NULL in real rows), so you know the NULL came from \"no match\".",
+      "examples": [
+        {
+          "sql": "SELECT g.name FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id WHERE h.hero_id IS NULL;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Guilds with no members"
+        }
+      ],
+      "excel_bridge": "This is Power Query's **Left Anti** merge kind, exactly. In Excel you'd filter an XLOOKUP column for #N/A."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c1",
+      "title": "Empty halls",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which guilds have no members at all?"
+        }
+      ],
+      "task": "Return the `name` of every guild with **no** heroes. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id WHERE h.hero_id IS NULL ORDER BY g.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LEFT JOIN guilds to heroes, then keep the unmatched.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE h.hero_id IS NULL`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT g.name FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id WHERE h.hero_id IS NULL ORDER BY g.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "LEFT JOIN plus IS NULL on the right table's key gives the anti-join.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c2",
+      "title": "Unclaimed treasures",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which items sit in the Archives that no hero owns?"
+        }
+      ],
+      "task": "Return the `name` and `rarity` of every item that appears in **no** inventory. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT it.name, it.rarity FROM items AS it LEFT JOIN inventory AS inv ON inv.item_id = it.item_id WHERE inv.item_id IS NULL ORDER BY it.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Start from items, LEFT JOIN inventory.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Keep rows where the inventory side is NULL.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... LEFT JOIN inventory AS inv ON inv.item_id = it.item_id WHERE inv.item_id IS NULL ORDER BY it.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Items with no inventory row come back with NULLs on the inventory side.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c3",
+      "title": "Untested blades",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have never fought a single encounter?"
+        }
+      ],
+      "task": "Return the `name` of every hero with **no** encounters. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name FROM heroes AS h LEFT JOIN encounters AS e ON e.hero_id = h.hero_id WHERE e.encounter_id IS NULL ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same pattern: heroes LEFT JOIN encounters.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE e.encounter_id IS NULL`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT h.name FROM heroes AS h LEFT JOIN encounters AS e ON e.hero_id = h.hero_id WHERE e.encounter_id IS NULL ORDER BY h.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The anti-join again, now on encounters.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c4",
+      "title": "Unfought beasts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which monsters in the bestiary has no hero ever faced? And how dangerous are they?"
+        }
+      ],
+      "task": "Return `name` and `threat_level` of monsters with **no** encounters. Sort by `threat_level` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT m.name, m.threat_level FROM monsters AS m LEFT JOIN encounters AS e ON e.monster_id = m.monster_id WHERE e.encounter_id IS NULL ORDER BY m.threat_level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "monsters LEFT JOIN encounters.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Keep where the encounter is missing.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE e.encounter_id IS NULL ORDER BY m.threat_level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Same pattern, different tables.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c5",
+      "title": "Never a victory",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have fought, perhaps many times, but never *won*? Include those who never fought at all."
+        }
+      ],
+      "task": "Return the `name` of every hero who has **no** encounter with outcome `victory`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join",
+        "left_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name FROM heroes AS h LEFT JOIN encounters AS e ON e.hero_id = h.hero_id AND e.outcome = 'victory' WHERE e.encounter_id IS NULL ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Only victories should count as a match.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Put `e.outcome = 'victory'` in the ON clause, not in WHERE.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`LEFT JOIN encounters AS e ON e.hero_id = h.hero_id AND e.outcome = 'victory' WHERE e.encounter_id IS NULL`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "With the outcome condition in ON, only victories can match. A hero with fled and defeat encounters but no victories still gets NULL, and the anti-join keeps them.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LEFT JOIN[^;]*WHERE\\s+\\w+\\.(outcome|category|kind|region)\\s*=",
+          "message": "A WHERE condition on the right-hand table removes the NULL rows a LEFT JOIN created, turning it back into an INNER JOIN. Put that condition in the ON clause instead."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c6",
+      "title": "Echo: Members per guild",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Quick drill: how many heroes hold each guild_id? Ignore the unguilded."
+        }
+      ],
+      "task": "From `heroes` (no join needed), return `guild_id` and the count as **members** for heroes **with** a guild. Sort by `guild_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by",
+        "null_handling"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT guild_id, COUNT(*) AS members FROM heroes WHERE guild_id IS NOT NULL GROUP BY guild_id ORDER BY guild_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE removes NULLs, GROUP BY counts.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE guild_id IS NOT NULL GROUP BY guild_id`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT guild_id, COUNT(*) AS members FROM heroes WHERE guild_id IS NOT NULL GROUP BY guild_id ORDER BY guild_id;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "No join is needed when ids are enough.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q3_c7",
+      "title": "Riddle: The empty-handed fighters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some heroes fight but carry *nothing*. Find heroes who have at least one encounter but no inventory at all."
+        }
+      ],
+      "task": "Return the `name` of each hero who **has** at least one encounter **and** has **no** rows in `inventory`. Each hero once. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "anti_join",
+        "inner_join",
+        "distinct"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT h.name FROM heroes AS h JOIN encounters AS e ON e.hero_id = h.hero_id LEFT JOIN inventory AS inv ON inv.hero_id = h.hero_id WHERE inv.hero_id IS NULL ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two joins: one that must match (encounters) and one that must not (inventory).",
+          "xp_cost": 6
+        },
+        {
+          "text": "INNER JOIN encounters keeps only fighters. LEFT JOIN inventory + IS NULL keeps only the empty-handed.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`FROM heroes AS h JOIN encounters AS e ON ... LEFT JOIN inventory AS inv ON inv.hero_id = h.hero_id WHERE inv.hero_id IS NULL`, plus DISTINCT, because a hero has several encounters.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Joins chain: the inner join requires a match, and the left join plus IS NULL requires the absence of one. DISTINCT removes the repeats from heroes with several encounters.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
