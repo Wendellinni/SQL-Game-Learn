@@ -1,0 +1,455 @@
+{
+  "id": "ch3_q3",
+  "chapter_id": "ch3",
+  "title": "Numbers of Power",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "numeric_functions"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The alchemist priced everything in copper. The Council thinks in gold: one hundred copper to the gold piece."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And beware: the Archives do arithmetic the way old dwarves do. Divide two whole numbers and they keep only whole numbers. The remainder simply... vanishes."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You round, you divide, you mind the remainders. A merchant's skills, but a mage needs them too."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, a deeper transformation: changing a value's very *kind*."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch3_q3_l1",
+      "title": "Integer division and %",
+      "body": "When **both** sides are whole numbers (INTEGER), `/` drops the remainder:\n\n```sql\nSELECT 1250 / 100;    -- 12, not 12.5\nSELECT 1250 % 100;    -- 50, the remainder\nSELECT 1250 / 100.0;  -- 12.5000..., one side is decimal\n```\n\n`%` (modulo) gives the remainder. To get a decimal result, make one side decimal: write `100.0`, or cast (next quest).",
+      "examples": [
+        {
+          "sql": "SELECT name, price_copper, price_copper / 100 AS whole_gold, price_copper % 100 AS leftover_copper, price_copper / 100.0 AS exact_gold FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Three kinds of division"
+        }
+      ],
+      "excel_bridge": "Excel always gives 12.5 for 1250/100. SQL doesn't, when both numbers are integers. `%` is Excel's `MOD`, and integer division is like `QUOTIENT`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c1",
+      "title": "Gold and copper",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Council wants prices as gold *and* leftover copper: 1250 copper is 12 gold, 50 copper."
+        }
+      ],
+      "task": "From `reagents`, return `name`, `price_copper / 100` as **gold** (whole gold pieces) and `price_copper % 100` as **copper** (the leftover).",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions",
+        "select_expressions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, price_copper / 100 AS gold, price_copper % 100 AS copper FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Integer division gives whole gold pieces. That's what you want here.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`%` gives the remainder.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, price_copper / 100 AS gold, price_copper % 100 AS copper FROM reagents;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Here integer division is exactly right: whole gold pieces, with `%` catching the leftover copper.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch3_q3_l2",
+      "title": "ROUND, CEIL, FLOOR, ABS",
+      "body": "| Function | Example | Result |\n| --- | --- | --- |\n| `ROUND(x, n)` | `ROUND(12.3456, 2)` | 12.35 |\n| `ROUND(x)` | `ROUND(12.5)` | 13 |\n| `CEIL(x)` | `CEIL(12.1)` | 13 (always up) |\n| `FLOOR(x)` | `FLOOR(12.9)` | 12 (always down) |\n| `ABS(x)` | `ABS(-4)` | 4 |\n\nWatch out: `CEIL(weight_g / 25)` does integer division *first* and then CEIL has nothing to round up. Use `CEIL(weight_g / 25.0)`.",
+      "examples": [
+        {
+          "sql": "SELECT name, potency, ROUND(potency) AS rounded, CEIL(potency) AS up, FLOOR(potency) AS down FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Rounding three ways"
+        }
+      ],
+      "excel_bridge": "`ROUND`, `ROUNDUP` (here CEIL) and `ROUNDDOWN` or `INT` (here FLOOR), plus `ABS`, just like Excel."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c2",
+      "title": "Prices in gold",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Now exact prices in gold, to two decimal places: 12.50, not 12."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the price in gold (`price_copper` divided by 100) **rounded to 2 decimals**, aliased **price_gold**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, ROUND(price_copper / 100.0, 2) AS price_gold FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Integer division would drop the fraction. Make one side decimal.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Divide by `100.0`, then wrap it in `ROUND(..., 2)`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, ROUND(price_copper / 100.0, 2) AS price_gold FROM reagents;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`100.0` makes the division decimal, and ROUND trims it to two places.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "/\\s*(100|25|12)\\b(?!\\.)",
+          "message": "Integer divided by integer drops the remainder in Postgres (`7 / 2` is `3`). Use a decimal like `100.0`, or cast first: `price_copper::numeric / 100`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c3",
+      "title": "Potency per gram",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which reagents pack the most power per gram? The five densest, rounded to three decimals."
+        }
+      ],
+      "task": "From `reagents`, return `name` and `potency / weight_g` rounded to 3 decimals as **per_gram**, for the **5 highest**, highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, ROUND(potency / weight_g, 3) AS per_gram FROM reagents ORDER BY per_gram DESC LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`potency` is already a decimal type, so the division keeps decimals.",
+          "xp_cost": 4
+        },
+        {
+          "text": "ROUND to 3 places, alias, then sort by the alias and LIMIT.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ROUND(potency / weight_g, 3) AS per_gram FROM reagents ORDER BY per_gram DESC LIMIT 5;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Because `potency` is NUMERIC, the division keeps its decimals. Sorting by the alias works because ORDER BY runs after SELECT.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c4",
+      "title": "Vials needed",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Each vial holds 25 grams. How many vials does each reagent need? A partial vial is still a vial."
+        }
+      ],
+      "task": "From `reagents`, return `name`, `weight_g`, and the number of 25-gram vials needed (always **rounded up**) as **vials**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_g, CEIL(weight_g / 25.0) AS vials FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Always rounding up has its own function.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CEIL(...)`, but make sure the division keeps its fraction first.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name, weight_g, CEIL(weight_g / 25.0) AS vials FROM reagents;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "`weight_g / 25` would truncate before CEIL ever saw a fraction: 30 grams would give 1 vial, not 2. `25.0` keeps the fraction, so CEIL rounds up correctly.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "/\\s*(100|25|12)\\b(?!\\.)",
+          "message": "Integer divided by integer drops the remainder in Postgres (`7 / 2` is `3`). Use a decimal like `100.0`, or cast first: `price_copper::numeric / 100`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c5",
+      "title": "The balanced three",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A balanced brew wants reagents with potency close to 5. Find the three nearest, nearest first."
+        }
+      ],
+      "task": "From `reagents`, return `name`, `potency` and the distance from 5 (`ABS(potency - 5)`) as **distance**, for the **3 closest** to 5, closest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, potency, ABS(potency - 5) AS distance FROM reagents ORDER BY distance LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Distance ignores direction: 4.6 and 5.4 are equally close.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ABS(potency - 5)` gives a distance that is never negative.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ABS(potency - 5) AS distance FROM reagents ORDER BY distance LIMIT 3;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "ABS turns a signed difference into a distance, so values above and below 5 are compared fairly.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c6",
+      "title": "Echo: Roots and more roots",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Back to patterns: any reagent with *root* in its name, any case."
+        }
+      ],
+      "task": "From `reagents`, return `name` of reagents whose name contains `root` (case-insensitive).",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM reagents WHERE name ILIKE '%root%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Case-insensitive contains.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`ILIKE '%root%'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name FROM reagents WHERE name ILIKE '%root%';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "ILIKE ignores case.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q3_c7",
+      "title": "Riddle: The true worth of the shelves",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Price times stock is what sits on the shelves. Which three reagents hold the most value, in whole gold? The answer may surprise you."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the stock value in gold (`price_copper * stock / 100`, **rounded to a whole number**, keeping fractions until you round) as **stock_gold**. Return the **top 3**, highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, ROUND(price_copper * stock / 100.0) AS stock_gold FROM reagents ORDER BY stock_gold DESC LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Multiply first, then divide by a decimal so nothing is lost.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROUND(price_copper * stock / 100.0)` rounds to a whole number.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY stock_gold DESC LIMIT 3;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Cheap reagents held in bulk (Silverleaf, Iron Filings) outweigh the rare treasures. That's a classic insight: value = price times volume. `100.0` keeps the division exact until ROUND.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "/\\s*(100|25|12)\\b(?!\\.)",
+          "message": "Integer divided by integer drops the remainder in Postgres (`7 / 2` is `3`). Use a decimal like `100.0`, or cast first: `price_copper::numeric / 100`."
+        }
+      ]
+    }
+  ]
+}

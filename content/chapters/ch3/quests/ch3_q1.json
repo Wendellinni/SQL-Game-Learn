@@ -1,0 +1,442 @@
+{
+  "id": "ch3_q1",
+  "chapter_id": "ch3",
+  "title": "Transmuting Text",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "string_functions"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Alchemist's Workshop smells of sulfur and burnt sugar. Shelves of jars climb into the dark, every label scrawled in a different hand."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The alchemist who kept this place labelled things... creatively. Capitals at random, stray spaces, half the names misspelled."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Before we can trace what the Blight stole from here, we must clean what remains. Functions are the alchemist's tools: they transform a value into something new."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Already the shelves look more orderly. Tomorrow we cut words apart, like runes from stone."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch3_q1_l1",
+      "title": "Functions: UPPER, LOWER, INITCAP, LENGTH",
+      "body": "A **function** takes a value and returns a new one. You call it with parentheses:\n\n```sql\nSELECT name, UPPER(name) AS shouted, LENGTH(name) AS letters\nFROM reagents;\n```\n\n| Function | Does |\n| --- | --- |\n| `UPPER(s)` | ALL CAPS |\n| `LOWER(s)` | all lowercase |\n| `INITCAP(s)` | First Letter Of Each Word |\n| `LENGTH(s)` | number of characters |\n\nFunctions work in SELECT, WHERE and ORDER BY. The table itself is never changed.",
+      "examples": [
+        {
+          "sql": "SELECT name, UPPER(name) AS shouted, LENGTH(name) AS letters FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Three views of each name"
+        }
+      ],
+      "excel_bridge": "Same as Excel's `UPPER`, `LOWER`, `PROPER` (here called INITCAP) and `LEN` (here LENGTH). Power Query has them under **Transform > Format**."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c1",
+      "title": "Runes for the jars",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Jar labels are carved in capitals. Give me each reagent's name, and its name in capitals."
+        }
+      ],
+      "task": "From `reagents`, return `name` and `UPPER(name)` aliased as **rune_name**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions",
+        "column_alias"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, UPPER(name) AS rune_name FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A function that makes text all capitals.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`UPPER(name)`, then an alias.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, UPPER(name) AS rune_name FROM reagents;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`UPPER(name)` returns the name in capitals for every row. Aliasing it keeps the column readable.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c2",
+      "title": "The longest names",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Long names waste shelf space. List each reagent's name and its length, longest first. Break ties alphabetically."
+        }
+      ],
+      "task": "From `reagents`, return `name` and `LENGTH(name)` as **letters**, sorted by `letters` highest first, then by `name`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, LENGTH(name) AS letters FROM reagents ORDER BY letters DESC, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LENGTH counts characters, spaces included.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sort by the alias, then by name to break ties.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY letters DESC, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "LENGTH counts every character, including spaces. Several names share a length, so the second sort key keeps the order exact.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch3_q1_l2",
+      "title": "TRIM and REPLACE",
+      "body": "- `TRIM(s)` removes spaces from **both ends**. `LTRIM` and `RTRIM` do one side only.\n- `REPLACE(s, 'from', 'to')` swaps every occurrence of one piece of text for another.\n\nFunctions can be **nested**. The innermost runs first:\n\n```sql\nSELECT INITCAP(TRIM(label)) AS clean_label FROM potions;\n```",
+      "examples": [
+        {
+          "sql": "SELECT '[' || label || ']' AS raw, '[' || TRIM(label) || ']' AS trimmed FROM potions;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Brackets show the hidden spaces"
+        },
+        {
+          "sql": "SELECT REPLACE(rune_code, '-', ' / ') AS code FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Swap the dashes"
+        }
+      ],
+      "excel_bridge": "Careful: Excel's `TRIM` also squashes double spaces *inside* text. SQL's `TRIM` only touches the ends. `REPLACE` here is Excel's `SUBSTITUTE`, not Excel's `REPLACE`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c3",
+      "title": "Stray spaces",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some potion labels have spaces hiding at their ends. Strip them."
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and `TRIM(label)` as **clean_label**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, TRIM(label) AS clean_label FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One function removes spaces from both ends.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`TRIM(label)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT potion_id, TRIM(label) AS clean_label FROM potions;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "TRIM removes leading and trailing spaces. The words inside are untouched.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c4",
+      "title": "Proper labels",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Trimmed is not enough. *GREATER HEALING DRAUGHT* and *antidote* should look alike. Every word capitalised."
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and the label trimmed **and** in title case (First Letter Of Each Word), aliased **clean_label**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, INITCAP(TRIM(label)) AS clean_label FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need two functions, one inside the other.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Trim first, then capitalise: `INITCAP(TRIM(label))`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT potion_id, INITCAP(TRIM(label)) AS clean_label FROM potions;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Nested functions run inside-out: TRIM cleans the ends, then INITCAP fixes the capitals. The order doesn't matter much here, but it does in general.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c5",
+      "title": "Spaced runes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Old scribes read rune codes with spaces, not dashes: *FIRE 0042 A*."
+        }
+      ],
+      "task": "From `reagents`, return `name` and `rune_code` with every `-` replaced by a space, aliased **spaced_code**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, REPLACE(rune_code, '-', ' ') AS spaced_code FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One function swaps text for other text.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`REPLACE(rune_code, '-', ' ')`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, REPLACE(rune_code, '-', ' ') AS spaced_code FROM reagents;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "REPLACE swaps every `-` for a space.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c6",
+      "title": "Echo: Notes in the margins",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Sieve Halls: which reagents carry a note, and what does it say?"
+        }
+      ],
+      "task": "From `reagents`, return `name` and `notes` for reagents that **have** a note.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, notes FROM reagents WHERE notes IS NOT NULL;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Missing notes are NULL.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`IS NOT NULL`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, notes FROM reagents WHERE notes IS NOT NULL;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "IS NOT NULL keeps the rows with a note.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q1_c7",
+      "title": "Riddle: The careless labels",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which labels were written carelessly, with spaces at their ends? Find only those, cleaned."
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and `TRIM(label)` as **clean_label**, but **only** for potions whose label has leading or trailing spaces. Sort by `potion_id`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, TRIM(label) AS clean_label FROM potions WHERE LENGTH(label) <> LENGTH(TRIM(label)) ORDER BY potion_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Functions work in WHERE too.",
+          "xp_cost": 4
+        },
+        {
+          "text": "If trimming changes a label, it must have had extra spaces. How can you tell it changed?",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WHERE LENGTH(label) <> LENGTH(TRIM(label))` (or `WHERE label <> TRIM(label)`)",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "If trimming shortens the label, it had spaces at its ends. `label <> TRIM(label)` works just as well. Comparing a value to a cleaned version of itself is a handy data-quality trick.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

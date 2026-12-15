@@ -22,5 +22,11 @@
     "name": "The Sifting Wraith",
     "portrait": "boss_ch2",
     "role": "Boss, chapter 2"
+  },
+  {
+    "id": "transmuter",
+    "name": "The Mad Transmuter",
+    "portrait": "boss_ch3",
+    "role": "Boss, chapter 3"
   }
 ]

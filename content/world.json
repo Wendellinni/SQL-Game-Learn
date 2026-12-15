@@ -19,6 +19,16 @@
         "y": 0.68
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch3",
+      "title": "The Alchemist's Workshop",
+      "topic_line": "Functions & CASE",
+      "map_position": {
+        "x": 0.32,
+        "y": 0.6
+      },
+      "side_quests_after": []
     }
   ]
 }
