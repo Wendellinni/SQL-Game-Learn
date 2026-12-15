@@ -1,0 +1,464 @@
+{
+  "id": "ch2_q2",
+  "chapter_id": "ch2",
+  "title": "Twin Conditions",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "where_logic"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Two grates hang in this hall, one behind the other. Light passes only where both are open."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One condition is rarely enough. Warriors, *and* strong. Elves *or* halflings. Today you join conditions."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A warning: AND binds tighter than OR. Many apprentices have learned this the hard way. One of them is still trapped in a filter somewhere."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Parentheses are cheap, apprentice. Confusion is expensive. Use them freely."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next: lists and ranges, so you need not write OR a dozen times."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch2_q2_l1",
+      "title": "AND, OR, NOT",
+      "body": "- `AND`: both conditions must be true.\n- `OR`: at least one must be true.\n- `NOT`: flips a condition.\n\n```sql\nSELECT name, class, level\nFROM heroes\nWHERE class = 'warrior' AND level > 20;\n```\n\nEach side of AND or OR is a full condition. `class = 'elf' OR 'orc'` is wrong. Write `race = 'elf' OR race = 'orc'`.",
+      "examples": [
+        {
+          "sql": "SELECT name, class, level FROM heroes WHERE class = 'warrior' AND level > 20;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Both must hold"
+        },
+        {
+          "sql": "SELECT name, race FROM heroes WHERE race = 'elf' OR race = 'orc';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Either one"
+        }
+      ],
+      "excel_bridge": "Like Excel's `AND()` and `OR()` inside a filter, or Power Query's Advanced filter with several rules."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c1",
+      "title": "Seasoned warriors",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Iron Wolves need seasoned warriors: class warrior, level above 20."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` of heroes whose `class` is `warrior` **and** whose `level` is greater than 20.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE class = 'warrior' AND level > 20;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Both conditions must be true.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Join them with AND.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE class = 'warrior' AND level > 20;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "AND keeps only rows where both conditions hold.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "=\\s*\"",
+          "message": "Double quotes are for *names* (columns, aliases). Text values go in single quotes: `class = 'mage'`."
+        },
+        {
+          "match": "=\\s*(mage|warrior|rogue|ranger|cleric|paladin|elf|human|dwarf|orc|halfling)\\b",
+          "message": "Text values need single quotes, like `'mage'`. Without them, Postgres thinks you mean a column called mage."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c2",
+      "title": "The small and the fair",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A tunnel too narrow for most. Send elves or halflings."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `race` of heroes who are **either** `elf` **or** `halfling`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, race FROM heroes WHERE race = 'elf' OR race = 'halfling';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One of two conditions is enough.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Each side of OR needs the full comparison.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE race = 'elf' OR race = 'halfling';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "OR keeps a row if at least one condition holds. Each side repeats `race =`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "OR\\s*'",
+          "message": "Each side of OR needs a full condition: `race = 'elf' OR race = 'halfling'`, not `race = 'elf' OR 'halfling'`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c3",
+      "title": "All but the arcane",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Mages are needed in the tower. Everyone *else*, report to the gate."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `class` of every hero who is **not** a mage. Use `NOT`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, class FROM heroes WHERE NOT class = 'mage';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`NOT` goes in front of a condition.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE NOT class = 'mage'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, class FROM heroes WHERE NOT class = 'mage';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`NOT class = 'mage'` is the same as `class <> 'mage'`. NOT gets more useful in front of bigger conditions in parentheses.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch2_q2_l2",
+      "title": "Parentheses and precedence",
+      "body": "AND is evaluated **before** OR, just as multiplication comes before addition. So:\n\n```sql\nWHERE class = 'paladin' OR class = 'cleric' AND level > 20\n```\n\nmeans *all paladins*, plus *clerics above 20*. Probably not what you meant. Parentheses fix it:\n\n```sql\nWHERE (class = 'paladin' OR class = 'cleric') AND level > 20\n```\n\nWhen AND and OR mix, always use parentheses.",
+      "examples": [
+        {
+          "sql": "SELECT name, class, level FROM heroes WHERE class = 'paladin' OR class = 'cleric' AND level > 20;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Without parentheses: every paladin sneaks in"
+        },
+        {
+          "sql": "SELECT name, class, level FROM heroes WHERE (class = 'paladin' OR class = 'cleric') AND level > 20;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "With parentheses: correct"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c4",
+      "title": "Healers of high rank",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The temple needs paladins or clerics, but only those above level 20. Mind the grates."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class` and `level` of heroes who are a `paladin` **or** `cleric`, **and** above level 20.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level FROM heroes WHERE (class = 'paladin' OR class = 'cleric') AND level > 20;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "AND binds tighter than OR. Group the OR part.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Put parentheses around the two class conditions.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WHERE (class = 'paladin' OR class = 'cleric') AND level > 20`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Without parentheses, the level check applies only to clerics, so every low-level paladin slips in. The parentheses make the level check apply to both.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c5",
+      "title": "Epic blades and axes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The armory wants its epic swords and axes counted for the royal inventory."
+        }
+      ],
+      "task": "From `weapons`, return `name`, `weapon_type` and `rarity` of weapons that are a `sword` or an `axe` **and** have rarity `epic`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, weapon_type, rarity FROM weapons WHERE (weapon_type = 'sword' OR weapon_type = 'axe') AND rarity = 'epic';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same pattern as the healers: an OR grouped, then AND.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`(weapon_type = 'sword' OR weapon_type = 'axe') AND ...`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE (weapon_type = 'sword' OR weapon_type = 'axe') AND rarity = 'epic';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Group the OR in parentheses so the rarity check applies to both swords and axes.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c6",
+      "title": "Echo: The three hardiest",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A quick drill. Which three heroes have the most hit points?"
+        }
+      ],
+      "task": "From `heroes`, return `name` and `hp` of the **3 heroes with the highest** `hp`, highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, hp FROM heroes ORDER BY hp DESC LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sort, then cut.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`ORDER BY hp DESC LIMIT 3`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, hp FROM heroes ORDER BY hp DESC LIMIT 3;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "ORDER BY DESC then LIMIT 3: the top three.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q2_c7",
+      "title": "Riddle: The northern muster",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A muster is called in the north. From Northmarch or Kharun: any warrior above level 15, and any paladin at all."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class`, `level` and `home_region` of heroes whose `home_region` is `Northmarch` or `Kharun`, **and** who are either (a `warrior` above level 15) or (a `paladin` of any level). Sort by `name`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level, home_region FROM heroes WHERE (home_region = 'Northmarch' OR home_region = 'Kharun') AND ((class = 'warrior' AND level > 15) OR class = 'paladin') ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Break it into two groups joined by AND: the region group and the class group.",
+          "xp_cost": 6
+        },
+        {
+          "text": "The class group is itself an OR of two parts, and one part is an AND.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WHERE (home_region = 'Northmarch' OR home_region = 'Kharun') AND ((class = 'warrior' AND level > 15) OR class = 'paladin')`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Write it the way the sentence is built: (region A OR region B) AND ((warrior AND level > 15) OR paladin). Parentheses can nest, and each pair groups one idea.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "id": "ch2_boss",
+  "chapter_id": "ch2",
+  "title": "The Sifting Wraith",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The grey shape coils through the grates. Where it passes, letters fall from the roster like ash."
+    },
+    {
+      "speaker": "wraith",
+      "text": "Sssift. Ssseparate. Give me the wrong rowsss, little mage, and I will keep them... forever."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints within its mist. Every grate you have learned, you will need."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Wraith shrieks and scatters through the grates. Its dust settles harmlessly on the stone."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Cleanly sifted. The Sieve Halls are ours."
+    },
+    {
+      "speaker": "archmage",
+      "text": "But note this, apprentice: the Wraith *fed* on NULLs. The Blight has servants. We will meet more."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "wraith",
+      "text": "Ssso close. Ssso wrong."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check your NULLs and your parentheses. Those are its favorite meals."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 200,
+  "badge": {
+    "id": "badge_ch2",
+    "name": "Wraithsifter",
+    "description": "Banished the Sifting Wraith from the Sieve Halls."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c1",
+      "title": "The first sifting",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "WEAPONSss... RARE OR EPIC... DAMAGE FROM FORTY TO SSSIXTY... STRONGEST FIRST."
+        }
+      ],
+      "task": "From `weapons`, return `name`, `rarity` and `damage` of weapons whose rarity is `rare` or `epic` and whose `damage` is between 40 and 60 (inclusive), sorted by `damage` highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, rarity, damage FROM weapons WHERE rarity IN ('rare', 'epic') AND damage BETWEEN 40 AND 60 ORDER BY damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IN for the rarities, BETWEEN for the range, AND between them.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c2",
+      "title": "The titled wanderers",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "WHO BEARSss A TITLE... YET BELONGSss TO NO GUILD?"
+        }
+      ],
+      "task": "From `heroes`, return `name` and `title` of heroes who **have** a title but **no** guild, sorted by `name`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, title FROM heroes WHERE title IS NOT NULL AND guild IS NULL ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IS NOT NULL on title, IS NULL on guild.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c3",
+      "title": "The western muster",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "FROM SSSYLVARAN OR GREENHOLLOW... NO ROGUESss... LEVEL TEN OR MORE... HIGHEST FIRST."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class` and `level` of heroes from `Sylvaran` or `Greenhollow` who are **not** rogues and are level 10 or higher, sorted by `level` highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level FROM heroes WHERE home_region IN ('Sylvaran', 'Greenhollow') AND class <> 'rogue' AND level >= 10 ORDER BY level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IN for regions, <> for class, >= for level, all joined with AND.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c4",
+      "title": "Plain names",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "HELMSss AND BOOTSss... WITH PLAIN NAMESss. NONE 'OF' ANYTHING. WEAKEST FIRST."
+        }
+      ],
+      "task": "From `armor`, return `name` and `defense` of armor in the `head` or `feet` slot whose name does **not** contain `of`, sorted by `defense` lowest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like",
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, defense FROM armor WHERE slot IN ('head', 'feet') AND name NOT LIKE '%of%' ORDER BY defense;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IN for slots, NOT LIKE to exclude names containing 'of'.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c5",
+      "title": "The Wraith's trap",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "ALL WHO ARE NOT IRON WOLVESss... AND NOT TAUGHT BY DURGAN... EVEN THE EMPTY ONESss..."
+        }
+      ],
+      "task": "From `heroes`, return `name` of every hero who is **not** in the `Iron Wolves` guild **and** whose mentor is **not** `Durgan Coalbeard`. Heroes with no guild or no mentor count as \"not\". Sort by `name`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE guild IS DISTINCT FROM 'Iron Wolves' AND mentor IS DISTINCT FROM 'Durgan Coalbeard' ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Both columns contain NULLs, so `<>` alone drops rows. Use `IS DISTINCT FROM`, or `(guild <> 'Iron Wolves' OR guild IS NULL) AND (mentor <> 'Durgan Coalbeard' OR mentor IS NULL)`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_boss_c6",
+      "title": "Echo of the Gate",
+      "story": [
+        {
+          "speaker": "wraith",
+          "text": "AND FROM THE GATE YOU CAME THROUGH... THE SSSECOND AND THIRD HARDIEST HEROESss."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `hp` of the heroes ranked **2nd and 3rd** by `hp`, highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, hp FROM heroes ORDER BY hp DESC LIMIT 2 OFFSET 1;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "ORDER BY hp DESC, skip 1, keep 2.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

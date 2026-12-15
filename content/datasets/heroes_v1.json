@@ -1,0 +1,8 @@
+{
+  "id": "heroes_v1",
+  "title": "The Hall of Heroes",
+  "description": "The roster of the realm's heroes: class, race, level, guild, mentor and deeds. Some records have been blighted to NULL.",
+  "schema_file": "heroes_v1.schema.sql",
+  "seed_file": "heroes_v1.seed.sql",
+  "tables_shown": ["heroes"]
+}

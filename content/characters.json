@@ -16,5 +16,11 @@
     "name": "The Doorwarden",
     "portrait": "boss_ch1",
     "role": "Boss, chapter 1"
+  },
+  {
+    "id": "wraith",
+    "name": "The Sifting Wraith",
+    "portrait": "boss_ch2",
+    "role": "Boss, chapter 2"
   }
 ]

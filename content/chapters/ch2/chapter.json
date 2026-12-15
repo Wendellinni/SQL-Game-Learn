@@ -1,0 +1,41 @@
+{
+  "id": "ch2",
+  "title": "The Sieve Halls",
+  "topic_line": "WHERE & NULL",
+  "order": 2,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Below the Gate, the stair opens into long vaulted halls hung with silver grates."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Sieve Halls. Here the Scribe-Kings filtered truth from noise. Here, too, the Blight first took root."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Halls are sifted clean. Beyond them, a smell of sulfur and old herbs: the Alchemist's Workshop."
+    }
+  ],
+  "skills": [
+    "where_compare",
+    "where_logic",
+    "where_in_between",
+    "where_like",
+    "null_handling"
+  ],
+  "quest_ids": [
+    "ch2_q1",
+    "ch2_q2",
+    "ch2_q3",
+    "ch2_q4",
+    "ch2_q5"
+  ],
+  "boss_id": "ch2_boss",
+  "dataset_ids": [
+    "heroes_v1",
+    "armory_v1"
+  ]
+}

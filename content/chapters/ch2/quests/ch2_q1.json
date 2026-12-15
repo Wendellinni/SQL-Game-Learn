@@ -1,0 +1,472 @@
+{
+  "id": "ch2_q1",
+  "chapter_id": "ch2",
+  "title": "The First Sieve",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "where_compare"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beyond the Gate lie the Sieve Halls: vaulted chambers where silver grates hang from the ceiling like frozen rain."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Here the Scribe-Kings kept the Hall of Heroes, the roster of every champion of the realm. Thirty names, and the Blight is already gnawing at them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Reading a whole roster is easy. A true mage reads only the rows that matter. The spell for that is WHERE."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Good. You sift with a single grate. Tomorrow, two grates at once, and the question of which one falls first."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch2_q1_l1",
+      "title": "WHERE: keeping only some rows",
+      "body": "`WHERE` filters rows. Only rows where the condition is **true** make it into the result. It goes right after `FROM`:\n\n```sql\nSELECT name, level\nFROM heroes\nWHERE class = 'mage';\n```\n\n**Text values go in single quotes**: `'mage'`. Numbers don't: `level = 30`. Text comparisons are case-sensitive, so `'Mage'` won't match `'mage'`.\n\nThe order of clauses is fixed: `SELECT ... FROM ... WHERE ... ORDER BY ... LIMIT`.",
+      "examples": [
+        {
+          "sql": "SELECT name, level FROM heroes WHERE class = 'mage';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "All mages"
+        },
+        {
+          "sql": "SELECT name, class FROM heroes WHERE level = 31;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "A number needs no quotes"
+        }
+      ],
+      "excel_bridge": "This is the filter dropdown on a column in Excel, or **Filter Rows** in Power Query. Same idea, but written down so it re-runs exactly the same way every time."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c1",
+      "title": "The mages' roll",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Start with my own kind. Find every mage in the Hall."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` of every hero whose `class` is `mage`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE class = 'mage';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Filter rows with WHERE after FROM.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE class = ...` and the value is text.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, level FROM heroes WHERE class = 'mage';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`WHERE class = 'mage'` keeps only the rows where the class is exactly `mage`. The quotes mark it as text.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "=\\s*\"",
+          "message": "Double quotes are for *names* (columns, aliases). Text values go in single quotes: `class = 'mage'`."
+        },
+        {
+          "match": "=\\s*(mage|warrior|rogue|ranger|cleric|paladin|elf|human|dwarf|orc|halfling)\\b",
+          "message": "Text values need single quotes, like `'mage'`. Without them, Postgres thinks you mean a column called mage."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c2",
+      "title": "The dwarves of Kharun",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The dwarves keep their own counsel. Which heroes are dwarves?"
+        }
+      ],
+      "task": "From `heroes`, return `name` and `home_region` of every hero whose `race` is `dwarf`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, home_region FROM heroes WHERE race = 'dwarf';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same spell, different column and value.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE race = 'dwarf'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, home_region FROM heroes WHERE race = 'dwarf';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Filter on `race`, return the two columns asked for.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "=\\s*\"",
+          "message": "Double quotes are for *names* (columns, aliases). Text values go in single quotes: `class = 'mage'`."
+        },
+        {
+          "match": "=\\s*(mage|warrior|rogue|ranger|cleric|paladin|elf|human|dwarf|orc|halfling)\\b",
+          "message": "Text values need single quotes, like `'mage'`. Without them, Postgres thinks you mean a column called mage."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch2_q1_l2",
+      "title": "Comparison operators",
+      "body": "| Operator | Means |\n| --- | --- |\n| `=` | equal |\n| `<>` or `!=` | not equal |\n| `<` `>` | less than, greater than |\n| `<=` `>=` | at most, at least |\n\n```sql\nSELECT name, level FROM heroes WHERE level >= 30 ORDER BY level DESC;\n```\n\nYou can compare a column to a calculation, or to another column: `WHERE hp > level * 15`.",
+      "examples": [
+        {
+          "sql": "SELECT name, level FROM heroes WHERE level >= 30 ORDER BY level DESC;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Level 30 and up"
+        },
+        {
+          "sql": "SELECT name, race FROM heroes WHERE race <> 'human';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Everyone but humans"
+        }
+      ],
+      "excel_bridge": "Same operators as an Excel formula, except not-equal is `<>` (Excel uses the same one) or `!=`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c3",
+      "title": "The veterans",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Archmage Council wants the veterans, level 25 or higher. Strongest first."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` of heroes with `level` **25 or higher**, sorted by `level` highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE level >= 25 ORDER BY level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "\"25 or higher\" includes 25 itself.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Use `>=`, then ORDER BY after WHERE.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, level FROM heroes WHERE level >= 25 ORDER BY level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`>=` includes 25 (a level-25 hero counts). WHERE filters first, then ORDER BY sorts what's left.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c4",
+      "title": "Not of mankind",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Elves, dwarves, orcs, halflings. The Council wants every hero who is *not* human."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `race` of every hero whose race is **not** `human`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, race FROM heroes WHERE race <> 'human';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "There's an operator for \"not equal\".",
+          "xp_cost": 2
+        },
+        {
+          "text": "`<>` or `!=` both work.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, race FROM heroes WHERE race <> 'human';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`<>` means not equal. `!=` does the same thing in Postgres.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "=\\s*\"",
+          "message": "Double quotes are for *names* (columns, aliases). Text values go in single quotes: `class = 'mage'`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c5",
+      "title": "Blades of great might",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Back to the armory for a moment. Which weapons deal more than 50 damage? Strongest first."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage` where `damage` is **greater than 50**, sorted by `damage` highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage FROM weapons WHERE damage > 50 ORDER BY damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "\"More than 50\" doesn't include 50.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE damage > 50`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, damage FROM weapons WHERE damage > 50 ORDER BY damage DESC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`>` excludes 50 itself. WHERE works the same on every table.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c6",
+      "title": "Echo: Where heroes hail from",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which regions do our heroes come from? Each once, A to Z."
+        }
+      ],
+      "task": "From `heroes`, return each distinct `home_region` once, sorted alphabetically.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT home_region FROM heroes ORDER BY home_region;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A spell from the Gate of Asking removes duplicates.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT DISTINCT home_region ...`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT DISTINCT home_region FROM heroes ORDER BY home_region;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "DISTINCT plus ORDER BY, straight from chapter 1.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q1_c7",
+      "title": "Riddle: The tireless",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some heroes do far more than their rank requires. Find those who completed more quests than *twice their level, plus ten*."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `level` and `quests_completed` where `quests_completed` is greater than `level * 2 + 10`. Sort by `quests_completed`, highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, level, quests_completed FROM heroes WHERE quests_completed > level * 2 + 10 ORDER BY quests_completed DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE can compare one column to a calculation that uses another column.",
+          "xp_cost": 4
+        },
+        {
+          "text": "The right side of `>` can be `level * 2 + 10`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... WHERE quests_completed > level * 2 + 10 ORDER BY quests_completed DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE checks each row on its own, so `level * 2 + 10` is computed from that hero's own level. Comparing a column to an expression is just as easy as comparing it to a fixed number.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
