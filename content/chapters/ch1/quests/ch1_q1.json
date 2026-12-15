@@ -1,0 +1,65 @@
+{
+  "id": "ch1_q1",
+  "chapter_id": "ch1",
+  "title": "The Door That Answers",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": ["select_basic", "where_basic"],
+  "intro_story": [
+    { "speaker": "archmage", "text": "Before you stands the Armory door. It opens only for those who can read its ledgers." },
+    { "speaker": "narrator", "text": "The stone hums, waiting." }
+  ],
+  "outro_story": [{ "speaker": "archmage", "text": "Well read. The door remembers you now." }],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch1_q1_l1",
+      "title": "SELECT: asking the archive a question",
+      "body": "`SELECT` picks columns, `FROM` names the table.\n\n```sql\nSELECT name, damage FROM weapons;\n```",
+      "excel_bridge": "Like picking which columns to keep in Power Query.",
+      "examples": [{ "sql": "SELECT name, damage FROM weapons;", "dataset_id": "armory_v1", "runnable": true }]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c1",
+      "title": "Read the ledger",
+      "story": [{ "speaker": "archmage", "text": "Show me every weapon's name and type." }],
+      "task": "Return the `name` and `weapon_type` of every weapon.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT ",
+      "skills": ["select_basic"],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, weapon_type FROM weapons;",
+      "check": { "order_matters": false, "column_names_matter": false, "column_order_matters": true, "numeric_tolerance": 0.001 },
+      "hints": [
+        { "text": "The table is called `weapons`.", "xp_cost": 5 },
+        { "text": "List the two columns after SELECT, separated by a comma.", "xp_cost": 10 }
+      ],
+      "reveal": { "explanation": "`SELECT name, weapon_type FROM weapons;`", "xp_cost": "all" },
+      "xp": { "base": 50, "wrong_attempt_penalty": 5, "min": 10 }
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c2",
+      "title": "Find the heaviest blades",
+      "task": "Return the `name` and `weight_kg` of every sword, heaviest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT ",
+      "skills": ["where_basic", "order_by"],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_kg FROM weapons WHERE weapon_type = 'sword' ORDER BY weight_kg DESC;",
+      "check": { "order_matters": true, "column_names_matter": false, "column_order_matters": true, "numeric_tolerance": 0.001 },
+      "hints": [
+        { "text": "Filter with WHERE weapon_type = ...", "xp_cost": 5 },
+        { "text": "Sort with ORDER BY weight_kg DESC.", "xp_cost": 15 }
+      ],
+      "reveal": { "explanation": "Filter to swords, then sort descending.", "xp_cost": "all" },
+      "xp": { "base": 50, "wrong_attempt_penalty": 5, "min": 10 },
+      "feedback": [{ "match": "\"sword\"", "message": "Text values use single quotes: 'sword'. Double quotes mean a column name." }]
+    }
+  ]
+}

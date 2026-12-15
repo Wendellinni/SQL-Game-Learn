@@ -1,0 +1,12 @@
+{
+  "id": "ch1",
+  "title": "The Sunken Archive",
+  "topic_line": "SELECT & WHERE",
+  "order": 1,
+  "intro_story": [{ "speaker": "archmage", "text": "The Archive sank three centuries ago, apprentice. Its ledgers still answer, if you ask precisely." }],
+  "outro_story": [{ "speaker": "archmage", "text": "The Warden yields. The road east is open." }],
+  "skills": ["select_basic", "where_basic", "order_by", "update_basic"],
+  "quest_ids": ["ch1_q1"],
+  "boss_id": "ch1_boss",
+  "dataset_ids": ["armory_v1"]
+}
