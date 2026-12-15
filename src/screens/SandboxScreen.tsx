@@ -1,3 +1,4 @@
+import { BackIcon } from '../components/Icons'
 import { SqlEditor } from '../components/SqlEditor'
 import { TablePanel } from '../components/TablePanel'
 import { ResultsPanel, useSchemaHint } from '../components/Workspace'
@@ -10,7 +11,7 @@ export function SandboxScreen() {
   return (
     <div className="screen">
       <div className="quest-head orn">
-        <button className="link" onClick={() => go({ screen: 'map' })}>← Map</button>
+        <button className="back-link" onClick={() => go({ screen: 'map' })}><BackIcon />Map</button>
         <h2 className="display title">Sandbox</h2>
         <span className="muted small">Free practice. Nothing is graded; changes last until you reset.</span>
         <select className="push" value={sb.datasetId} onChange={(e) => sb.setDatasetId(e.target.value)}>
