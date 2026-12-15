@@ -1,0 +1,6 @@
+[
+  { "id": "select_basic", "name": "Reading tables with SELECT", "chapter_id": "ch1" },
+  { "id": "where_basic", "name": "Filtering rows with WHERE", "chapter_id": "ch1" },
+  { "id": "order_by", "name": "Sorting with ORDER BY", "chapter_id": "ch1" },
+  { "id": "update_basic", "name": "Changing rows with UPDATE", "chapter_id": "ch1" }
+]

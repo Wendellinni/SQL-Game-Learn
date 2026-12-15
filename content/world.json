@@ -1,0 +1,14 @@
+{
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "The Gate of Asking",
+      "topic_line": "SELECT, ORDER BY & LIMIT",
+      "map_position": {
+        "x": 0.08,
+        "y": 0.82
+      },
+      "side_quests_after": []
+    }
+  ]
+}
