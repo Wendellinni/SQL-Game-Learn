@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "oxlint",
-    "lint:content": "vitest run src/engine/__tests__/engine.test.ts -t \"content linter\""
+    "lint:content": "vitest run src/engine/__tests__/content.lint.test.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

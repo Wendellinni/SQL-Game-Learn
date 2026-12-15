@@ -1,0 +1,454 @@
+{
+  "id": "ch1_q4",
+  "chapter_id": "ch1",
+  "title": "One of Each",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "distinct"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Doorwarden guards the last threshold of the Gate. Before you face it, one more lesson."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Ask the Archives which kinds of weapons exist, and they will answer *sword* five times. Today you learn to hear each answer once."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Also, a word on writing notes in your Spellbook. Even archmages forget why they cast a spell."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Far below, something vast shifts its weight. Stone grinds on stone."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Doorwarden wakes. It has guarded this Gate for nine hundred years and has never let a careless question pass."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Rest if you must. When you are ready, we face it together. Well, *you* face it. I shall offer moral support."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch1_q4_l1",
+      "title": "DISTINCT",
+      "body": "`SELECT DISTINCT` removes duplicate rows from the result:\n\n```sql\nSELECT DISTINCT weapon_type FROM weapons;\n```\n\nThat returns each type once. With several columns, DISTINCT keeps each unique **combination**:\n\n```sql\nSELECT DISTINCT weapon_type, rarity FROM weapons;\n```\n\nDISTINCT applies to the whole row, not just the first column.",
+      "examples": [
+        {
+          "sql": "SELECT DISTINCT weapon_type FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Each type once"
+        },
+        {
+          "sql": "SELECT DISTINCT weapon_type, rarity FROM weapons ORDER BY weapon_type, rarity;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Unique combinations"
+        }
+      ],
+      "excel_bridge": "Same as **Remove Duplicates** in Excel or Power Query, or `VALUES()` / `DISTINCT()` in DAX."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c1",
+      "title": "Kinds of arms",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "What kinds of weapons does the armory hold? Each kind once, sorted A to Z."
+        }
+      ],
+      "task": "Return each distinct `weapon_type` from `weapons` once, sorted alphabetically.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT weapon_type FROM weapons ORDER BY weapon_type;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A keyword right after SELECT removes duplicates.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT DISTINCT weapon_type ...` then sort.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT DISTINCT weapon_type FROM weapons ORDER BY weapon_type;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`DISTINCT` collapses repeated values, and `ORDER BY` sorts what's left.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c2",
+      "title": "The rarities",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many grades of rarity has the armory catalogued? Show each once."
+        }
+      ],
+      "task": "Return each distinct `rarity` from `armor`, sorted alphabetically.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT rarity FROM armor ORDER BY rarity;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same spell, different table and column.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT DISTINCT rarity FROM armor ...`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT DISTINCT rarity FROM armor ORDER BY rarity;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Each rarity appears once, A to Z.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c3",
+      "title": "Makers and their crafts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which forges make which kinds of weapons? Each pairing once."
+        }
+      ],
+      "task": "From `weapons`, return each distinct combination of `forged_by` and `weapon_type`, sorted by `forged_by`, then `weapon_type`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT forged_by, weapon_type FROM weapons ORDER BY forged_by, weapon_type;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "DISTINCT with two columns keeps unique pairs.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SELECT DISTINCT forged_by, weapon_type ...` with two sort columns.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT DISTINCT forged_by, weapon_type FROM weapons ORDER BY forged_by, weapon_type;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "With two columns, DISTINCT removes rows where *both* values repeat. The Village Smith appears once per type it makes.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q4_l2",
+      "title": "Notes in the Spellbook, and the order spells run in",
+      "body": "**Comments** are notes SQL ignores:\n\n```sql\n-- everything after two dashes is ignored\nSELECT name -- , damage   <- this column is switched off\nFROM weapons;\n```\n\n`/* ... */` comments out several lines at once. Commenting out a line is the fastest way to test a change.\n\n**Written order versus run order.** You *write* `SELECT ... FROM ... ORDER BY ... LIMIT`, but Postgres *runs* them as **FROM, then SELECT, then DISTINCT, then ORDER BY, then LIMIT**. That's why ORDER BY can use an alias made in SELECT: by the time it sorts, the alias exists.",
+      "examples": [
+        {
+          "sql": "SELECT name, damage * 2 AS crit_damage FROM weapons ORDER BY crit_damage DESC LIMIT 3; -- alias used in ORDER BY",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Sorting by an alias"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c4",
+      "title": "The silenced column",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A careless apprentice left a broken spell. One line is commented out, the wrong one. Restore it so the gold value shows."
+        }
+      ],
+      "task": "Fix the starter spell so it returns `name` and `gold_value` from `armor`, sorted by `gold_value` highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT name\n  -- , gold_value\nFROM armor\nORDER BY gold_value DESC;",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, gold_value FROM armor ORDER BY gold_value DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Look for `--` in the starter code.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Remove the `--` in front of the `gold_value` line. Watch the commas.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, gold_value FROM armor ORDER BY gold_value DESC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`--` turned the line into a note. Removing it brings the column back into the query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c5",
+      "title": "Doubled and sorted",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show the three weapons with the greatest critical damage, damage doubled, sorted by that very number."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage * 2` as **crit_damage**, sorted by `crit_damage` highest first, top 3 only.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage * 2 AS crit_damage FROM weapons ORDER BY crit_damage DESC LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You can sort by an alias, because ORDER BY runs after SELECT.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ORDER BY crit_damage DESC LIMIT 3`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, damage * 2 AS crit_damage FROM weapons ORDER BY crit_damage DESC LIMIT 3;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The alias `crit_damage` exists by the time ORDER BY runs, so you can sort by it directly.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c6",
+      "title": "Echo: The lightest steel",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Before the Doorwarden, sharpen your old spells. The three lightest weapons, lightest first."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `weight_kg` for the **3 lightest** weapons, lightest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_kg FROM weapons ORDER BY weight_kg LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sort ascending, then cut.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ORDER BY weight_kg LIMIT ___`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, weight_kg FROM weapons ORDER BY weight_kg LIMIT 3;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Ascending sort puts the lightest on top, and LIMIT keeps three.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q4_c7",
+      "title": "Riddle: The first elements",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Each weapon is bound to an element. Name the first three elements alphabetically, each once. Mind the blades bound to nothing at all."
+        }
+      ],
+      "task": "From `weapons`, return the **first 3 distinct** `element` values in alphabetical order.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT element FROM weapons ORDER BY element LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "DISTINCT, ORDER BY and LIMIT can all work together. Which runs first?",
+          "xp_cost": 4
+        },
+        {
+          "text": "Some weapons have no element (an empty cell, called NULL). In Postgres, NULL sorts *last* in ascending order, so with only 3 rows kept it won't make the cut.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT DISTINCT element FROM weapons ORDER BY element LIMIT 3;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "DISTINCT runs before ORDER BY and LIMIT. So you get unique elements, sorted A to Z, then the first three. Empty elements (NULL) sort last in Postgres, so they fall outside the top three. You'll meet NULL properly in the Sieve Halls.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

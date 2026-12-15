@@ -1,39 +1,268 @@
 {
   "id": "ch1_boss",
   "chapter_id": "ch1",
-  "title": "The Warden of the First Vault",
-  "intro_story": [{ "speaker": "archmage", "text": "The Warden asks without mercy. No hints here, apprentice." }],
-  "victory_story": [{ "speaker": "archmage", "text": "It falls silent. Well done." }],
-  "hints_allowed": false,
-  "pass_rule": { "must_solve": "all" },
-  "boss_hp": 100,
-  "xp_bonus_on_victory": 200,
-  "badge": { "id": "badge_ch1", "name": "Warden-Breaker", "description": "Defeated the Warden of the First Vault." },
-  "challenges": [
+  "title": "The Doorwarden",
+  "intro_story": [
     {
-      "id": "ch1_boss_c1",
-      "title": "The rare and the epic",
-      "task": "Return the `name` and `rarity` of weapons that are rare or epic.",
-      "dataset_id": "armory_v1",
-      "skills": ["where_basic"],
-      "solution_sql": "SELECT name, rarity FROM weapons WHERE rarity IN ('rare','epic');",
-      "check": { "order_matters": false },
-      "hints": [],
-      "xp": { "base": 60, "wrong_attempt_penalty": 10, "min": 15 },
-      "damage": 50
+      "speaker": "narrator",
+      "text": "A figure of granite unfolds from the wall, twice your height. Runes crawl across its chest like ants."
     },
     {
-      "id": "ch1_boss_c2",
-      "title": "Reforge Emberfang",
-      "task": "Emberfang has been reforged. Set its `damage` to 50.",
+      "speaker": "doorwarden",
+      "text": "NINE HUNDRED YEARS I HAVE KEPT THIS GATE. ASK TRUE, AND PASS. ASK FALSE, AND BE TURNED AWAY."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints here, apprentice. I cannot help you inside the Warden's circle. But you know every spell it will demand."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The last rune on the Warden's chest goes dark. It kneels, and the Gate of Asking swings open."
+    },
+    {
+      "speaker": "doorwarden",
+      "text": "YOU ASK... ADEQUATELY. PASS, SEEKER."
+    },
+    {
+      "speaker": "archmage",
+      "text": "*Adequately.* From the Doorwarden, that is a sonnet. Onward. The Sieve Halls await."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "doorwarden",
+      "text": "FALSE. RETURN WHEN YOUR QUESTION IS TRUE."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A stumble, not a fall. Check your columns and your order, and try again."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 175,
+  "badge": {
+    "id": "badge_ch1",
+    "name": "Gatebreaker",
+    "description": "Answered the Doorwarden truly at the Gate of Asking."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch1_boss_c1",
+      "title": "First demand",
+      "story": [
+        {
+          "speaker": "doorwarden",
+          "text": "NAME EVERY SHIELD AND HELM IN THE ARMORY, AND ITS DEFENSE. STRONGEST FIRST."
+        }
+      ],
+      "task": "From `armor`, return `name`, `slot` and `defense` for **all** armor, sorted by `defense` highest first.",
       "dataset_id": "armory_v1",
-      "skills": ["update_basic"],
-      "mode": "mutation",
-      "solution_sql": "UPDATE weapons SET damage = 50 WHERE name = 'Emberfang';",
-      "check": { "verify_sql": "SELECT weapon_id, damage FROM weapons ORDER BY weapon_id;", "order_matters": true },
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, slot, defense FROM armor ORDER BY defense DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
       "hints": [],
-      "xp": { "base": 60, "wrong_attempt_penalty": 10, "min": 15 },
-      "damage": 50
+      "reveal": {
+        "explanation": "Three columns sorted descending by defense.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_boss_c2",
+      "title": "Second demand",
+      "story": [
+        {
+          "speaker": "doorwarden",
+          "text": "WHICH SCHOOLS OF ENCHANTMENT ARE KNOWN? EACH ONCE, IN ORDER OF LETTERS."
+        }
+      ],
+      "task": "Return each distinct `school` from `enchantments`, sorted alphabetically.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT school FROM enchantments ORDER BY school;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "DISTINCT on `school`, sorted A to Z.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_boss_c3",
+      "title": "Third demand",
+      "story": [
+        {
+          "speaker": "doorwarden",
+          "text": "SPEAK EACH ENCHANTMENT AS THE OLD SCRIBES DID: 'KINDLE COSTS 5 MANA'."
+        }
+      ],
+      "task": "From `enchantments`, return one column **incantation** in the form `<name> costs <mana_cost> mana`. Example: `Kindle costs 5 mana`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name || ' costs ' || mana_cost || ' mana' AS incantation FROM enchantments;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Concatenate the name, `' costs '`, the mana cost and `' mana'`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_boss_c4",
+      "title": "Fourth demand",
+      "story": [
+        {
+          "speaker": "doorwarden",
+          "text": "THE GUILD'S PRICE IS HALF THE LIST, PLUS TEN. SHOW THE FOUR DEAREST WEAPONS AT THE GUILD'S PRICE, DEAREST FIRST."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `gold_value / 2 + 10` as **guild_price** for the **4 most valuable** weapons, highest `guild_price` first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, gold_value / 2 + 10 AS guild_price FROM weapons ORDER BY guild_price DESC LIMIT 4;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Calculate, alias, sort by the alias, then limit to 4. All four values are even, so integer division loses nothing here.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 25
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_boss_c5",
+      "title": "Final demand",
+      "story": [
+        {
+          "speaker": "doorwarden",
+          "text": "LAST: THE SECOND AND THIRD HEAVIEST PIECES OF ARMOR. NO OTHERS. HEAVIEST FIRST."
+        }
+      ],
+      "task": "From `armor`, return `name` and `weight_kg` for the armor ranked **2nd and 3rd** by weight, heaviest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_kg FROM armor ORDER BY weight_kg DESC LIMIT 2 OFFSET 1;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Sort by weight descending, skip 1 and keep 2.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 25
     }
   ]
 }

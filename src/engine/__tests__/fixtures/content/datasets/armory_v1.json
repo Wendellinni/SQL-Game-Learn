@@ -1,0 +1,8 @@
+{
+  "id": "armory_v1",
+  "title": "The Royal Armory Ledgers",
+  "description": "Weapons and the adventurers who carry them.",
+  "schema_file": "armory_v1.schema.sql",
+  "seed_file": "armory_v1.seed.sql",
+  "tables_shown": ["weapons", "adventurers"]
+}

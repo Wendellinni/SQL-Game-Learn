@@ -1,0 +1,505 @@
+{
+  "id": "ch1_q2",
+  "chapter_id": "ch1",
+  "title": "Names of Power",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "column_alias",
+    "select_expressions"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A thing truly named is a thing commanded. The Archives answer with raw column names. Today you will rename them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And you will make the Archives *calculate*. A mage who can only read is merely a librarian. No offense to librarians."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beyond the Gate, a lower door shudders open a hand's width."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Names, numbers, and words woven together. Next, the Archives will hand you answers in the order you command."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch1_q2_l1",
+      "title": "Renaming columns with AS",
+      "body": "Use `AS` to give a result column a new name, called an **alias**:\n\n```sql\nSELECT name AS weapon, damage AS power FROM weapons;\n```\n\nThe table isn't changed. Only the result's column headings are.\n\n- Aliases with spaces or capitals need **double quotes**: `AS \"Gold Value\"`.\n- **Single quotes** mean text values, never names. `AS 'power'` is an error in Postgres.",
+      "examples": [
+        {
+          "sql": "SELECT name AS weapon, damage AS power FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Two aliases"
+        },
+        {
+          "sql": "SELECT name AS \"Weapon Name\" FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Double quotes for spaces"
+        }
+      ],
+      "excel_bridge": "Like renaming a column header in Power Query. The source table stays the same."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c1",
+      "title": "The herald's list",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Heralds do not say `name`. They say *blade*. Rename the column for them."
+        }
+      ],
+      "task": "From `weapons`, return one column: `name`, renamed to **blade**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "column_alias"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name AS blade FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`AS` gives a column a new name in the result.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Write `name AS ______`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name AS blade FROM weapons;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`AS blade` renames the result column. The table's column is still `name`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c2",
+      "title": "Armor for the steward",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The steward wants armor names and defense, labelled plainly: *piece* and *protection*."
+        }
+      ],
+      "task": "From `armor`, return `name` as **piece** and `defense` as **protection**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "column_alias"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name AS piece, defense AS protection FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Each column gets its own `AS`.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`name AS piece, defense AS ______`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name AS piece, defense AS protection FROM armor;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Every column in the list can have its own alias. Separate them with commas as usual.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q2_l2",
+      "title": "Calculating in SELECT",
+      "body": "SELECT can compute new columns with `+`, `-`, `*` and `/`:\n\n```sql\nSELECT name, damage * 2 AS crit_damage FROM weapons;\n```\n\nThe calculation runs on every row. Always alias calculated columns, or Postgres names them `?column?`.\n\n**Careful with division:** an integer divided by an integer drops the remainder in Postgres (`7 / 2` is `3`). We'll handle that properly in the Alchemist's Workshop.",
+      "examples": [
+        {
+          "sql": "SELECT name, damage, damage * 2 AS crit_damage FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "A calculated column"
+        },
+        {
+          "sql": "SELECT name, gold_value * 0.9 AS guild_price FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "10% guild discount"
+        }
+      ],
+      "excel_bridge": "This is a calculated column, like `=[@damage]*2` filled down a table, or **Add Custom Column** in Power Query."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c3",
+      "title": "Critical strikes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A critical strike deals double damage. Show each weapon's name and its critical damage."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage * 2` aliased as **crit_damage**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage * 2 AS crit_damage FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You can multiply a column right inside SELECT.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`damage * 2`, then give it a name with `AS`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, damage * 2 AS crit_damage FROM weapons;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`damage * 2` is computed for every row, and `AS crit_damage` names the new column.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c4",
+      "title": "The guild discount",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Guild members pay 20 gold less than the listed price for armor. Show the price they pay."
+        }
+      ],
+      "task": "From `armor`, return `name`, `gold_value`, and `gold_value - 20` aliased as **guild_price**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, gold_value, gold_value - 20 AS guild_price FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three columns: two existing ones and one calculated.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Subtract 20 from `gold_value` and alias it.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, gold_value, gold_value - ___ AS guild_price FROM armor;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "You can show the original column and a calculated version side by side. Each calculation is independent.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q2_l3",
+      "title": "Weaving text with ||",
+      "body": "`||` joins pieces of text together (concatenation). Text values go in **single quotes**:\n\n```sql\nSELECT name || ' (' || rarity || ')' AS label FROM weapons;\n```\n\nThat gives `Emberfang (rare)`. In Postgres, numbers can be joined to text with `||` too: `'Damage: ' || damage`.",
+      "examples": [
+        {
+          "sql": "SELECT name || ' (' || rarity || ')' AS label FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Name with rarity"
+        },
+        {
+          "sql": "SELECT 'Forged by ' || forged_by AS maker FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Text plus a column"
+        }
+      ],
+      "excel_bridge": "`||` works like Excel's `&` operator: `=A2 & \" (\" & B2 & \")\"`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c5",
+      "title": "Labels for the racks",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Each rack needs a tag like *Leather Cap - head*. Weave the name and slot together."
+        }
+      ],
+      "task": "From `armor`, return one column **tag** made of `name`, then ` - ` (space, dash, space), then `slot`. Example: `Leather Cap - head`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name || ' - ' || slot AS tag FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Use `||` to join text, and single quotes around the literal ` - `.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`name || ' - ' || slot`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name || ' - ' || slot AS tag FROM armor;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`||` glues the three pieces together. The literal text `' - '` goes in single quotes, and the result is named with `AS tag`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        },
+        {
+          "match": "\"\\s*-\\s*\"",
+          "message": "Double quotes are for *names* (columns, aliases). Text values like ` - ` need single quotes: `' - '`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c6",
+      "title": "Echo: The armory ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Do not let the old spells fade. The porters need the armor list again: name and weight only."
+        }
+      ],
+      "task": "From `armor`, return `name` and `weight_kg`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_kg FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two columns, comma-separated.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT name, weight_kg FROM ______;`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, weight_kg FROM armor;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "A plain column list, the spell from your first quest.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q2_c7",
+      "title": "Riddle: The boastful smith",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The smiths of Kharun boast in a peculiar way: *Emberfang deals 42 damage*. Have the Archives speak in their voice, for every weapon."
+        }
+      ],
+      "task": "From `weapons`, return one column **boast** in the form `<name> deals <damage> damage`. Example: `Emberfang deals 42 damage`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name || ' deals ' || damage || ' damage' AS boast FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Break the sentence into pieces: a column, some text, a column, some text.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Mind the spaces inside your quoted text: `' deals '` and `' damage'`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name || ' deals ' || damage || ' ______' AS boast FROM weapons;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Four pieces are joined with `||`: `name`, `' deals '`, `damage` (a number, which Postgres converts to text) and `' damage'`. Spaces inside the quotes keep the words apart.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    }
+  ]
+}
