@@ -1,5 +1,5 @@
 # Content
 
-Placeholder sample content so the engine runs end to end. The content thread owns
-this folder and will replace it. Format: see the quest format doc (v0.3+).
+Game content (owned by the content thread). Format: the quest format doc.
 Run `npm run lint:content` to check every challenge against its dataset.
+Engine tests use their own fixtures in `src/engine/__tests__/fixtures/content`.
