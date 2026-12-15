@@ -2,7 +2,8 @@ import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import type { Challenge, RunOutput } from '../engine/types'
 import { useChallenge, useGame, type ChallengeSession } from '../state/GameProvider'
-import { MentorCard, } from './Dialogue'
+import { MentorCard } from './Dialogue'
+import { CheckIcon } from './Icons'
 import { Markdown } from './Markdown'
 import { ResultTable } from './ResultTable'
 import { SqlEditor } from './SqlEditor'
@@ -145,7 +146,7 @@ export function ChallengeWorkspace({
           messages={s.messages}
           footer={
             s.status === 'correct' ? (
-              <span className="success">Correct!{s.xpAwarded > 0 ? ` +${s.xpAwarded} XP` : ''}</span>
+              <span className="success status"><CheckIcon />Correct!{s.xpAwarded > 0 ? ` +${s.xpAwarded} XP` : ''}</span>
             ) : s.status === 'wrong' ? (
               <span className="error">Not quite.</span>
             ) : s.status === 'error' ? (

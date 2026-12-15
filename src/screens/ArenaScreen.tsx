@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as P from '../engine/progress'
 import { ChallengeWorkspace } from '../components/Workspace'
 import { Markdown } from '../components/Markdown'
+import { BackIcon } from '../components/Icons'
 import { useGame } from '../state/GameProvider'
 
 function mmss(s: number) {
@@ -14,7 +15,7 @@ export function ArenaScreen({ id }: { id?: string }) {
   if (!id) {
     return (
       <div className="screen pad-lg">
-        <button className="link" onClick={() => go({ screen: 'map' })}>← Map</button>
+        <button className="back-link" onClick={() => go({ screen: 'map' })}><BackIcon />Map</button>
         <h2 className="display title">The Arena</h2>
         <p className="muted">Timed, interview-style trials. No hints; answers are shown when the trial ends.</p>
         <div className="cards">
@@ -25,7 +26,7 @@ export function ArenaScreen({ id }: { id?: string }) {
               <button key={a.id} className={`card orn ${unlocked ? '' : 'sealed'}`} disabled={!unlocked} onClick={() => go({ screen: 'arena', id: a.id })}>
                 <div className="label">{a.tier ?? 'trial'}</div>
                 <div className="display">{a.title}</div>
-                <div className="small muted">{a.challenges.length} problems · {mmss(a.time_limit_seconds)}</div>
+                <div className="small muted">{a.challenges.length} {a.challenges.length === 1 ? 'problem' : 'problems'} · {mmss(a.time_limit_seconds)}</div>
                 <div className="small muted">
                   {unlocked ? (best ? `Best: ${best.bestSolved}/${a.challenges.length} in ${mmss(best.bestSeconds ?? 0)}` : 'Not yet attempted') : `Unlocks after ${content.chapters.find((c) => c.id === a.unlock_after_chapter)?.title ?? a.unlock_after_chapter}`}
                 </div>

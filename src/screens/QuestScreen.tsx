@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as P from '../engine/progress'
 import { DialogueOverlay } from '../components/Dialogue'
+import { BackIcon } from '../components/Icons'
 import { LessonWorkspace } from '../components/LessonWorkspace'
 import { ChallengeWorkspace } from '../components/Workspace'
 import { useGame } from '../state/GameProvider'
@@ -25,6 +26,9 @@ export function QuestScreen({ id, side = false }: { id: string; side?: boolean }
 
   if (!quest) return <div className="pad">Unknown quest {id}</div>
   const cur = quest.steps[step]
+  const ch = content.chapters.find((c) => c.quest_ids.includes(id))
+  const chapterTitle = ch?.title ?? ''
+  const questNo = ch ? ch.quest_ids.indexOf(id) + 1 : 1
 
   const advance = () => {
     if (step < quest.steps.length - 1) setStep(step + 1)
@@ -50,15 +54,18 @@ export function QuestScreen({ id, side = false }: { id: string; side?: boolean }
   return (
     <div className="screen">
       <div className="quest-head orn">
-        <button className="link" onClick={() => go({ screen: 'map' })}>← Map</button>
-        <h2 className="display title">{quest.title}</h2>
-        <div className="pips">
+        <button className="back-link" onClick={() => go({ screen: 'map' })}><BackIcon />Map</button>
+        <div className="head-titles">
+          <div className="label">{side ? 'Side quest' : `${chapterTitle} · Quest ${questNo}`}</div>
+          <h2 className="display title">{quest.title}</h2>
+        </div>
+        <div className="pips push">
           {quest.steps.map((s, i) => (
-            <button key={s.id} title={s.kind === 'lesson' ? s.title : s.title}
+            <button key={s.id} title={s.title} aria-label={`Step ${i + 1}: ${s.title}`}
               className={`pip ${i === step ? 'current' : ''} ${s.kind === 'challenge' && progress.completed[s.id] ? 'done' : ''} ${s.kind === 'lesson' && progress.lessonsSeen[s.id] ? 'done' : ''}`}
               onClick={() => setStep(i)} />
           ))}
-          <span className="muted small">Step {step + 1} of {quest.steps.length}</span>
+          <span className="muted small pip-count">Step {step + 1} of {quest.steps.length}</span>
         </div>
       </div>
       {cur.kind === 'lesson' ? (
