@@ -1,0 +1,416 @@
+{
+  "id": "ch4_q1",
+  "chapter_id": "ch4",
+  "title": "Reading the Hourglass",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "date_filtering"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Chronomancer's Tower rises out of the Workshop's roof, a spire of brass gears and a thousand hourglasses, each trickling at its own pace."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Here the Scribe-Kings recorded *when*: every quest accepted, every deed done, down to the minute."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Time is the trickiest of all values. Dates look like text but are not. And a moment is not a day. Today you learn to read the hourglass."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You can find any span of time now, without letting a single minute slip through the cracks."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Tomorrow we take dates apart: years, months, the hour of the night a quest began."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch4_q1_l1",
+      "title": "DATE and TIMESTAMP",
+      "body": "- `DATE`: a calendar day, like `2042-06-15`.\n- `TIMESTAMP`: a day **and** a time, like `2042-06-15 14:30`.\n\nWrite them as literals with the ISO format (year-month-day): `DATE '2042-06-15'`, `TIMESTAMP '2042-06-15 14:30'`. They compare and sort chronologically:\n\n```sql\nSELECT quest_name, accepted_at\nFROM quest_log\nWHERE accepted_at >= DATE '2042-05-01';\n```\n\nToday in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`. Real databases have `CURRENT_DATE` and `NOW()`, but those change every day, so these quests use a fixed date.",
+      "examples": [
+        {
+          "sql": "SELECT quest_name, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-05-01' ORDER BY accepted_at;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Accepted since 1 May"
+        },
+        {
+          "sql": "SELECT name, festival_date FROM festivals WHERE festival_date > DATE '2042-06-15' ORDER BY festival_date;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Festivals still to come"
+        }
+      ],
+      "excel_bridge": "Excel stores dates as serial numbers with formatting on top. Postgres has real date types. Always write literals as `YYYY-MM-DD`, never `6/15/2042`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c1",
+      "title": "The spring ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show me every quest accepted on or after the first of March, 2042, in the order they were taken."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `quest_name` and `accepted_at` for quests accepted **on or after 1 March 2042**, sorted by `accepted_at`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, quest_name, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-03-01' ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Compare the timestamp to a date literal.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE accepted_at >= DATE '2042-03-01'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE accepted_at >= DATE '2042-03-01' ORDER BY accepted_at;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "A date literal compares naturally with a timestamp. The date counts as midnight at the start of that day.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c2",
+      "title": "Festivals of the year past",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which festivals have already passed this year? (The year 2042, that is.)"
+        }
+      ],
+      "task": "From `festivals`, return `name` and `festival_date` for festivals in 2042 that are **before today**, sorted by date. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, festival_date FROM festivals WHERE festival_date >= DATE '2042-01-01' AND festival_date < DATE '2042-06-15' ORDER BY festival_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two conditions: in 2042, and before today.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`festival_date >= DATE '2042-01-01' AND festival_date < DATE '2042-06-15'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY festival_date;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A start date and an end date combined with AND. Using `<` for today excludes today itself.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch4_q1_l2",
+      "title": "The half-open range",
+      "body": "To get **all of January**, don't use BETWEEN with timestamps:\n\n```sql\n-- misses everything after midnight on Jan 31!\nWHERE accepted_at BETWEEN '2042-01-01' AND '2042-01-31'\n-- correct: from the start, up to but not including the next start\nWHERE accepted_at >= DATE '2042-01-01'\n  AND accepted_at <  DATE '2042-02-01'\n```\n\nThat `>= start AND < next_start` pattern is the **half-open range**. It works for any span, never double-counts, and never misses the last day.\n\nA single day works the same way, or you can cast: `accepted_at::date = DATE '2042-02-14'`.",
+      "examples": [
+        {
+          "sql": "SELECT entry_id, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-01-01' AND accepted_at < DATE '2042-02-01' ORDER BY accepted_at;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "All of January"
+        },
+        {
+          "sql": "SELECT entry_id, accepted_at FROM quest_log WHERE accepted_at::date = DATE '2042-02-14';",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "One day, by casting"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c3",
+      "title": "The month of frost",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every quest accepted in January 2042. Every one, apprentice, including those taken late on the 31st."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `accepted_at` for quests accepted in **January 2042**, sorted by `accepted_at`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-01-01' AND accepted_at < DATE '2042-02-01' ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Use a half-open range.",
+          "xp_cost": 3
+        },
+        {
+          "text": "From 1 January (inclusive) to 1 February (exclusive).",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WHERE accepted_at >= DATE '2042-01-01' AND accepted_at < DATE '2042-02-01'`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`>= Jan 1 AND < Feb 1` catches every moment of January, including 31 January at 23:59.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(accepted_at|completed_at)\\s+BETWEEN",
+          "message": "BETWEEN with timestamps is risky: `BETWEEN '2042-01-01' AND '2042-01-31'` stops at midnight on the 31st and misses that whole day. Prefer `>= start AND < next_start`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c4",
+      "title": "A lover's day quest",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "One quest was taken on the fourteenth of February. Find it, whatever the hour."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name`, `quest_name` and `accepted_at` for any quest accepted on **14 February 2042**.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "type_casting"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, quest_name, accepted_at FROM quest_log WHERE accepted_at::date = DATE '2042-02-14';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`accepted_at = DATE '2042-02-14'` only matches midnight exactly.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Cast the timestamp to a date with `::date`, or use a one-day half-open range.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE accepted_at::date = DATE '2042-02-14';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`::date` drops the time part. A one-day range (`>= '2042-02-14' AND < '2042-02-15'`) works too, and on big tables it's faster.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(accepted_at|completed_at)\\s*=\\s*'\\d{4}-\\d{2}-\\d{2}'",
+          "message": "A TIMESTAMP compared to a bare date only matches *midnight* on that day. Use a half-open range (`>= '2042-05-29' AND < '2042-05-30'`) or cast with `::date`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c5",
+      "title": "Echo: Unfinished business",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which quests were never completed? Not finished, not failed, simply... open."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `outcome` for quests with **no** `completed_at`, sorted by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, outcome FROM quest_log WHERE completed_at IS NULL ORDER BY entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A missing timestamp is NULL.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`completed_at IS NULL`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE completed_at IS NULL ORDER BY entry_id;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "IS NULL, from the Sieve Halls. Abandoned and ongoing quests have no completion time.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q1_c6",
+      "title": "Riddle: The midnight trap",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A clerk swears no quest was completed on the 29th of May. His spell: `completed_at = '2042-05-29'`. He is wrong. Prove it."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `completed_at` for every quest **completed on 29 May 2042**.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, completed_at FROM quest_log WHERE completed_at >= DATE '2042-05-29' AND completed_at < DATE '2042-05-30';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Why does the clerk's spell find nothing? What time does a bare date mean?",
+          "xp_cost": 3
+        },
+        {
+          "text": "A bare date means midnight. Cover the whole day.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WHERE completed_at >= DATE '2042-05-29' AND completed_at < DATE '2042-05-30'` (or `completed_at::date = DATE '2042-05-29'`)",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Comparing a timestamp to a bare date means `= 2042-05-29 00:00:00`. The quest was completed at 06:12, so the clerk's spell misses it. Covering the whole day fixes it. This bug turns up in real reports all the time.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(accepted_at|completed_at)\\s*=\\s*'\\d{4}-\\d{2}-\\d{2}'",
+          "message": "A TIMESTAMP compared to a bare date only matches *midnight* on that day. Use a half-open range (`>= '2042-05-29' AND < '2042-05-30'`) or cast with `::date`."
+        }
+      ]
+    }
+  ]
+}

@@ -28,5 +28,17 @@
     "name": "The Mad Transmuter",
     "portrait": "boss_ch3",
     "role": "Boss, chapter 3"
+  },
+  {
+    "id": "chronomancer",
+    "name": "The Chronomancer",
+    "portrait": "chronomancer",
+    "role": "Ally, chapter 4"
+  },
+  {
+    "id": "lich",
+    "name": "The Hourglass Lich",
+    "portrait": "boss_ch4",
+    "role": "Boss, chapter 4"
   }
 ]

@@ -1,0 +1,38 @@
+{
+  "id": "ch4",
+  "title": "The Chronomancer's Tower",
+  "topic_line": "Dates & Times",
+  "order": 4,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A brass spire rises from the Workshop's roof, ticking with a thousand hourglasses."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Chronomancer's Tower. The Archives remember not just what happened, but *when*. Time is a slippery value. Hold it carefully."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The hours flow true again. Below, through a vault door studded with coins, lies the Counting House."
+    }
+  ],
+  "skills": [
+    "date_filtering",
+    "date_parts",
+    "date_arithmetic",
+    "date_formatting"
+  ],
+  "quest_ids": [
+    "ch4_q1",
+    "ch4_q2",
+    "ch4_q3",
+    "ch4_q4"
+  ],
+  "boss_id": "ch4_boss",
+  "dataset_ids": [
+    "questlog_v1"
+  ]
+}

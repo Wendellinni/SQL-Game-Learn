@@ -29,6 +29,16 @@
         "y": 0.6
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch4",
+      "title": "The Chronomancer's Tower",
+      "topic_line": "Dates & Times",
+      "map_position": {
+        "x": 0.44,
+        "y": 0.5
+      },
+      "side_quests_after": []
     }
   ]
 }

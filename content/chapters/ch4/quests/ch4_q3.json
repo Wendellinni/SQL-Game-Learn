@@ -1,0 +1,448 @@
+{
+  "id": "ch4_q3",
+  "chapter_id": "ch4",
+  "title": "Bending Time",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "date_arithmetic"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The third floor is silent. Hourglasses hang in mid-air, their sand frozen in the act of falling."
+    },
+    {
+      "speaker": "chronomancer",
+      "text": "Ah. A visitor. I am the Chronomancer, or what the Blight has left of me. Measure the time between things, apprentice. I have lost the knack."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "chronomancer",
+      "text": "Durations, deadlines, ages... you measure time well. Better than I, now."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One last floor, then the summit, where the bell tolls thirteen."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch4_q3_l1",
+      "title": "Subtracting and adding time",
+      "body": "- `timestamp - timestamp` gives an **interval**: `5 days 17:52:00`.\n- `date - date` gives a whole number of **days**: `DATE '2042-06-21' - DATE '2042-06-15'` is `6`.\n- `timestamp + INTERVAL '7 days'` moves forward in time.\n\nIntervals can be written as `INTERVAL '3 days'`, `INTERVAL '2 hours'`, `INTERVAL '1 month'` or `INTERVAL '1 day 6 hours'`, and you can compare them: `completed_at - accepted_at > INTERVAL '3 days'`.",
+      "examples": [
+        {
+          "sql": "SELECT entry_id, completed_at - accepted_at AS duration FROM quest_log WHERE completed_at IS NOT NULL;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Durations"
+        },
+        {
+          "sql": "SELECT name, festival_date - DATE '2042-06-15' AS days_away FROM festivals WHERE festival_date > DATE '2042-06-15';",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Days until each festival"
+        }
+      ],
+      "excel_bridge": "In Excel, subtracting dates gives days because dates are numbers. SQL does that for DATE, but TIMESTAMP subtraction gives a richer interval type (days, hours and minutes)."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c1",
+      "title": "How long it took",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "How long did each finished quest take? Show me the span."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id` and `completed_at - accepted_at` as **duration** for quests that **have** a `completed_at`. Sort by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, completed_at - accepted_at AS duration FROM quest_log WHERE completed_at IS NOT NULL ORDER BY entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Subtract one timestamp from the other.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`completed_at - accepted_at`, and filter out NULLs.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE completed_at IS NOT NULL ORDER BY entry_id;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Subtracting timestamps gives an interval. Without the filter, open quests would show NULL durations.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c2",
+      "title": "The long roads",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "Which quests took more than six days? Longest first."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `quest_name` and the duration (**duration**) for quests that took **more than 6 days**. Sort by duration, longest first.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, quest_name, completed_at - accepted_at AS duration FROM quest_log WHERE completed_at - accepted_at > INTERVAL '6 days' ORDER BY duration DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Intervals can be compared to an interval literal.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`completed_at - accepted_at > INTERVAL '6 days'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY duration DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "An interval compares with `INTERVAL '6 days'` just like a number compares with 6. Open quests give NULL and drop out.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c3",
+      "title": "Deadlines",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "Every quest has seven days before the guild begins to worry. When was each worry-day?"
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `accepted_at`, and `accepted_at` plus **7 days** as **deadline**.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, accepted_at, accepted_at + INTERVAL '7 days' AS deadline FROM quest_log;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Add an interval to a timestamp.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`accepted_at + INTERVAL '7 days'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT entry_id, accepted_at, accepted_at + INTERVAL '7 days' AS deadline FROM quest_log;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Adding an interval shifts the timestamp forward, time of day included.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c4",
+      "title": "Days until the feast",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "How many days until each festival still to come? Soonest first."
+        }
+      ],
+      "task": "From `festivals`, return `name` and the number of days from today to `festival_date` as **days_away**, for festivals **after** today. Sort by `days_away`. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, festival_date - DATE '2042-06-15' AS days_away FROM festivals WHERE festival_date > DATE '2042-06-15' ORDER BY days_away;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Subtracting two DATEs gives a whole number of days.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`festival_date - DATE '2042-06-15'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE festival_date > DATE '2042-06-15' ORDER BY days_away;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "DATE minus DATE is an integer number of days, which is easy to sort and compare.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch4_q3_l2",
+      "title": "AGE",
+      "body": "`AGE(later, earlier)` gives a human-friendly interval in years, months and days: `AGE(DATE '2042-06-15', DATE '2011-03-14')` is `31 years 3 mons 1 day`.\n\nFor whole years, extract them: `EXTRACT(YEAR FROM AGE(DATE '2042-06-15', born_on))`.\n\n(Without the first argument, AGE measures from today's real date, which changes daily. We always pass the realm's date.)",
+      "examples": [
+        {
+          "sql": "SELECT hero_name, born_on, AGE(DATE '2042-06-15', born_on) AS age FROM hero_records;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Ages as intervals"
+        }
+      ],
+      "excel_bridge": "Like Excel's `DATEDIF(start, end, \"Y\")` for whole years."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c5",
+      "title": "The ages of heroes",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "Elves live long. How many whole years old is each hero? Eldest first."
+        }
+      ],
+      "task": "From `hero_records`, return `hero_name` and the hero's age in **whole years** as of today, as **age_years**. Sort by `age_years`, highest first, then by `hero_name`. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "date_parts",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, EXTRACT(YEAR FROM AGE(DATE '2042-06-15', born_on)) AS age_years FROM hero_records ORDER BY age_years DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "AGE gives years, months and days. You want only the years.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`EXTRACT(YEAR FROM AGE(DATE '2042-06-15', born_on))`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... AS age_years FROM hero_records ORDER BY age_years DESC, hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "AGE handles calendar quirks like leap years and month lengths, and EXTRACT takes the whole years. Dividing days by 365 drifts over long lifespans, and some of these elves are over a century old.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c6",
+      "title": "Echo: The hall's veterans",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "Which heroes joined the Hall before the year 2030? By joining date."
+        }
+      ],
+      "task": "From `hero_records`, return `hero_name` and `joined_hall_on` for heroes who joined **before 1 January 2030**, sorted by `joined_hall_on`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, joined_hall_on FROM hero_records WHERE joined_hall_on < DATE '2030-01-01' ORDER BY joined_hall_on;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Compare to a date literal.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`< DATE '2030-01-01'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE joined_hall_on < DATE '2030-01-01' ORDER BY joined_hall_on;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "A simple date comparison, from the first floor.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q3_c7",
+      "title": "Riddle: Days in the field",
+      "story": [
+        {
+          "speaker": "chronomancer",
+          "text": "A quest's length in *calendar days* is what the guild pays for: count the days from the day accepted to the day completed. Which quests ran longer than seven days?"
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and **days_taken**: the number of calendar days from the **date** of `accepted_at` to the **date** of `completed_at`. Only quests where days_taken is **greater than 7**. Sort by `days_taken` highest first, then `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "type_casting",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, completed_at::date - accepted_at::date AS days_taken FROM quest_log WHERE completed_at::date - accepted_at::date > 7 ORDER BY days_taken DESC, entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Timestamp minus timestamp gives an interval. Date minus date gives a plain number.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Cast both to dates with `::date` first, then subtract.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`completed_at::date - accepted_at::date AS days_taken`, and repeat the expression in WHERE.",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Casting both timestamps to dates makes the subtraction return whole calendar days, ready to compare with 7. WHERE can't use the alias, so the expression is repeated.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
