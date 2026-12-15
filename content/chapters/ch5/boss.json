@@ -1,0 +1,269 @@
+{
+  "id": "ch5_boss",
+  "chapter_id": "ch5",
+  "title": "The Tallyking",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Tallyking rises from his throne of ledgers. His crown is green with Blight, and his fingers drip ink."
+    },
+    {
+      "speaker": "tallyking",
+      "text": "MY numbers! MY totals! You'll never balance my books, apprentice. No one ever has!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Remember: WHERE before grouping, HAVING after."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The final total balances. The Tallyking's crown cracks and falls. Beneath it, a tired old clerk blinks up at you."
+    },
+    {
+      "speaker": "tallyking",
+      "text": "I... I only wanted the books to balance. The Blight promised me they would."
+    },
+    {
+      "speaker": "archmage",
+      "text": "They do now. Rest, old man. Apprentice, beyond the Counting House lies the Bridge of Bonds, where the Archives' tables join. That is where the Blight spreads fastest."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "tallyking",
+      "text": "WRONG! Off by a copper! Off by a KINGDOM!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check your grouping columns, and which filter belongs in WHERE and which in HAVING."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 275,
+  "badge": {
+    "id": "badge_ch5",
+    "name": "Balancer of Books",
+    "description": "Balanced the Tallyking's ledgers in the Counting House."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch5_boss_c1",
+      "title": "The King's question",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Per category: sales, units, and the average unit price to two decimals! Most sales first!"
+        }
+      ],
+      "task": "From `market_sales`, return `category`, `COUNT(*)` as **sales**, `SUM(quantity)` as **units**, and the average `unit_price` rounded to 2 decimals as **avg_price**. Sort by `sales` highest first, then `category`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by",
+        "aggregate_functions",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT category, COUNT(*) AS sales, SUM(quantity) AS units, ROUND(AVG(unit_price), 2) AS avg_price FROM market_sales GROUP BY category ORDER BY sales DESC, category;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Three aggregates per category.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_boss_c2",
+      "title": "The guild accounts",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Guild by guild! What did each spend? Only those over 500 gold! The guildless don't count!"
+        }
+      ],
+      "task": "From `market_sales`, return `buyer_guild` and total revenue (`quantity * unit_price`) as **spent**, excluding sales with no guild, for guilds that spent **more than 500**. Sort by `spent` highest first.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "group_by",
+        "null_handling"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT buyer_guild, SUM(quantity * unit_price) AS spent FROM market_sales WHERE buyer_guild IS NOT NULL GROUP BY buyer_guild HAVING SUM(quantity * unit_price) > 500 ORDER BY spent DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "WHERE removes the guildless rows, and HAVING keeps the big spenders.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_boss_c3",
+      "title": "The quarter's tally",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Revenue by MONTH, but only January to March! Month as a date!"
+        }
+      ],
+      "task": "From `market_sales`, return the month as a **date** (`DATE_TRUNC('month', sold_at)::date`) named **month** and revenue (`quantity * unit_price`) as **revenue**, for sales from **1 January to 31 March 2042** inclusive. Sort by `month`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "date_filtering"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT DATE_TRUNC('month', sold_at)::date AS month, SUM(quantity * unit_price) AS revenue FROM market_sales WHERE sold_at >= DATE '2042-01-01' AND sold_at < DATE '2042-04-01' GROUP BY month ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A half-open range in WHERE, then group by month.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_boss_c4",
+      "title": "The hero ledger",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "For every hero: quests taken, quests won, and XP earned! Only those with four or more quests!"
+        }
+      ],
+      "task": "From `quest_log`, return `hero_name`, the number of quests as **quests**, the number with outcome `success` as **won**, and `SUM(reward_xp)` as **xp**, for heroes with **4 or more** quests. Sort by `xp` highest first, then `hero_name`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "having",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, COUNT(*) AS quests, COUNT(*) FILTER (WHERE outcome = 'success') AS won, SUM(reward_xp) AS xp FROM quest_log GROUP BY hero_name HAVING COUNT(*) >= 4 ORDER BY xp DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A total count, a FILTERed count, a sum, and HAVING on the total.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 25
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_boss_c5",
+      "title": "Echo of the Workshop",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "And the heroes: how many in each band of HP? Under 200 is 'frail', under 400 'hardy', else 'mighty'!"
+        }
+      ],
+      "task": "From `heroes`, return **band** (`frail` if hp < 200, `hardy` if < 400, else `mighty`) and the count as **heroes**, one row per band, sorted by `band`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "group_by_multi"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT CASE WHEN hp < 200 THEN 'frail' WHEN hp < 400 THEN 'hardy' ELSE 'mighty' END AS band, COUNT(*) AS heroes FROM heroes GROUP BY band ORDER BY band;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "CASE buckets, grouped.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    }
+  ]
+}

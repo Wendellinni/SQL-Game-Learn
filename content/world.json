@@ -39,6 +39,16 @@
         "y": 0.5
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch5",
+      "title": "The Counting House",
+      "topic_line": "GROUP BY & Aggregates",
+      "map_position": {
+        "x": 0.56,
+        "y": 0.42
+      },
+      "side_quests_after": []
     }
   ]
 }

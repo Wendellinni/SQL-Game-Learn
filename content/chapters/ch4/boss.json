@@ -273,10 +273,10 @@
       "story": [
         {
           "speaker": "lich",
-          "text": "AND THE FAILED OR ABANDONED... THOSE WHOSE NAMES BEGIN WITH 'S' OR 'G'."
+          "text": "AND THE FAILED OR ABANDONED... THOSE WHOSE NAMES BEGIN WITH 'L' OR 'H'."
         }
       ],
-      "task": "From `quest_log`, return `entry_id`, `hero_name` and `outcome` for quests whose outcome is `failed` or `abandoned` and whose `hero_name` starts with `S` or `G`. Sort by `entry_id`.",
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `outcome` for quests whose outcome is `failed` or `abandoned` and whose `hero_name` starts with `L` or `H`. Sort by `entry_id`.",
       "dataset_id": "questlog_v1",
       "setup_sql": null,
       "starter_sql": "",
@@ -288,7 +288,7 @@
       ],
       "difficulty": 3,
       "mode": "query",
-      "solution_sql": "SELECT entry_id, hero_name, outcome FROM quest_log WHERE outcome IN ('failed', 'abandoned') AND (hero_name LIKE 'S%' OR hero_name LIKE 'G%') ORDER BY entry_id;",
+      "solution_sql": "SELECT entry_id, hero_name, outcome FROM quest_log WHERE outcome IN ('failed', 'abandoned') AND (hero_name LIKE 'L%' OR hero_name LIKE 'H%') ORDER BY entry_id;",
       "check": {
         "order_matters": true,
         "column_names_matter": false,

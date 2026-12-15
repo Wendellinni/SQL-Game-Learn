@@ -1,0 +1,443 @@
+{
+  "id": "ch5_q4",
+  "chapter_id": "ch5",
+  "title": "The Gatekeeper's Rule",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "having"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A stern iron gate divides the Counting House. A sign hangs from it: ONLY GROUPS OF CONSEQUENCE MAY PASS."
+    },
+    {
+      "speaker": "archmage",
+      "text": "WHERE filters rows before they're grouped. But what if you want to filter the *groups* themselves, like merchants with more than ten sales? For that, the gatekeeper's spell: HAVING."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "WHERE before, HAVING after. Keep that straight and you'll outsmart half the analysts in the realm."
+    },
+    {
+      "speaker": "tallyking",
+      "text": "Clever! Too clever. Tomorrow I'll show you *my* tricks!"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch5_q4_l1",
+      "title": "HAVING",
+      "body": "`HAVING` filters **groups**, after GROUP BY. It can use aggregates:\n\n```sql\nSELECT merchant, COUNT(*) AS sales\nFROM market_sales\nGROUP BY merchant\nHAVING COUNT(*) >= 15;\n```\n\n| | WHERE | HAVING |\n| --- | --- | --- |\n| Filters | rows | groups |\n| Runs | before GROUP BY | after GROUP BY |\n| Can use COUNT/SUM? | no | yes |\n\nRun order so far: **FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT**.",
+      "examples": [
+        {
+          "sql": "SELECT merchant, COUNT(*) AS sales FROM market_sales GROUP BY merchant HAVING COUNT(*) >= 15;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Busy merchants only"
+        }
+      ],
+      "excel_bridge": "Like a Value Filter on a PivotTable (\"show rows where Sum of Revenue > 1000\"), as opposed to a Report Filter on the source rows."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c1",
+      "title": "The crowded classes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which classes have more than five heroes?"
+        }
+      ],
+      "task": "From `heroes`, return `class` and the count as **heroes** for classes with **more than 5** heroes. Sort by `class`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT class, COUNT(*) AS heroes FROM heroes GROUP BY class HAVING COUNT(*) > 5 ORDER BY class;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Filtering on a count means filtering groups.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`HAVING COUNT(*) > 5` after GROUP BY.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY class HAVING COUNT(*) > 5 ORDER BY class;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE can't see COUNT(*). HAVING runs after grouping, when the counts exist.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(COUNT|SUM|AVG|MIN|MAX)\\s*\\(",
+          "message": "WHERE runs *before* grouping, so it can't use COUNT, SUM and friends. Filter groups with HAVING, after GROUP BY."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c2",
+      "title": "Merchants of means",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Which merchants took more than 900 gold? The others are beneath my notice."
+        }
+      ],
+      "task": "From `market_sales`, return `merchant` and total revenue (`quantity * unit_price`) as **revenue** for merchants whose revenue is **greater than 900**. Sort by `revenue` highest first.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT merchant, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY merchant HAVING SUM(quantity * unit_price) > 900 ORDER BY revenue DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Filter on a SUM, so you need HAVING.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`HAVING SUM(quantity * unit_price) > 900`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY merchant HAVING SUM(quantity * unit_price) > 900 ORDER BY revenue DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "HAVING repeats the aggregate expression. (Postgres won't let HAVING use the SELECT alias, because HAVING runs before SELECT.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(COUNT|SUM|AVG|MIN|MAX)\\s*\\(",
+          "message": "WHERE runs *before* grouping, so it can't use COUNT, SUM and friends. Filter groups with HAVING, after GROUP BY."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c3",
+      "title": "Proven heroes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have three or more *successful* quests? WHERE and HAVING, together."
+        }
+      ],
+      "task": "From `quest_log`, return `hero_name` and the number of **successful** quests as **successes**, for heroes with **at least 3** successes. Sort by `hero_name`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "where_compare",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, COUNT(*) AS successes FROM quest_log WHERE outcome = 'success' GROUP BY hero_name HAVING COUNT(*) >= 3 ORDER BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE keeps only successful rows. HAVING keeps only big enough groups.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE outcome = 'success' GROUP BY hero_name HAVING COUNT(*) >= 3`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE trims rows before grouping, and HAVING trims groups after. Each does a job the other can't.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(COUNT|SUM|AVG|MIN|MAX)\\s*\\(",
+          "message": "WHERE runs *before* grouping, so it can't use COUNT, SUM and friends. Filter groups with HAVING, after GROUP BY."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c4",
+      "title": "The worthy races",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which races have an average level of at least 20? One decimal."
+        }
+      ],
+      "task": "From `heroes`, return `race` and the average level rounded to 1 decimal as **avg_level**, for races whose average level is **20 or more**. Sort by `avg_level` highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT race, ROUND(AVG(level), 1) AS avg_level FROM heroes GROUP BY race HAVING AVG(level) >= 20 ORDER BY avg_level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "HAVING with AVG.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`HAVING AVG(level) >= 20`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY race HAVING AVG(level) >= 20 ORDER BY avg_level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "HAVING works with any aggregate.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c5",
+      "title": "Popular wares",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Which items were bought by at least three *different* guilds? Those are the realm's favorites."
+        }
+      ],
+      "task": "From `market_sales`, return `item_name` and the number of distinct `buyer_guild`s as **guilds**, for items bought by **3 or more** different guilds. Sort by `guilds` highest first, then `item_name`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "aggregate_functions",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT item_name, COUNT(DISTINCT buyer_guild) AS guilds FROM market_sales GROUP BY item_name HAVING COUNT(DISTINCT buyer_guild) >= 3 ORDER BY guilds DESC, item_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "COUNT(DISTINCT ...) inside HAVING.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`HAVING COUNT(DISTINCT buyer_guild) >= 3`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY guilds DESC, item_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "COUNT(DISTINCT) ignores NULL buyers and repeats, so it counts different guilds.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c6",
+      "title": "Echo: Reagents by the sack",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Back to patterns: sales of any item with *salt* or *moss* in its name."
+        }
+      ],
+      "task": "From `market_sales`, return `sale_id`, `item_name` and `quantity` where `item_name` contains `Salt` **or** `Moss`. Sort by `sale_id`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT sale_id, item_name, quantity FROM market_sales WHERE item_name LIKE '%Salt%' OR item_name LIKE '%Moss%' ORDER BY sale_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two LIKE conditions joined with OR.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`item_name LIKE '%Salt%' OR item_name LIKE '%Moss%'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... ORDER BY sale_id;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Two patterns joined with OR.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q4_c7",
+      "title": "Riddle: Widely stocked",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Which items are sold by more than two merchants *and* have moved at least ten units in total? Those are true staples."
+        }
+      ],
+      "task": "From `market_sales`, return `item_name`, the number of distinct merchants as **merchants**, and total units as **units**, for items sold by **more than 2** merchants **and** with **at least 10** units in total. Sort by `item_name`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "having",
+        "aggregate_functions",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT item_name, COUNT(DISTINCT merchant) AS merchants, SUM(quantity) AS units FROM market_sales GROUP BY item_name HAVING COUNT(DISTINCT merchant) > 2 AND SUM(quantity) >= 10 ORDER BY item_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "HAVING can combine conditions with AND, just like WHERE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`HAVING COUNT(DISTINCT merchant) > 2 AND SUM(quantity) >= 10`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY item_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "HAVING accepts AND/OR just like WHERE, with aggregates on each side.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

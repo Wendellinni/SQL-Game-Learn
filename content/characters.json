@@ -40,5 +40,11 @@
     "name": "The Hourglass Lich",
     "portrait": "boss_ch4",
     "role": "Boss, chapter 4"
+  },
+  {
+    "id": "tallyking",
+    "name": "The Tallyking",
+    "portrait": "boss_ch5",
+    "role": "Boss, chapter 5"
   }
 ]

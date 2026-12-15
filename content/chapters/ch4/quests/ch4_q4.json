@@ -167,10 +167,10 @@
       "story": [
         {
           "speaker": "archmage",
-          "text": "On what day of the week did each of Gideon Hale's quests begin?"
+          "text": "On what day of the week did each of Grisha Bonecleaver's quests begin?"
         }
       ],
-      "task": "From `quest_log`, return `entry_id`, `accepted_at` and the weekday name (no padding) as **weekday**, for hero `Gideon Hale`. Sort by `accepted_at`.",
+      "task": "From `quest_log`, return `entry_id`, `accepted_at` and the weekday name (no padding) as **weekday**, for hero `Grisha Bonecleaver`. Sort by `accepted_at`.",
       "dataset_id": "questlog_v1",
       "setup_sql": null,
       "starter_sql": "",
@@ -180,7 +180,7 @@
       ],
       "difficulty": 2,
       "mode": "query",
-      "solution_sql": "SELECT entry_id, accepted_at, TO_CHAR(accepted_at, 'FMDay') AS weekday FROM quest_log WHERE hero_name = 'Gideon Hale' ORDER BY accepted_at;",
+      "solution_sql": "SELECT entry_id, accepted_at, TO_CHAR(accepted_at, 'FMDay') AS weekday FROM quest_log WHERE hero_name = 'Grisha Bonecleaver' ORDER BY accepted_at;",
       "check": {
         "order_matters": true,
         "column_names_matter": true,
@@ -198,7 +198,7 @@
           "xp_cost": 6
         },
         {
-          "text": "`... WHERE hero_name = 'Gideon Hale' ORDER BY accepted_at;`",
+          "text": "`... WHERE hero_name = 'Grisha Bonecleaver' ORDER BY accepted_at;`",
           "xp_cost": 9
         }
       ],

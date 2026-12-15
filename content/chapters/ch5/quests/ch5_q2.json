@@ -1,0 +1,435 @@
+{
+  "id": "ch5_q2",
+  "chapter_id": "ch5",
+  "title": "Sorting the Hoard",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "group_by"
+  ],
+  "intro_story": [
+    {
+      "speaker": "tallyking",
+      "text": "One total? Pah! A king wants totals for *everything*! For every merchant, every category, every guild!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "He's mad, but not wrong. GROUP BY splits rows into piles and runs your aggregate once per pile."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You can sort the hoard into piles and weigh each pile. Tomorrow, piles within piles."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch5_q2_l1",
+      "title": "GROUP BY",
+      "body": "`GROUP BY col` makes one group per distinct value, and aggregates run **per group**:\n\n```sql\nSELECT category, COUNT(*) AS sales, SUM(quantity * unit_price) AS revenue\nFROM market_sales\nGROUP BY category\nORDER BY revenue DESC;\n```\n\n**The golden rule:** every column in SELECT must either be in GROUP BY **or** be inside an aggregate. `SELECT category, item_name, COUNT(*) ... GROUP BY category` fails: which item_name should Postgres show for a whole category?\n\nClause order: `SELECT ... FROM ... WHERE ... GROUP BY ... ORDER BY ... LIMIT`.",
+      "examples": [
+        {
+          "sql": "SELECT category, COUNT(*) AS sales, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY category ORDER BY revenue DESC;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Revenue by category"
+        }
+      ],
+      "excel_bridge": "**This is a PivotTable.** GROUP BY columns are the Rows area, and aggregates are the Values area. In Power Query it's **Group By**. In DAX it's `SUMMARIZE`. Same idea everywhere."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c1",
+      "title": "Heroes by class",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes of each class? Classes A to Z."
+        }
+      ],
+      "task": "From `heroes`, return `class` and the number of heroes as **heroes**, one row per class, sorted by `class`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT class, COUNT(*) AS heroes FROM heroes GROUP BY class ORDER BY class;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One row per class means GROUP BY class.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT class, COUNT(*) AS heroes FROM heroes GROUP BY class`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... GROUP BY class ORDER BY class;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "GROUP BY class makes one pile per class, and COUNT(*) counts each pile.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "GROUP BY",
+          "message": "If Postgres says a column \"must appear in the GROUP BY clause or be used in an aggregate function\": every column in SELECT must either be in GROUP BY or be inside COUNT/SUM/AVG/MIN/MAX."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c2",
+      "title": "Revenue by category",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Which category fills my coffers most? Richest first!"
+        }
+      ],
+      "task": "From `market_sales`, return `category` and total revenue (`quantity * unit_price`) as **revenue**, one row per category, sorted by `revenue` highest first.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by",
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT category, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY category ORDER BY revenue DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "GROUP BY category, SUM the revenue expression.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SUM(quantity * unit_price) AS revenue`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY category ORDER BY revenue DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Each category gets its own SUM. Sorting by the alias works as usual.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "GROUP BY",
+          "message": "If Postgres says a column \"must appear in the GROUP BY clause or be used in an aggregate function\": every column in SELECT must either be in GROUP BY or be inside COUNT/SUM/AVG/MIN/MAX."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c3",
+      "title": "Average level by race",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which races field the most experienced heroes? Average level per race, one decimal, highest first."
+        }
+      ],
+      "task": "From `heroes`, return `race` and the average `level` rounded to 1 decimal as **avg_level**, sorted by `avg_level` highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by",
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT race, ROUND(AVG(level), 1) AS avg_level FROM heroes GROUP BY race ORDER BY avg_level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by race.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ROUND(AVG(level), 1)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY race ORDER BY avg_level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "AVG per race, rounded.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c4",
+      "title": "Fates of the quests",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How did the quests end? Count each outcome, most common first."
+        }
+      ],
+      "task": "From `quest_log`, return `outcome` and the number of quests as **quests**, sorted by `quests` highest first.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT outcome, COUNT(*) AS quests FROM quest_log GROUP BY outcome ORDER BY quests DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by outcome, count.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT outcome, COUNT(*) AS quests FROM quest_log GROUP BY outcome`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... ORDER BY quests DESC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Group, count, sort.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c5",
+      "title": "The clerk's error",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "My clerk wrote this spell and the Archives *screamed* at him. Mend it: one row per merchant, with their number of sales."
+        }
+      ],
+      "task": "Fix the starter spell so it returns `merchant` and the number of sales as **sales**, one row per merchant, sorted by `merchant`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT merchant, item_name, COUNT(*) AS sales\nFROM market_sales\nGROUP BY merchant\nORDER BY merchant;",
+      "skills": [
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT merchant, COUNT(*) AS sales FROM market_sales GROUP BY merchant ORDER BY merchant;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Read the error: one column is neither grouped nor aggregated.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`item_name` can't be shown per merchant. A merchant sells many items. Remove it.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT merchant, COUNT(*) AS sales FROM market_sales GROUP BY merchant ORDER BY merchant;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Each merchant sold many different items, so there's no single item_name to show per merchant. Removing it (or grouping by it too, which answers a different question) fixes the error.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "GROUP BY",
+          "message": "If Postgres says a column \"must appear in the GROUP BY clause or be used in an aggregate function\": every column in SELECT must either be in GROUP BY or be inside COUNT/SUM/AVG/MIN/MAX."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c6",
+      "title": "Echo: Sizes of the sale",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Label every sale *bulk* (20 or more units), *several* (2 or more) or *single*. By sale id."
+        }
+      ],
+      "task": "From `market_sales`, return `sale_id`, `quantity` and **size**: `bulk` when quantity >= 20, `several` when >= 2, else `single`. Sort by `sale_id`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT sale_id, quantity, CASE WHEN quantity >= 20 THEN 'bulk' WHEN quantity >= 2 THEN 'several' ELSE 'single' END AS size FROM market_sales ORDER BY sale_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CASE from the Workshop.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Largest band first.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CASE WHEN quantity >= 20 THEN 'bulk' WHEN quantity >= 2 THEN 'several' ELSE 'single' END AS size`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A three-way CASE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q2_c7",
+      "title": "Riddle: The most successful",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which three heroes have completed the most quests *successfully*? Break ties by name."
+        }
+      ],
+      "task": "From `quest_log`, count **successful** quests per `hero_name` as **successes**. Return the **top 3** by `successes` (highest first), breaking ties by `hero_name`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by",
+        "where_compare",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, COUNT(*) AS successes FROM quest_log WHERE outcome = 'success' GROUP BY hero_name ORDER BY successes DESC, hero_name LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Filter first with WHERE, then group what's left.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE outcome = 'success' GROUP BY hero_name`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY successes DESC, hero_name LIMIT 3;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE removes failed and abandoned quests *before* grouping, so COUNT(*) counts only successes. The second sort key settles ties, so the top 3 is well-defined.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

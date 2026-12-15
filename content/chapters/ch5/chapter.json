@@ -1,0 +1,42 @@
+{
+  "id": "ch5",
+  "title": "The Counting House",
+  "topic_line": "GROUP BY & Aggregates",
+  "order": 5,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A vault door studded with coins swings open on a hall of endless desks and ledgers."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Counting House. Here the Archives total their treasures. Here, apprentice, you become an analyst."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The books balance. Ahead, a bridge spans a chasm, with chains binding one cliff to the other: the Bridge of Bonds."
+    }
+  ],
+  "skills": [
+    "aggregate_functions",
+    "group_by",
+    "group_by_multi",
+    "having",
+    "conditional_aggregation"
+  ],
+  "quest_ids": [
+    "ch5_q1",
+    "ch5_q2",
+    "ch5_q3",
+    "ch5_q4",
+    "ch5_q5"
+  ],
+  "boss_id": "ch5_boss",
+  "dataset_ids": [
+    "market_v1",
+    "heroes_v1",
+    "questlog_v1"
+  ]
+}

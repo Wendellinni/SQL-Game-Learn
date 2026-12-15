@@ -1,0 +1,430 @@
+{
+  "id": "ch5_q5",
+  "chapter_id": "ch5",
+  "title": "The Tallyking's Tricks",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "conditional_aggregation"
+  ],
+  "intro_story": [
+    {
+      "speaker": "tallyking",
+      "text": "Now for MY tricks! One row per merchant, but with columns for weapons, potions, armor... all at once! Can you do THAT?"
+    },
+    {
+      "speaker": "archmage",
+      "text": "He means conditional aggregation: counting or summing only the rows that meet a condition, inside the group. It's how you build a pivot table's columns in SQL."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "tallyking",
+      "text": "You... you did my tricks. Nobody does my tricks."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The Tallyking's crown flickers. Its gold turns grey, then green. Blight spreads across his robes like mold."
+    },
+    {
+      "speaker": "archmage",
+      "text": "He's been feeding the Blight his own ledgers. Be ready. He won't go quietly."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch5_q5_l1",
+      "title": "FILTER and SUM(CASE ...)",
+      "body": "Two ways to aggregate only *some* rows of each group:\n\n```sql\n-- Postgres's FILTER clause:\nCOUNT(*) FILTER (WHERE outcome = 'success')\n-- portable CASE version, works in every database:\nSUM(CASE WHEN outcome = 'success' THEN 1 ELSE 0 END)\n```\n\nBoth give a per-group count of successes, alongside the total `COUNT(*)`:\n\n```sql\nSELECT hero_name,\n       COUNT(*) AS quests,\n       COUNT(*) FILTER (WHERE outcome = 'success') AS successes\nFROM quest_log\nGROUP BY hero_name;\n```",
+      "examples": [
+        {
+          "sql": "SELECT hero_name, COUNT(*) AS quests, COUNT(*) FILTER (WHERE outcome = 'success') AS successes, SUM(CASE WHEN outcome = 'abandoned' THEN 1 ELSE 0 END) AS abandoned FROM quest_log GROUP BY hero_name ORDER BY hero_name;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Totals and conditional counts"
+        }
+      ],
+      "excel_bridge": "This is `COUNTIFS`/`SUMIFS` per group, or `CALCULATE(COUNTROWS(...), outcome = \"success\")` in DAX. Each FILTER is like adding a column field to a PivotTable."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c1",
+      "title": "Guilded and not",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each class: how many heroes in all, and how many belong to a guild?"
+        }
+      ],
+      "task": "From `heroes`, return `class`, the total as **heroes**, and the number **with a guild** as **guilded**. Sort by `class`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT class, COUNT(*) AS heroes, COUNT(*) FILTER (WHERE guild IS NOT NULL) AS guilded FROM heroes GROUP BY class ORDER BY class;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A total count, and a filtered count, in the same row.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`COUNT(*) FILTER (WHERE guild IS NOT NULL)`. Or simply `COUNT(guild)`, which skips NULLs!",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT class, COUNT(*) AS heroes, COUNT(*) FILTER (WHERE guild IS NOT NULL) AS guilded FROM heroes GROUP BY class ORDER BY class;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "FILTER counts only rows meeting its condition. Here `COUNT(guild)` would also work, because it skips NULLs. The FILTER version works for any condition.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c2",
+      "title": "Triumphs and losses by month",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Month by month: how many quests succeeded, and how many failed or were abandoned?"
+        }
+      ],
+      "task": "From `quest_log`, return `TO_CHAR(accepted_at, 'YYYY-MM')` as **month**, the number with outcome `success` as **won**, and the number with outcome `failed` or `abandoned` as **lost**. Sort by `month`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "group_by_multi"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT TO_CHAR(accepted_at, 'YYYY-MM') AS month, COUNT(*) FILTER (WHERE outcome = 'success') AS won, COUNT(*) FILTER (WHERE outcome IN ('failed', 'abandoned')) AS lost FROM quest_log GROUP BY month ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two FILTERed counts per month.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`COUNT(*) FILTER (WHERE outcome IN ('failed', 'abandoned'))`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... GROUP BY month ORDER BY month;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Each FILTER is an independent count within the month. Together they make a small pivot table.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c3",
+      "title": "Success rate by type",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which kinds of quests succeed most often? A percentage, one decimal."
+        }
+      ],
+      "task": "From `quest_log`, return `quest_type` and the **percentage** of its quests with outcome `success`, rounded to 1 decimal, as **success_pct**. Sort by `success_pct` highest first, then `quest_type`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT quest_type, ROUND(COUNT(*) FILTER (WHERE outcome = 'success') * 100.0 / COUNT(*), 1) AS success_pct FROM quest_log GROUP BY quest_type ORDER BY success_pct DESC, quest_type;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Percentage = successes × 100.0 / total.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Use `100.0` so integer division doesn't round it away.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`ROUND(COUNT(*) FILTER (WHERE outcome = 'success') * 100.0 / COUNT(*), 1)`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A rate is a conditional count over a total count, in the same group. Multiplying by `100.0` first keeps it decimal.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c4",
+      "title": "The King's pivot",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "One row per merchant! Columns: weapon gold, armor gold, potion gold! Show me the pivot!"
+        }
+      ],
+      "task": "From `market_sales`, return `merchant` and revenue (`quantity * unit_price`) split into three columns: **weapons**, **armor** and **potions** (each the revenue for that `category` only, 0 when none). Sort by `merchant`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "case_when"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT merchant, SUM(CASE WHEN category = 'weapon' THEN quantity * unit_price ELSE 0 END) AS weapons, SUM(CASE WHEN category = 'armor' THEN quantity * unit_price ELSE 0 END) AS armor, SUM(CASE WHEN category = 'potion' THEN quantity * unit_price ELSE 0 END) AS potions FROM market_sales GROUP BY merchant ORDER BY merchant;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One SUM per column, each only counting its category.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SUM(CASE WHEN category = 'weapon' THEN quantity * unit_price ELSE 0 END)`",
+          "xp_cost": 13
+        },
+        {
+          "text": "Repeat for armor and potions, then `GROUP BY merchant ORDER BY merchant`.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "SUM(CASE ...) with `ELSE 0` gives 0 instead of NULL when a merchant has no sales in a category. (`SUM(...) FILTER (...)` would give NULL there.) This is exactly how you build a PivotTable's column headers in SQL.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c5",
+      "title": "Discounts in each category",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Per category: how many sales got a discount, and the average discount *when given*, one decimal."
+        }
+      ],
+      "task": "From `market_sales`, return `category`, the number of sales with a discount as **discounted**, and the average `discount_pct` among discounted sales rounded to 1 decimal as **avg_discount**. Sort by `category`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT category, COUNT(discount_pct) AS discounted, ROUND(AVG(discount_pct), 1) AS avg_discount FROM market_sales GROUP BY category ORDER BY category;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "COUNT and AVG of a column both skip NULLs already.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`COUNT(discount_pct)` and `ROUND(AVG(discount_pct), 1)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY category ORDER BY category;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Sometimes the conditional aggregate is free. NULL-skipping does the filtering for you.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c6",
+      "title": "Echo: Durations in days",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Tower: the five longest successful quests, in whole calendar days."
+        }
+      ],
+      "task": "From `quest_log` with outcome `success`, return `entry_id` and `completed_at::date - accepted_at::date` as **days**, for the **5 longest**, longest first, ties broken by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, completed_at::date - accepted_at::date AS days FROM quest_log WHERE outcome = 'success' ORDER BY days DESC, entry_id LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Date minus date gives days.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Cast both with `::date`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY days DESC, entry_id LIMIT 5;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Date subtraction from chapter 4.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q5_c7",
+      "title": "Riddle: The potion share",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "In which regions do potions make up the biggest share of the takings? As a percentage, one decimal!"
+        }
+      ],
+      "task": "From `market_sales`, return `region` and the percentage of that region's revenue (`quantity * unit_price`) that came from the `potion` category, rounded to 1 decimal, as **potion_pct**. Sort by `potion_pct` highest first, then `region`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "conditional_aggregation",
+        "numeric_functions"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT region, ROUND(SUM(quantity * unit_price) FILTER (WHERE category = 'potion') * 100.0 / SUM(quantity * unit_price), 1) AS potion_pct FROM market_sales GROUP BY region ORDER BY potion_pct DESC NULLS LAST, region;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Share = potion revenue ÷ all revenue, inside each region.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SUM(quantity * unit_price) FILTER (WHERE category = 'potion')` is the potion revenue.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`ROUND(SUM(...) FILTER (WHERE category = 'potion') * 100.0 / SUM(quantity * unit_price), 1)`. A region with no potions gives NULL. Use `ELSE 0` in a CASE if you'd rather see 0.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Both sums run over the same region group: one filtered, one not. Their ratio is the share. A region with no potion sales would give NULL with FILTER (SUM of nothing), or 0 with SUM(CASE ... ELSE 0).",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
