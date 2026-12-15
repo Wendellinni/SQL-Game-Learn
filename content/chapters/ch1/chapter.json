@@ -1,0 +1,41 @@
+{
+  "id": "ch1",
+  "title": "The Gate of Asking",
+  "topic_line": "SELECT, ORDER BY & LIMIT",
+  "order": 1,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Athenaeum's lowest stair ends at a wall of black stone, older than the kingdom above it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Every mage of the Athenaeum began here. Most of them cried a little. You will not need to. Probably."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Gate of Asking is behind you. Below lie the Sieve Halls, where the Blight first took root."
+    }
+  ],
+  "skills": [
+    "select_star",
+    "select_columns",
+    "column_alias",
+    "select_expressions",
+    "order_by",
+    "limit_offset",
+    "distinct"
+  ],
+  "quest_ids": [
+    "ch1_q1",
+    "ch1_q2",
+    "ch1_q3",
+    "ch1_q4"
+  ],
+  "boss_id": "ch1_boss",
+  "dataset_ids": [
+    "armory_v1"
+  ]
+}

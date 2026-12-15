@@ -1,0 +1,11 @@
+{
+  "id": "armory_v1",
+  "title": "The Royal Armory Ledgers",
+  "description": "Weapons, armor and enchantments of the Royal Armory, with real stats.",
+  "schema_file": "armory_v1.schema.sql",
+  "seed_file": "armory_v1.seed.sql",
+  "tables_shown": [
+    "weapons",
+    "armor"
+  ]
+}

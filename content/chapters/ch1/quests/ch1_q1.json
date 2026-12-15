@@ -1,0 +1,466 @@
+{
+  "id": "ch1_q1",
+  "chapter_id": "ch1",
+  "title": "The Door That Answers",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "select_star",
+    "select_columns"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Here we stand, apprentice: the Gate of Asking, first door of the Deep Archives. The Scribe-Kings sealed every record of the realm below."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Null Blight is eating those records. If we are to stop it, you must learn to ask the Archives questions."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Archives keep their knowledge in tables. Ask clearly and they answer. Ask carelessly, and they answer anyway. That is worse."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Runes flare across the stone. Words take shape in your Spellbook: SELECT ... FROM ..."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The runes on the Gate glow steady and gold."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You have spoken your first spells. Crude, but true. Tomorrow we learn to give the answers proper names."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And apprentice, that hidden enchantments ledger? The Archives hold more than they show. Remember that."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch1_q1_l1",
+      "title": "Tables, rows and columns",
+      "body": "The Archives store knowledge in **tables**. A table is like an Excel sheet with strict rules: every **column** has a name and one kind of data, and every **row** is one record. Here that means one weapon per row.\n\nTo read a table, cast:\n\n```sql\nSELECT * FROM weapons;\n```\n\n- `SELECT` means \"show me\".\n- `*` means \"every column\".\n- `FROM weapons` names the table.\n- The `;` ends the spell. It's optional for a single query, but a good habit.\n\nSQL keywords aren't case-sensitive, so `select` works too. By convention we write keywords in CAPITALS so they stand out.\n\nType your query in the Spellbook and press **Cast spell**. If you write several statements, only the result of the last one is judged.",
+      "examples": [
+        {
+          "sql": "SELECT * FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Every column of every weapon"
+        }
+      ],
+      "excel_bridge": "Think of `SELECT * FROM weapons` as opening the whole `weapons` sheet, but read-only. Nothing you SELECT can change the data."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c1",
+      "title": "The armory ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Begin with the armory. Show me every weapon it holds, every column of it."
+        }
+      ],
+      "task": "Return **all columns** and **all rows** from the `weapons` table.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT ",
+      "skills": [
+        "select_star"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT * FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need two keywords: one that means \"show me\" and one that names the table.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT` followed by `*` means every column.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT * FROM ______;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`SELECT *` asks for every column, and `FROM weapons` says which table to read. With no filter, every row comes back.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c2",
+      "title": "The armor racks",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The armor racks have their own ledger. Read it the same way."
+        }
+      ],
+      "task": "Return all columns and rows from the `armor` table.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_star"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT * FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same spell, different table.",
+          "xp_cost": 2
+        },
+        {
+          "text": "The table is called `armor`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT * FROM armor;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Only the table name changes. `SELECT * FROM armor;` reads the whole armor ledger.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q1_l2",
+      "title": "Choosing columns",
+      "body": "`*` is handy for exploring, but real questions need only a few columns. List the ones you want, **separated by commas**, in the order you want them:\n\n```sql\nSELECT name, damage FROM weapons;\n```\n\nThe result shows exactly those columns, in that order. Column names must match the table exactly. Check the table panel to see what each table contains.\n\nA missing comma is the most common mistake. `SELECT name damage` doesn't fail. Postgres treats `damage` as a new *label* for `name`, and you get one column instead of two.",
+      "examples": [
+        {
+          "sql": "SELECT name, damage FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Two columns"
+        },
+        {
+          "sql": "SELECT rarity, name FROM weapons;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Order is up to you"
+        }
+      ],
+      "excel_bridge": "Like hiding columns in Excel, or **Choose Columns** in Power Query, except you only list the columns you want to keep."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c3",
+      "title": "Names and might",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Too much at once clouds the mind. I want only each weapon's name and its damage."
+        }
+      ],
+      "task": "From `weapons`, return two columns: `name`, then `damage`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "List the columns you want instead of `*`.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Separate the column names with a comma.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, ______ FROM weapons;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Listing `name, damage` instead of `*` returns only those two columns, in that order.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^\\s*SELECT\\s+\\w+\\s+\\w+\\s+FROM",
+          "message": "Two column names with no comma between them? Postgres reads the second word as an *alias* for the first. Separate columns with commas."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c4",
+      "title": "The quartermaster's request",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The quartermaster wants a price list: each weapon's name, its rarity and its value in gold."
+        }
+      ],
+      "task": "From `weapons`, return `name`, `rarity` and `gold_value`, in that order.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, rarity, gold_value FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three columns this time, all from `weapons`.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Check the table panel for exact column names. Value in gold is `gold_value`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, rarity, gold_value FROM ______;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Three column names separated by commas, then `FROM weapons`. Column order in the result follows the order you write them.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^\\s*SELECT\\s+\\w+\\s+\\w+\\s+FROM",
+          "message": "Two column names with no comma between them? Postgres reads the second word as an *alias* for the first. Separate columns with commas."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c5",
+      "title": "Weight first",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Porters care about weight before anything else. Give them the armor list as they like it."
+        }
+      ],
+      "task": "From `armor`, return `weight_kg`, then `name`, then `slot`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT weight_kg, name, slot FROM armor;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Column order in the result is the order you write them.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Start with `weight_kg`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT weight_kg, name, slot FROM armor;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "SQL doesn't care about the order of columns in the table. It returns them in the order you list them.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c6",
+      "title": "Who forged what",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every blade bears its maker's mark. Show me the weapon's name, its type, and who forged it."
+        }
+      ],
+      "task": "From `weapons`, return `name`, `weapon_type` and `forged_by`.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_columns"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, weapon_type, forged_by FROM weapons;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Look at the column list for the maker's column.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The maker column is `forged_by`, and the type column is `weapon_type`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, weapon_type, forged_by FROM weapons;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The task's words don't always match column names exactly (\"type\" is `weapon_type`). Always check the table panel.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q1_c7",
+      "title": "Riddle: The hidden ledger",
+      "story": [
+        {
+          "speaker": "narrator",
+          "text": "A third inscription glimmers on the Gate, half-faded: e n c h a n t m e n t s."
+        },
+        {
+          "speaker": "archmage",
+          "text": "A ledger the Archives did not show you. Hidden things can still be asked for, if you know their names."
+        }
+      ],
+      "task": "There is a table named `enchantments` that isn't shown in the table panel. Return all of its columns and rows.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_star"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT * FROM enchantments;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Tables you can't see in the panel still answer if you name them.",
+          "xp_cost": 3
+        },
+        {
+          "text": "You already know how to get every column from any table.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT * FROM enchantments;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Any table in the database can be queried by name, even if the interface isn't showing it. In real jobs you'll often explore unfamiliar tables this way first.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

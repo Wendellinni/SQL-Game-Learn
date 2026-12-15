@@ -1,0 +1,20 @@
+[
+  {
+    "id": "archmage",
+    "name": "Archmage Velloran",
+    "portrait": "archmage",
+    "role": "Mentor"
+  },
+  {
+    "id": "narrator",
+    "name": "",
+    "portrait": null,
+    "role": "Narration"
+  },
+  {
+    "id": "doorwarden",
+    "name": "The Doorwarden",
+    "portrait": "boss_ch1",
+    "role": "Boss, chapter 1"
+  }
+]

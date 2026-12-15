@@ -1,0 +1,287 @@
+[
+  {
+    "id": "select_star",
+    "name": "SELECT * and reading results",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "select_columns",
+    "name": "Selecting specific columns",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "column_alias",
+    "name": "Column aliases with AS",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "select_expressions",
+    "name": "Arithmetic and || in SELECT",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "order_by",
+    "name": "Sorting with ORDER BY",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "limit_offset",
+    "name": "LIMIT and OFFSET",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "distinct",
+    "name": "DISTINCT",
+    "chapter_id": "ch1"
+  },
+  {
+    "id": "where_compare",
+    "name": "WHERE with comparison operators",
+    "chapter_id": "ch2"
+  },
+  {
+    "id": "where_logic",
+    "name": "AND, OR, NOT and parentheses",
+    "chapter_id": "ch2"
+  },
+  {
+    "id": "where_in_between",
+    "name": "IN, NOT IN and BETWEEN",
+    "chapter_id": "ch2"
+  },
+  {
+    "id": "where_like",
+    "name": "LIKE and ILIKE patterns",
+    "chapter_id": "ch2"
+  },
+  {
+    "id": "null_handling",
+    "name": "IS NULL and three-valued logic",
+    "chapter_id": "ch2"
+  },
+  {
+    "id": "string_functions",
+    "name": "Text functions (UPPER, TRIM, REPLACE...)",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "string_slicing",
+    "name": "SUBSTRING, LEFT, RIGHT, SPLIT_PART",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "numeric_functions",
+    "name": "ROUND, CEIL, FLOOR, modulo, division",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "type_casting",
+    "name": "Data types and CAST / ::",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "case_when",
+    "name": "CASE WHEN",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "coalesce_nullif",
+    "name": "COALESCE and NULLIF",
+    "chapter_id": "ch3"
+  },
+  {
+    "id": "date_filtering",
+    "name": "Date literals and range filters",
+    "chapter_id": "ch4"
+  },
+  {
+    "id": "date_parts",
+    "name": "EXTRACT, DATE_PART, DATE_TRUNC",
+    "chapter_id": "ch4"
+  },
+  {
+    "id": "date_arithmetic",
+    "name": "INTERVAL arithmetic and AGE",
+    "chapter_id": "ch4"
+  },
+  {
+    "id": "date_formatting",
+    "name": "TO_CHAR and day-of-week analysis",
+    "chapter_id": "ch4"
+  },
+  {
+    "id": "aggregate_functions",
+    "name": "COUNT, SUM, AVG, MIN, MAX",
+    "chapter_id": "ch5"
+  },
+  {
+    "id": "group_by",
+    "name": "GROUP BY",
+    "chapter_id": "ch5"
+  },
+  {
+    "id": "group_by_multi",
+    "name": "GROUP BY several columns or expressions",
+    "chapter_id": "ch5"
+  },
+  {
+    "id": "having",
+    "name": "HAVING vs WHERE",
+    "chapter_id": "ch5"
+  },
+  {
+    "id": "conditional_aggregation",
+    "name": "FILTER and SUM(CASE ...)",
+    "chapter_id": "ch5"
+  },
+  {
+    "id": "inner_join",
+    "name": "INNER JOIN and keys",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "left_join",
+    "name": "LEFT JOIN",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "anti_join",
+    "name": "Anti-joins (finding missing rows)",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "multi_join",
+    "name": "Joining three or more tables",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "self_join",
+    "name": "Self-joins, FULL and CROSS JOIN",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "join_fanout",
+    "name": "Join fan-out and double counting",
+    "chapter_id": "ch6"
+  },
+  {
+    "id": "scalar_subquery",
+    "name": "Scalar subqueries",
+    "chapter_id": "ch7"
+  },
+  {
+    "id": "in_subquery",
+    "name": "IN / NOT IN subqueries",
+    "chapter_id": "ch7"
+  },
+  {
+    "id": "exists",
+    "name": "EXISTS and correlated subqueries",
+    "chapter_id": "ch7"
+  },
+  {
+    "id": "derived_table",
+    "name": "Subqueries in FROM",
+    "chapter_id": "ch7"
+  },
+  {
+    "id": "set_operations",
+    "name": "UNION, INTERSECT, EXCEPT",
+    "chapter_id": "ch7"
+  },
+  {
+    "id": "cte",
+    "name": "CTEs with WITH",
+    "chapter_id": "ch8"
+  },
+  {
+    "id": "cte_chain",
+    "name": "Chained CTEs",
+    "chapter_id": "ch8"
+  },
+  {
+    "id": "window_basics",
+    "name": "OVER and PARTITION BY",
+    "chapter_id": "ch8"
+  },
+  {
+    "id": "ranking_functions",
+    "name": "ROW_NUMBER, RANK, DENSE_RANK",
+    "chapter_id": "ch8"
+  },
+  {
+    "id": "top_n_per_group",
+    "name": "Top N per group and dedup",
+    "chapter_id": "ch8"
+  },
+  {
+    "id": "running_totals",
+    "name": "Running totals",
+    "chapter_id": "ch9"
+  },
+  {
+    "id": "lag_lead",
+    "name": "LAG and LEAD",
+    "chapter_id": "ch9"
+  },
+  {
+    "id": "window_frames",
+    "name": "Frames and moving averages",
+    "chapter_id": "ch9"
+  },
+  {
+    "id": "gaps_islands",
+    "name": "Gaps and islands / streaks",
+    "chapter_id": "ch9"
+  },
+  {
+    "id": "cohort_retention",
+    "name": "Cohort and retention analysis",
+    "chapter_id": "ch9"
+  },
+  {
+    "id": "create_table",
+    "name": "CREATE TABLE and types",
+    "chapter_id": "ch10"
+  },
+  {
+    "id": "constraints",
+    "name": "Keys and constraints",
+    "chapter_id": "ch10"
+  },
+  {
+    "id": "insert",
+    "name": "INSERT and RETURNING",
+    "chapter_id": "ch10"
+  },
+  {
+    "id": "update_delete",
+    "name": "UPDATE and DELETE",
+    "chapter_id": "ch10"
+  },
+  {
+    "id": "transactions_views",
+    "name": "Transactions, views, indexes",
+    "chapter_id": "ch10"
+  },
+  {
+    "id": "recursive_cte",
+    "name": "Recursive CTEs and generate_series",
+    "chapter_id": "ch11"
+  },
+  {
+    "id": "hierarchy_paths",
+    "name": "Hierarchies and paths",
+    "chapter_id": "ch11"
+  },
+  {
+    "id": "pivoting",
+    "name": "Pivoting and filling gaps",
+    "chapter_id": "ch11"
+  },
+  {
+    "id": "data_cleaning",
+    "name": "Data cleaning",
+    "chapter_id": "ch11"
+  }
+]
