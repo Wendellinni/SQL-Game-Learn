@@ -1,0 +1,39 @@
+{
+  "id": "ch1_boss",
+  "chapter_id": "ch1",
+  "title": "The Warden of the First Vault",
+  "intro_story": [{ "speaker": "archmage", "text": "The Warden asks without mercy. No hints here, apprentice." }],
+  "victory_story": [{ "speaker": "archmage", "text": "It falls silent. Well done." }],
+  "hints_allowed": false,
+  "pass_rule": { "must_solve": "all" },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 200,
+  "badge": { "id": "badge_ch1", "name": "Warden-Breaker", "description": "Defeated the Warden of the First Vault." },
+  "challenges": [
+    {
+      "id": "ch1_boss_c1",
+      "title": "The rare and the epic",
+      "task": "Return the `name` and `rarity` of weapons that are rare or epic.",
+      "dataset_id": "armory_v1",
+      "skills": ["where_basic"],
+      "solution_sql": "SELECT name, rarity FROM weapons WHERE rarity IN ('rare','epic');",
+      "check": { "order_matters": false },
+      "hints": [],
+      "xp": { "base": 60, "wrong_attempt_penalty": 10, "min": 15 },
+      "damage": 50
+    },
+    {
+      "id": "ch1_boss_c2",
+      "title": "Reforge Emberfang",
+      "task": "Emberfang has been reforged. Set its `damage` to 50.",
+      "dataset_id": "armory_v1",
+      "skills": ["update_basic"],
+      "mode": "mutation",
+      "solution_sql": "UPDATE weapons SET damage = 50 WHERE name = 'Emberfang';",
+      "check": { "verify_sql": "SELECT weapon_id, damage FROM weapons ORDER BY weapon_id;", "order_matters": true },
+      "hints": [],
+      "xp": { "base": 60, "wrong_attempt_penalty": 10, "min": 15 },
+      "damage": 50
+    }
+  ]
+}

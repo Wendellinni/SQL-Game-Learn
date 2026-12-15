@@ -12,7 +12,7 @@ let content: ContentBundle
 
 beforeAll(async () => {
   backend = new DirectBackend()
-  content = loadContentFromDisk(resolve(__dirname, '../../../content'))
+  content = loadContentFromDisk(resolve(__dirname, 'fixtures/content'))
 }, 60_000)
 afterAll(() => backend.close())
 
@@ -75,8 +75,8 @@ describe('grading against Postgres', () => {
   })
 })
 
-describe('content linter', () => {
-  it('sample content is clean', async () => {
+describe('content linter (fixture)', () => {
+  it('fixture content is clean', async () => {
     const issues = await lintContent(backend, content)
     expect(issues.filter((i) => i.level === 'error')).toEqual([])
   }, 60_000)

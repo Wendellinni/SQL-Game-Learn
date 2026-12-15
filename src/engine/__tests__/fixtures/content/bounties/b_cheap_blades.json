@@ -1,0 +1,12 @@
+{
+  "id": "b_cheap_blades",
+  "bounty": true,
+  "title": "Bargain bin",
+  "task": "Return the `name` and `gold_value` of weapons worth less than 50 gold, cheapest first.",
+  "dataset_id": "armory_v1",
+  "skills": ["where_basic", "order_by"],
+  "solution_sql": "SELECT name, gold_value FROM weapons WHERE gold_value < 50 ORDER BY gold_value;",
+  "check": { "order_matters": true },
+  "hints": [{ "text": "WHERE gold_value < 50, then ORDER BY.", "xp_cost": 10 }],
+  "xp": { "base": 40, "wrong_attempt_penalty": 5, "min": 10 }
+}
