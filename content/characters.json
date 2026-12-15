@@ -46,5 +46,11 @@
     "name": "The Tallyking",
     "portrait": "boss_ch5",
     "role": "Boss, chapter 5"
+  },
+  {
+    "id": "keeper",
+    "name": "The Twin-Headed Keeper",
+    "portrait": "boss_ch6",
+    "role": "Boss, chapter 6"
   }
 ]

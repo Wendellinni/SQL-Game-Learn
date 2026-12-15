@@ -1,0 +1,452 @@
+{
+  "id": "ch6_q2",
+  "chapter_id": "ch6",
+  "title": "The Left Path",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "left_join"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "An inner join keeps only the rows that match. Heroes with no guild? Gone. Guilds with no members? Gone. As if they never existed."
+    },
+    {
+      "speaker": "archmage",
+      "text": "That is exactly how the Blight hides things. The left path keeps *everything* from the first table, matched or not."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Nothing vanishes on the left path. Remember where your filters go, in ON or in WHERE."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Tomorrow, we turn the left path into a lantern and go looking specifically for what's missing."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q2_l1",
+      "title": "LEFT JOIN",
+      "body": "`LEFT JOIN` keeps **every row of the left table** (the one after FROM). Where there's no match, the right table's columns are NULL:\n\n```sql\nSELECT h.name AS hero, g.name AS guild\nFROM heroes AS h\nLEFT JOIN guilds AS g ON h.guild_id = g.guild_id;\n```\n\nNow the unguilded heroes appear, with `guild` NULL. Swap the tables (`FROM guilds LEFT JOIN heroes`) and you keep every guild instead, empty ones included.",
+      "examples": [
+        {
+          "sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h LEFT JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Every hero, guild or not"
+        },
+        {
+          "sql": "SELECT g.name AS guild, h.name AS hero FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id ORDER BY guild, hero;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Every guild, members or not"
+        }
+      ],
+      "excel_bridge": "Power Query's **Left Outer** merge: keep all rows from the first table, with matching rows from the second. `XLOOKUP` behaves the same way, giving #N/A (here NULL) when nothing matches."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c1",
+      "title": "The full roster",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every hero, with their guild if they have one. No one left behind."
+        }
+      ],
+      "task": "Return every hero's name as **hero** and their guild's name as **guild** (NULL if none). Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h LEFT JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "An inner join drops the unguilded.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`FROM heroes AS h LEFT JOIN guilds AS g ON ...`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT h.name AS hero, g.name AS guild FROM heroes AS h LEFT JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "LEFT JOIN keeps all heroes, and unguilded heroes get NULL in the guild column.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c2",
+      "title": "Every guild's members",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Now the other way: every guild, with each member's name. Empty guilds too."
+        }
+      ],
+      "task": "Return every guild's name as **guild** and each member's name as **hero** (NULL for guilds with no members). Sort by **guild**, then **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, h.name AS hero FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id ORDER BY guild, hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The table you want to keep entirely goes first, after FROM.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY guild, hero;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Which table is \"left\" decides who is kept. Two guilds have no members and show a NULL hero.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c3",
+      "title": "Filling the gaps",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "NULL looks like an error on a herald's scroll. Write *(no guild)* instead."
+        }
+      ],
+      "task": "Return every hero's name as **hero** and their guild's name as **guild**, showing `(no guild)` when they have none. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join",
+        "coalesce_nullif"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, COALESCE(g.name, '(no guild)') AS guild FROM heroes AS h LEFT JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LEFT JOIN, then fill the NULLs.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`COALESCE(g.name, '(no guild)')`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT h.name AS hero, COALESCE(g.name, '(no guild)') AS guild FROM heroes AS h LEFT JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "COALESCE pairs naturally with LEFT JOIN to label missing matches.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch6_q2_l2",
+      "title": "ON versus WHERE with LEFT JOIN",
+      "body": "With a LEFT JOIN, **where** you put a condition changes the answer:\n\n```sql\n-- condition in ON: every hero kept; only victories matched\nFROM heroes h\nLEFT JOIN encounters e ON e.hero_id = h.hero_id AND e.outcome = 'victory'\n\n-- condition in WHERE: heroes with no victories are thrown away\nFROM heroes h\nLEFT JOIN encounters e ON e.hero_id = h.hero_id\nWHERE e.outcome = 'victory'\n```\n\nWHERE runs after the join. For unmatched heroes `e.outcome` is NULL, so they fail the filter, and your LEFT JOIN quietly becomes an INNER JOIN.\n\n**Rule:** conditions on the right-hand table go in **ON** if you want to keep every left row.",
+      "examples": [
+        {
+          "sql": "SELECT h.name, e.encounter_id FROM heroes h LEFT JOIN encounters e ON e.hero_id = h.hero_id AND e.outcome = 'victory' ORDER BY h.name, e.encounter_id;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Filter in ON: everyone kept"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c4",
+      "title": "Counting members fairly",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many members does each guild have? *Every* guild, even the empty ones with zero."
+        }
+      ],
+      "task": "Return every guild's name as **guild** and its number of members as **members** (0 for empty guilds). Sort by **members** highest first, then **guild**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, COUNT(h.hero_id) AS members FROM guilds AS g LEFT JOIN heroes AS h ON h.guild_id = g.guild_id GROUP BY g.name ORDER BY members DESC, guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LEFT JOIN from guilds, then GROUP BY guild.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`COUNT(*)` would count the NULL row of an empty guild as 1. Count a column from the right table instead.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`COUNT(h.hero_id) AS members`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "COUNT(*) counts rows, and an empty guild still has one row (full of NULLs) after a LEFT JOIN. COUNT(h.hero_id) skips the NULL, giving 0. That's a classic interview catch.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c5",
+      "title": "Every hero's Ashen Barrow record",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For *every* hero, list their encounter ids in the Ashen Barrow (dungeon 5). Heroes who never went there still appear, with nothing beside them."
+        }
+      ],
+      "task": "Return every hero's name as **hero** and `encounter_id` for their encounters in `dungeon_id` 5 (NULL if none). Keep **all** heroes. Sort by **hero**, then `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, e.encounter_id FROM heroes AS h LEFT JOIN encounters AS e ON e.hero_id = h.hero_id AND e.dungeon_id = 5 ORDER BY hero, e.encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Putting `dungeon_id = 5` in WHERE throws away heroes with no Barrow encounters.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Put the condition in the ON clause.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`LEFT JOIN encounters AS e ON e.hero_id = h.hero_id AND e.dungeon_id = 5`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "In ON, the dungeon condition only limits which encounters match. Every hero is still kept. In WHERE, it would remove heroes whose encounter columns are NULL.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LEFT JOIN[^;]*WHERE\\s+\\w+\\.(outcome|category|kind|region)\\s*=",
+          "message": "A WHERE condition on the right-hand table removes the NULL rows a LEFT JOIN created, turning it back into an INNER JOIN. Put that condition in the ON clause instead."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c6",
+      "title": "Echo: The spring encounters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Tower: encounters fought in April 2042, in date order."
+        }
+      ],
+      "task": "From `encounters`, return `encounter_id` and `fought_on` for encounters in **April 2042**. Sort by `fought_on`, then `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT encounter_id, fought_on FROM encounters WHERE fought_on >= DATE '2042-04-01' AND fought_on < DATE '2042-05-01' ORDER BY fought_on, encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A half-open range.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`>= DATE '2042-04-01' AND < DATE '2042-05-01'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... ORDER BY fought_on, encounter_id;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "The half-open range from chapter 4.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q2_c7",
+      "title": "Riddle: The bestiary's record",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For every monster in the bestiary, how many times has it been *defeated* (an encounter with outcome victory)? Zero is an answer too."
+        }
+      ],
+      "task": "Return every monster's name as **monster** and its number of `victory` encounters as **defeats** (0 if none). Sort by **defeats** highest first, then **monster**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT m.name AS monster, COUNT(e.encounter_id) AS defeats FROM monsters AS m LEFT JOIN encounters AS e ON e.monster_id = m.monster_id AND e.outcome = 'victory' GROUP BY m.name ORDER BY defeats DESC, monster;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Keep every monster, so start FROM monsters with a LEFT JOIN.",
+          "xp_cost": 6
+        },
+        {
+          "text": "The outcome condition belongs in ON. In WHERE it would drop monsters that were never defeated.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`LEFT JOIN encounters AS e ON e.monster_id = m.monster_id AND e.outcome = 'victory'`, then `COUNT(e.encounter_id)`.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Two lessons at once: the condition goes in ON to keep every monster, and you COUNT a right-hand column so unmatched monsters show 0.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LEFT JOIN[^;]*WHERE\\s+\\w+\\.(outcome|category|kind|region)\\s*=",
+          "message": "A WHERE condition on the right-hand table removes the NULL rows a LEFT JOIN created, turning it back into an INNER JOIN. Put that condition in the ON clause instead."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "realm_v1",
+  "title": "The Realm",
+  "description": "The Archives' connected tables: guilds, heroes (with mentors), items and inventories, monsters, dungeons, encounters and the bounty board. Rows link by their id columns.",
+  "schema_file": "realm_v1.schema.sql",
+  "seed_file": "realm_v1.seed.sql",
+  "tables_shown": ["heroes", "guilds", "items", "inventory", "monsters", "dungeons", "encounters", "bounties"]
+}

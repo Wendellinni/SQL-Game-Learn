@@ -1,0 +1,42 @@
+{
+  "id": "ch6",
+  "title": "The Bridge of Bonds",
+  "topic_line": "JOINs",
+  "order": 6,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A chasm opens beyond the Counting House. Across it stretches a bridge of black chain, and every link glows with a number."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Bridge of Bonds. Here the Archives' tables are bound to one another. Here, too, the Blight spreads fastest, from table to table, along the bonds."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The bonds hold true. Below the bridge's far end, a stair winds down into tunnels within tunnels: the Nested Catacombs."
+    }
+  ],
+  "skills": [
+    "inner_join",
+    "left_join",
+    "anti_join",
+    "multi_join",
+    "self_join",
+    "join_fanout"
+  ],
+  "quest_ids": [
+    "ch6_q1",
+    "ch6_q2",
+    "ch6_q3",
+    "ch6_q4",
+    "ch6_q5",
+    "ch6_q6"
+  ],
+  "boss_id": "ch6_boss",
+  "dataset_ids": [
+    "realm_v1"
+  ]
+}

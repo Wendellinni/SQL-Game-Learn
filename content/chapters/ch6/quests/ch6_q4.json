@@ -1,0 +1,423 @@
+{
+  "id": "ch6_q4",
+  "chapter_id": "ch6",
+  "title": "Three Bridges",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "multi_join"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The bridge splits into three spans, then five, a web of chains reaching into the dark."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Real questions cross several tables: which hero fought which monster in which dungeon. Each JOIN adds one more span. Cross them one at a time."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Four tables in a single spell, and totals on top. You think like the Archives now."
+    },
+    {
+      "speaker": "narrator",
+      "text": "At the bridge's end, a doorway with two carved faces. One face is the mirror of the other."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q4_l1",
+      "title": "Joining three or more tables",
+      "body": "Add one `JOIN ... ON` per table. Each ON connects the new table to one already joined:\n\n```sql\nSELECT h.name AS hero, m.name AS monster, d.name AS dungeon\nFROM encounters AS e\nJOIN heroes   AS h ON h.hero_id    = e.hero_id\nJOIN monsters AS m ON m.monster_id = e.monster_id\nJOIN dungeons AS d ON d.dungeon_id = e.dungeon_id;\n```\n\nStart from the table that **links the others**. Here that's encounters, which holds all three ids. Then add a JOIN for each name you need.",
+      "examples": [
+        {
+          "sql": "SELECT e.encounter_id, h.name AS hero, m.name AS monster, d.name AS dungeon FROM encounters AS e JOIN heroes AS h ON h.hero_id = e.hero_id JOIN monsters AS m ON m.monster_id = e.monster_id JOIN dungeons AS d ON d.dungeon_id = e.dungeon_id ORDER BY e.encounter_id LIMIT 10;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Encounters, fully named"
+        }
+      ],
+      "excel_bridge": "Like several XLOOKUPs side by side, each pulling a name from a different lookup table. In Power BI, the model's relationships do this for you behind every visual."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c1",
+      "title": "The full chronicle",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Write the chronicle properly: for each encounter, the hero, the monster and the dungeon, by name."
+        }
+      ],
+      "task": "Return `encounter_id`, the hero's name as **hero**, the monster's name as **monster** and the dungeon's name as **dungeon** for every encounter. Sort by `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT e.encounter_id, h.name AS hero, m.name AS monster, d.name AS dungeon FROM encounters AS e JOIN heroes AS h ON h.hero_id = e.hero_id JOIN monsters AS m ON m.monster_id = e.monster_id JOIN dungeons AS d ON d.dungeon_id = e.dungeon_id ORDER BY e.encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Start FROM encounters, which holds all three ids.",
+          "xp_cost": 3
+        },
+        {
+          "text": "One JOIN each for heroes, monsters and dungeons.",
+          "xp_cost": 6
+        },
+        {
+          "text": "See the lesson's example, without the LIMIT.",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Each JOIN brings in one table by its key.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c2",
+      "title": "Who carries what",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each inventory row, show the hero's name, the item's name and the quantity."
+        }
+      ],
+      "task": "Return the hero's name as **hero**, the item's name as **item** and `quantity` for every inventory row. Sort by **hero**, then **item**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, it.name AS item, inv.quantity FROM inventory AS inv JOIN heroes AS h ON h.hero_id = inv.hero_id JOIN items AS it ON it.item_id = inv.item_id ORDER BY hero, item;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "inventory links heroes and items.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Two JOINs from inventory.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`FROM inventory AS inv JOIN heroes AS h ON h.hero_id = inv.hero_id JOIN items AS it ON it.item_id = inv.item_id`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "inventory is a *bridge table*: it exists only to connect heroes and items. Bridge tables are how many-to-many relationships are stored.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c3",
+      "title": "Guild wealth in goods",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "What is the total value of the goods each guild's members carry? Value = item base_value × quantity."
+        }
+      ],
+      "task": "For each guild with members holding items, return the guild's name as **guild** and the total of `base_value * quantity` as **goods_value**. Sort by **goods_value** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, SUM(it.base_value * inv.quantity) AS goods_value FROM guilds AS g JOIN heroes AS h ON h.guild_id = g.guild_id JOIN inventory AS inv ON inv.hero_id = h.hero_id JOIN items AS it ON it.item_id = inv.item_id GROUP BY g.name ORDER BY goods_value DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Path: guilds → heroes → inventory → items.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Join all four, then GROUP BY the guild name.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SUM(it.base_value * inv.quantity) AS goods_value ... GROUP BY g.name`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Joins come first and build one wide row per inventory entry. GROUP BY then rolls those rows up to guilds.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c4",
+      "title": "Victories by region",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which regions' dungeons have seen the most victories?"
+        }
+      ],
+      "task": "Return each dungeon `region` and the number of `victory` encounters there as **victories**. Sort by **victories** highest first, then `region`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT d.region, COUNT(*) AS victories FROM encounters AS e JOIN dungeons AS d ON d.dungeon_id = e.dungeon_id WHERE e.outcome = 'victory' GROUP BY d.region ORDER BY victories DESC, d.region;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The region is on dungeons, the outcome is on encounters.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Join, filter victories, group by region.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE e.outcome = 'victory' GROUP BY d.region ORDER BY victories DESC, d.region;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Join to reach the column you want to group by, then aggregate.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c5",
+      "title": "Monster hunters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have defeated at least three *different* kinds of monster?"
+        }
+      ],
+      "task": "Return the hero's name as **hero** and the number of **distinct** monsters they've won against as **monsters**, for heroes with **3 or more**. Sort by **monsters** highest first, then **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join",
+        "having"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, COUNT(DISTINCT e.monster_id) AS monsters FROM heroes AS h JOIN encounters AS e ON e.hero_id = h.hero_id WHERE e.outcome = 'victory' GROUP BY h.name HAVING COUNT(DISTINCT e.monster_id) >= 3 ORDER BY monsters DESC, hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Join heroes to encounters, filter victories.",
+          "xp_cost": 4
+        },
+        {
+          "text": "COUNT(DISTINCT e.monster_id) per hero, with HAVING.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... GROUP BY h.name HAVING COUNT(DISTINCT e.monster_id) >= 3 ORDER BY monsters DESC, hero;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Join, WHERE, GROUP BY, HAVING: chapters 5 and 6 in one spell.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c6",
+      "title": "Echo: Weapons by rarity",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House, a quick one: how many items of each rarity?"
+        }
+      ],
+      "task": "From `items`, return `rarity` and the count as **items**. Sort by `rarity`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT rarity, COUNT(*) AS items FROM items GROUP BY rarity ORDER BY rarity;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "GROUP BY rarity.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`COUNT(*) AS items`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT rarity, COUNT(*) AS items FROM items GROUP BY rarity ORDER BY rarity;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Single-table grouping.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q4_c7",
+      "title": "Riddle: The deadliest delves",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which dungeon is most dangerous? Judge by the average threat level of the monsters heroes met there."
+        }
+      ],
+      "task": "For each dungeon with encounters, return the dungeon's name as **dungeon** and the average `threat_level` of the monsters encountered there, rounded to 2 decimals, as **avg_threat**. Sort by **avg_threat** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "multi_join",
+        "group_by",
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT d.name AS dungeon, ROUND(AVG(m.threat_level), 2) AS avg_threat FROM encounters AS e JOIN dungeons AS d ON d.dungeon_id = e.dungeon_id JOIN monsters AS m ON m.monster_id = e.monster_id GROUP BY d.name ORDER BY avg_threat DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need dungeons for the name and monsters for the threat, linked through encounters.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Join three tables, then GROUP BY the dungeon.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`ROUND(AVG(m.threat_level), 2) AS avg_threat ... GROUP BY d.name ORDER BY avg_threat DESC`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "encounters links dungeons and monsters. Each encounter row brings its monster's threat, and AVG per dungeon weighs dungeons by what was actually met there.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,459 @@
+{
+  "id": "ch6_q1",
+  "chapter_id": "ch6",
+  "title": "Bound by Keys",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "inner_join"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A bridge of black chain spans a chasm. On the far side the Archives change: no longer separate ledgers, but tables *bound* to each other by threads of light."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Until now, each question touched one table. But the Scribe-Kings never wrote the same fact twice. A hero's guild *name* lives in the guilds table. The hero only holds its number."
+    },
+    {
+      "speaker": "archmage",
+      "text": "To bring them back together, you follow the thread. The thread is a key. The spell is JOIN."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You've crossed the first span. Heroes and guilds, encounters and monsters, joined again."
+    },
+    {
+      "speaker": "archmage",
+      "text": "But notice who was *missing* from your answers. The unguilded vanished. Tomorrow we find them."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q1_l1",
+      "title": "Keys: how tables connect",
+      "body": "Every table has a **primary key**: a column whose value is unique per row, like `guilds.guild_id`.\n\nOther tables point at it with a **foreign key**: `heroes.guild_id` holds the id of the hero's guild. Data is split this way so each fact is stored **once**. Rename a guild, and every hero sees the new name.\n\n```\nheroes                      guilds\nhero_id | name  | guild_id   guild_id | name\n1       | Aldric| 1   ----->  1        | Iron Wolves\n```\n\nIn the table panel, look for `_id` columns. They're the threads between tables.",
+      "examples": [
+        {
+          "sql": "SELECT hero_id, name, guild_id FROM heroes ORDER BY hero_id LIMIT 5;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Heroes hold a guild_id"
+        },
+        {
+          "sql": "SELECT guild_id, name FROM guilds;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Guilds own the name"
+        }
+      ],
+      "excel_bridge": "Exactly like an Excel lookup table: the main sheet holds a code, and a lookup sheet maps codes to names. Power BI's model view draws these as relationships."
+    },
+    {
+      "kind": "lesson",
+      "id": "ch6_q1_l2",
+      "title": "INNER JOIN",
+      "body": "`JOIN ... ON` combines rows where the keys match:\n\n```sql\nSELECT h.name AS hero, g.name AS guild\nFROM heroes AS h\nJOIN guilds AS g ON h.guild_id = g.guild_id;\n```\n\n- `h` and `g` are **table aliases**, short names you prefix columns with. Both tables have a `name` column, so you *must* say which one.\n- `JOIN` means `INNER JOIN`: only rows with a match on **both** sides appear. Heroes with no guild (NULL guild_id) drop out.",
+      "examples": [
+        {
+          "sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Heroes with their guild names"
+        }
+      ],
+      "excel_bridge": "This is `XLOOKUP`/`VLOOKUP`, or Power Query's **Merge Queries** with *Inner* join kind: only rows found in both tables. The `ON` clause is the matching column pair you pick in the Merge dialog."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c1",
+      "title": "Heroes and their banners",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show each hero beside the name of their guild."
+        }
+      ],
+      "task": "Join `heroes` to `guilds`. Return the hero's name as **hero** and the guild's name as **guild**. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join",
+        "column_alias"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The thread is `guild_id`, which exists in both tables.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "ON matches each hero's guild_id to a guild's guild_id. Aliases settle which `name` is which.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "JOIN",
+          "message": "\"column reference is ambiguous\" means two joined tables have a column with that name (like `name`). Prefix it with the table alias: `h.name`, `g.name`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c2",
+      "title": "What's in the packs",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Inventories list only item numbers. Show me item names and quantities instead."
+        }
+      ],
+      "task": "Join `inventory` to `items`. Return `hero_id`, the item's `name` as **item**, and `quantity`. Sort by `hero_id`, then **item**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT inv.hero_id, it.name AS item, inv.quantity FROM inventory AS inv JOIN items AS it ON inv.item_id = it.item_id ORDER BY inv.hero_id, item;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The thread is `item_id`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`FROM inventory AS inv JOIN items AS it ON inv.item_id = it.item_id`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY inv.hero_id, item;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Each inventory row finds its item by item_id.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c3",
+      "title": "The heroes of Lumen's halls",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes belong to a guild whose hall stands in Lumen?"
+        }
+      ],
+      "task": "Join `heroes` to `guilds` and return the hero's name as **hero** and the guild's name as **guild**, only for guilds whose `hall_region` is `Lumen`. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join",
+        "where_compare"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id WHERE g.hall_region = 'Lumen' ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE can filter on columns from either joined table.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE g.hall_region = 'Lumen'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... JOIN guilds AS g ON h.guild_id = g.guild_id WHERE g.hall_region = 'Lumen' ORDER BY hero;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "After the join, every column from both tables is available to WHERE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c4",
+      "title": "Victories by name",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The encounter ledger lists monster numbers. Show the victories with the monster's name."
+        }
+      ],
+      "task": "Join `encounters` to `monsters`. For encounters with outcome `victory`, return `encounter_id` and the monster's `name` as **monster**. Sort by `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join",
+        "where_compare"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT e.encounter_id, m.name AS monster FROM encounters AS e JOIN monsters AS m ON e.monster_id = m.monster_id WHERE e.outcome = 'victory' ORDER BY e.encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Join on `monster_id`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Filter `e.outcome = 'victory'`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT e.encounter_id, m.name AS monster FROM encounters AS e JOIN monsters AS m ON e.monster_id = m.monster_id WHERE e.outcome = 'victory' ORDER BY e.encounter_id;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Join, then filter, then sort.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c5",
+      "title": "The ambiguous spell",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "An apprentice's spell fails with *column reference \"name\" is ambiguous*. Mend it so it shows hero and guild names."
+        }
+      ],
+      "task": "Fix the starter spell so it returns the hero's name as **hero** and the guild's name as **guild**, for heroes in a guild. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT name, name\nFROM heroes\nJOIN guilds ON heroes.guild_id = guilds.guild_id;",
+      "skills": [
+        "inner_join",
+        "column_alias"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Both tables have a column called `name`.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Add table aliases and prefix every `name`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT h.name AS hero, g.name AS guild FROM heroes AS h JOIN guilds AS g ON h.guild_id = g.guild_id ORDER BY hero;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "When two tables share a column name, every reference must say which table it means.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "JOIN",
+          "message": "\"column reference is ambiguous\" means two joined tables have a column with that name (like `name`). Prefix it with the table alias: `h.name`, `g.name`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c6",
+      "title": "Echo: The ledger of fates",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: how many encounters ended in each outcome?"
+        }
+      ],
+      "task": "From `encounters`, return `outcome` and the count as **encounters**, sorted by **encounters** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT outcome, COUNT(*) AS encounters FROM encounters GROUP BY outcome ORDER BY encounters DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "GROUP BY from chapter 5.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`GROUP BY outcome`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT outcome, COUNT(*) AS encounters FROM encounters GROUP BY outcome ORDER BY encounters DESC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "One table, one group per outcome.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q1_c7",
+      "title": "Riddle: Overkill",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A strike dealing more than thirty times a monster's threat level is *overkill*. Find every overkill, worst first."
+        }
+      ],
+      "task": "Join `encounters` to `monsters`. Return `encounter_id`, the monster's `name` as **monster**, `damage_dealt` and `threat_level`, where `damage_dealt` is **greater than** `threat_level * 30`. Sort by `damage_dealt` highest first, then `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "inner_join",
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT e.encounter_id, m.name AS monster, e.damage_dealt, m.threat_level FROM encounters AS e JOIN monsters AS m ON e.monster_id = m.monster_id WHERE e.damage_dealt > m.threat_level * 30 ORDER BY e.damage_dealt DESC, e.encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "After joining, you can compare a column from one table to a column from the other.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE e.damage_dealt > m.threat_level * 30`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY e.damage_dealt DESC, e.encounter_id;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The join puts each encounter's damage and its monster's threat on the same row, so WHERE can compare them. Comparing across tables is one of the main reasons to join.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

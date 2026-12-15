@@ -1,0 +1,382 @@
+{
+  "id": "ch6_q6",
+  "chapter_id": "ch6",
+  "title": "The Doubling Curse",
+  "order": 6,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "join_fanout"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Halfway across the last span, the Treasury ledger flickers. The Iron Wolves' gold reads 4,200, then 8,400, then 16,800..."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Doubling Curse. Join one row to many, and that one row is copied for each match. Sum the copies and you count the same gold again and again."
+    },
+    {
+      "speaker": "archmage",
+      "text": "It is the most common mistake in all of analytics, apprentice. Senior analysts make it. Learn to spot it."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You broke the curse. Whenever a total looks too large, ask: did my join copy rows?"
+    },
+    {
+      "speaker": "narrator",
+      "text": "The bridge trembles. At its far end, two great heads rise from the chasm, one wreathed in chains, the other in light."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch6_q6_l1",
+      "title": "How joins multiply rows",
+      "body": "A guild has one `treasury_gold`. Join guilds to heroes and that one row becomes **one row per member**:\n\n```sql\nSELECT g.name, SUM(g.treasury_gold) AS wrong_total\nFROM guilds g JOIN heroes h ON h.guild_id = g.guild_id\nGROUP BY g.name;   -- treasury × member count!\n```\n\n**Fixes:**\n- Aggregate the repeated value with `MAX()` (or put it in GROUP BY) instead of SUM, since it's the same in every copy.\n- Count with `COUNT(DISTINCT key)` when two one-to-many joins multiply each other.\n- Don't join tables you don't need.\n\n**Check:** compare row counts before and after a join. If they grow, ask why.",
+      "examples": [
+        {
+          "sql": "SELECT g.name, g.treasury_gold, SUM(g.treasury_gold) AS cursed, MAX(g.treasury_gold) AS true_treasury, COUNT(*) AS rows_after_join FROM guilds g JOIN heroes h ON h.guild_id = g.guild_id GROUP BY g.name, g.treasury_gold ORDER BY g.name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "The curse, and the cure"
+        }
+      ],
+      "excel_bridge": "The same trap happens in Excel when you merge a lookup that has duplicates and then sum, or in Power BI with a many-to-many relationship. Totals that look too big usually are."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c1",
+      "title": "The true treasury",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show each guild with members, its true treasury, and its member count. One row per guild."
+        }
+      ],
+      "task": "Join `guilds` to `heroes`. Return the guild's name as **guild**, its `treasury_gold` (counted **once**) as **treasury**, and its number of members as **members**. Sort by **guild**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "join_fanout",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, MAX(g.treasury_gold) AS treasury, COUNT(*) AS members FROM guilds AS g JOIN heroes AS h ON h.guild_id = g.guild_id GROUP BY g.name ORDER BY guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "SUM of the treasury would add it once per member.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Use MAX (or MIN), or add treasury_gold to GROUP BY.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`MAX(g.treasury_gold) AS treasury, COUNT(*) AS members ... GROUP BY g.name`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Every copy of the guild row carries the same treasury. MAX picks it once. `GROUP BY g.name, g.treasury_gold` and selecting the column plainly works too.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "SUM\\s*\\(\\s*g\\.treasury",
+          "message": "The treasury repeats once per member after the join. Summing adds it again for each member. It's the Doubling Curse."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c2",
+      "title": "Seeing the curse",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "To break a curse, first see it. Show each guild's cursed total beside its true treasury."
+        }
+      ],
+      "task": "Join `guilds` to `heroes`. Return the guild's name as **guild**, `SUM(g.treasury_gold)` as **cursed_total**, the true treasury (counted once) as **true_treasury**, and the number of members as **members**. Sort by **guild**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "join_fanout",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, SUM(g.treasury_gold) AS cursed_total, MAX(g.treasury_gold) AS true_treasury, COUNT(*) AS members FROM guilds AS g JOIN heroes AS h ON h.guild_id = g.guild_id GROUP BY g.name ORDER BY guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Here you *want* the wrong SUM, to see it beside the right answer.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SUM(g.treasury_gold) AS cursed_total, MAX(g.treasury_gold) AS true_treasury, COUNT(*) AS members`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY g.name ORDER BY guild;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Look at the columns: cursed_total is exactly true_treasury × members. The join copied the guild row once per member, and SUM added every copy. When a total looks suspiciously large, this is the first thing to check.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c3",
+      "title": "Two lists, one hero",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each hero: how many encounters, and how many different items carried? Join both, and watch them multiply."
+        }
+      ],
+      "task": "Return each hero's name as **hero**, their number of encounters as **encounters** and number of distinct items held as **items**, for heroes with **at least one encounter and at least one item**. Sort by **hero**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "join_fanout",
+        "multi_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name AS hero, COUNT(DISTINCT e.encounter_id) AS encounters, COUNT(DISTINCT inv.item_id) AS items FROM heroes AS h JOIN encounters AS e ON e.hero_id = h.hero_id JOIN inventory AS inv ON inv.hero_id = h.hero_id GROUP BY h.name ORDER BY hero;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Joining encounters and inventory to the same hero makes rows = encounters × items.",
+          "xp_cost": 4
+        },
+        {
+          "text": "COUNT(*) would give that product. Count distinct keys instead.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`COUNT(DISTINCT e.encounter_id) AS encounters, COUNT(DISTINCT inv.item_id) AS items`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A hero with 4 encounters and 3 items becomes 12 rows. COUNT(DISTINCT key) counts each encounter and each item once, however many copies the join made.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c4",
+      "title": "Damage, uncursed",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Total damage dealt per guild. A careless clerk joined inventory in too and the numbers ballooned. Do it right."
+        }
+      ],
+      "task": "Return each guild's name as **guild** and the total `damage_dealt` by its members across all encounters as **damage**. Sort by **damage** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "-- the clerk's cursed spell:\nSELECT g.name AS guild, SUM(e.damage_dealt) AS damage\nFROM guilds g\nJOIN heroes h ON h.guild_id = g.guild_id\nJOIN encounters e ON e.hero_id = h.hero_id\nJOIN inventory inv ON inv.hero_id = h.hero_id\nGROUP BY g.name\nORDER BY damage DESC;",
+      "skills": [
+        "join_fanout",
+        "multi_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, SUM(e.damage_dealt) AS damage FROM guilds AS g JOIN heroes AS h ON h.guild_id = g.guild_id JOIN encounters AS e ON e.hero_id = h.hero_id GROUP BY g.name ORDER BY damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Only join the tables the question needs.",
+          "xp_cost": 3
+        },
+        {
+          "text": "guilds → heroes → encounters. Inventory has nothing to do with damage.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SUM(e.damage_dealt) ... GROUP BY g.name ORDER BY damage DESC`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The simplest fix for fan-out: don't join a table the question doesn't need. Inventory would multiply every encounter by the number of items held.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c5",
+      "title": "Echo: Days since the fight",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Tower: how many days before the realm's today (15 June 2042) was each of the five most recent encounters?"
+        }
+      ],
+      "task": "From `encounters`, return `encounter_id` and `DATE '2042-06-15' - fought_on` as **days_ago** for the **5 most recent** encounters (latest `fought_on` first, ties by `encounter_id`).",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT encounter_id, DATE '2042-06-15' - fought_on AS days_ago FROM encounters ORDER BY fought_on DESC, encounter_id LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Date minus date gives days.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sort by fought_on descending, then id.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY fought_on DESC, encounter_id LIMIT 5;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Date arithmetic from chapter 4.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch6_q6_c6",
+      "title": "Riddle: The honest ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Per guild: members, total items carried (sum of quantity), and treasury. Three numbers that each want a different number of rows. Get all three right."
+        }
+      ],
+      "task": "For each guild with members, return **guild** (name), **members** (number of heroes), **items_carried** (sum of `inventory.quantity` over its members; 0 if none), and **treasury** (`treasury_gold`, once). Sort by **guild**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "join_fanout",
+        "left_join",
+        "multi_join"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, COUNT(DISTINCT h.hero_id) AS members, COALESCE(SUM(inv.quantity), 0) AS items_carried, MAX(g.treasury_gold) AS treasury FROM guilds AS g JOIN heroes AS h ON h.guild_id = g.guild_id LEFT JOIN inventory AS inv ON inv.hero_id = h.hero_id GROUP BY g.name ORDER BY guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "After joining inventory, a guild row repeats once per inventory row. So which aggregates still work?",
+          "xp_cost": 9
+        },
+        {
+          "text": "Members: count distinct hero ids. Treasury: MAX. Items: SUM of quantity is correct here, because each inventory row appears once.",
+          "xp_cost": 18
+        },
+        {
+          "text": "LEFT JOIN inventory so heroes with empty packs still count as members. Then `COUNT(DISTINCT h.hero_id)`, `COALESCE(SUM(inv.quantity), 0)`, `MAX(g.treasury_gold)`.",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Each aggregate needs its own protection. COUNT(DISTINCT) keeps members honest, MAX keeps the treasury honest, and SUM(quantity) is safe because inventory is the finest grain in the join. LEFT JOIN keeps heroes with no items, and COALESCE turns an all-NULL sum into 0.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
