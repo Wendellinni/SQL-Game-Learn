@@ -199,3 +199,12 @@ main { flex: 1; min-height: 0; overflow: auto; }
 .badge-tile .emblem { color: var(--gold-dim); }
 .badge-tile.earned .emblem { color: var(--gold-bright); }
 .toasts { top: 88px; bottom: auto; right: 32px; }
+/* One-box dialogue */
+.dialogue { flex-direction: column; width: 720px; max-height: 80vh; }
+.dialogue-body { overflow: auto; display: grid; gap: 16px; }
+.mentor-card { flex-direction: column; gap: 12px; }
+.speech { display: flex; gap: 14px; align-items: flex-start; }
+.speech-body { flex: 1; display: grid; gap: 6px; color: var(--text-soft); line-height: 1.55; }
+.speech-body .md p { margin: 0; }
+.speech.narrator .speech-body { padding-left: 2px; }
+.portrait.boss { border-color: var(--danger-line); color: var(--danger-soft); background: var(--danger-bg); }

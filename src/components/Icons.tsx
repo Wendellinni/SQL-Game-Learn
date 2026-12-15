@@ -34,3 +34,12 @@ export const BadgeEmblem = ({ size = 44 }: { size?: number }) => (
     <path d="M12 6l1.6 3.4 3.6.4-2.7 2.4.8 3.6L12 14l-3.3 1.8.8-3.6-2.7-2.4 3.6-.4z" />
   </svg>
 )
+
+/** Horned-helm sigil for boss portraits. */
+export const BossSigil = ({ size = 28 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 3c0 4 2 6 5 6M21 3c0 4-2 6-5 6" />
+    <path d="M6 10c0-3 3-5 6-5s6 2 6 5v6l-3 4H9l-3-4z" />
+    <path d="M9 12h2M13 12h2M12 14v4" />
+  </svg>
+)
