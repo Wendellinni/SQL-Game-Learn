@@ -168,7 +168,11 @@ export function useChallenge(
     setXpAwarded(0)
   }, [challenge.id, challenge.starter_sql])
 
-  const st = P.attemptState(progress, challenge.id)
+  // After a correct cast the engine clears the in-flight attempt, so keep a snapshot
+  // to show the hints/XP the player actually used until they leave the challenge.
+  const [solvedSnapshot, setSolvedSnapshot] = useState<{ st: ReturnType<typeof P.attemptState>; xp: number } | null>(null)
+  const live = P.attemptState(progress, challenge.id)
+  const st = status === 'correct' && solvedSnapshot ? solvedSnapshot.st : live
   const hintsAllowed = opts.hintsAllowed ?? true
 
   const run = async () => {
@@ -192,12 +196,14 @@ export function useChallenge(
       setMessages(v.messages)
       if (v.correct) {
         let xp = 0
+        const before = P.attemptState(progress, challenge.id)
         update((p) => {
           const r = P.recordCorrect(p, challenge)
           xp = r.xp
           return r.progress
         })
         setXpAwarded(xp)
+        setSolvedSnapshot({ st: before, xp: P.potentialXp(challenge, before) })
         setStatus('correct')
         if (xp > 0) toast('xp', `+${xp} XP`)
         opts.onSolved?.(xp)
@@ -226,7 +232,7 @@ export function useChallenge(
     wrongAttempts: st.wrongAttempts,
     revealed: st.revealed,
     solved: !!progress.completed[challenge.id],
-    potentialXp: P.potentialXp(challenge, st),
+    potentialXp: status === 'correct' && solvedSnapshot ? solvedSnapshot.xp : P.potentialXp(challenge, st),
     run,
     cast,
     takeHint: () => {
