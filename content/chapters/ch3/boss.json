@@ -1,0 +1,311 @@
+{
+  "id": "ch3_boss",
+  "chapter_id": "ch3",
+  "title": "The Mad Transmuter",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The inner laboratory boils with colored smoke. A wild-haired figure capers among the alembics, flinging labels into the air."
+    },
+    {
+      "speaker": "transmuter",
+      "text": "I've rewritten everything! Prices as words! Names in a jumble! Can you set it right? No one ever can! That's the *fun*!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints, apprentice. Every function you've learned, you'll need."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The smoke clears. The Transmuter blinks, and for a moment his eyes are clear."
+    },
+    {
+      "speaker": "transmuter",
+      "text": "Oh. Oh my. The labels are... *tidy*. How dreadfully sensible."
+    },
+    {
+      "speaker": "archmage",
+      "text": "He'll recover, given time. The Blight loosens its grip where order returns. Onward, to the Chronomancer's Tower."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "transmuter",
+      "text": "Wrong! Delightfully wrong! Try again, try again!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check your types and your NULLs. He hides tricks in both."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 225,
+  "badge": {
+    "id": "badge_ch3",
+    "name": "Order from Chaos",
+    "description": "Restored the Alchemist's Workshop and calmed the Mad Transmuter."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c1",
+      "title": "Shouted labels",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Labels! In CAPITALS! No spaces at the edges! In order!"
+        }
+      ],
+      "task": "From `potions`, return each label trimmed and in UPPERCASE as **label**, sorted alphabetically by that cleaned label.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_functions",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT UPPER(TRIM(label)) AS label FROM potions ORDER BY label;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Nest TRIM inside UPPER and sort by the alias.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c2",
+      "title": "The fire shelf",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Fire reagents! Their grades! Dearest first, or I'll set the shelf alight!"
+        }
+      ],
+      "task": "From `reagents`, return `name` and the grade (last character of `rune_code`) as **grade** for reagents whose school (first part of `rune_code`) is `FIRE`, sorted by `price_copper` highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, RIGHT(rune_code, 1) AS grade FROM reagents WHERE SPLIT_PART(rune_code, '-', 1) = 'FIRE' ORDER BY price_copper DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "SPLIT_PART in WHERE for the school, RIGHT in SELECT for the grade. You can sort by a column you don't display.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c3",
+      "title": "Copper counts",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Prices in copper, whole numbers, the five dearest! One gold is a hundred copper, you know. Or is it?"
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and the price converted to copper (price times 100) as an **integer** named **copper**, for the **5 most expensive**, highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "numeric_functions",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, (price_text::numeric * 100)::int AS copper FROM potions ORDER BY copper DESC LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Cast to numeric, multiply by 100, cast the result to int.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c4",
+      "title": "Price bands",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Cheap! Fair! Dear! Sort them all, cheapest first!"
+        }
+      ],
+      "task": "From `reagents`, return `name` and **band**: `cheap` when `price_copper` is under 100, `fair` when under 1000, otherwise `dear`. Sort by `price_copper` lowest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, CASE WHEN price_copper < 100 THEN 'cheap' WHEN price_copper < 1000 THEN 'fair' ELSE 'dear' END AS band FROM reagents ORDER BY price_copper;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A three-way CASE, checked from the lowest band up.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c5",
+      "title": "Notes from the Ashlands",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Ashlands reagents and their notes! No blanks! Write 'none' where there's nothing!"
+        }
+      ],
+      "task": "From `reagents` from `Ashlands`, return `name` and **notes**, showing `none` where notes is NULL. Sort by `name`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "coalesce_nullif",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, COALESCE(notes, 'none') AS notes FROM reagents WHERE origin = 'Ashlands' ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "COALESCE fills in the NULLs.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_boss_c6",
+      "title": "The Transmuter's last riddle",
+      "story": [
+        {
+          "speaker": "transmuter",
+          "text": "Potions with no brewer, OR potions of healing or mana! By number! Quickly!"
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and `TRIM(label)` as **potion** for potions that have **no brewer**, or whose `effect` is `healing` or `mana`. Sort by `potion_id`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, TRIM(label) AS potion FROM potions WHERE brewer IS NULL OR effect IN ('healing', 'mana') ORDER BY potion_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IS NULL OR IN, an echo of the Sieve Halls.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    }
+  ]
+}

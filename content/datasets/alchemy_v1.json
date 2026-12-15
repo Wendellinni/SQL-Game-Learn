@@ -1,0 +1,8 @@
+{
+  "id": "alchemy_v1",
+  "title": "The Alchemist's Stores",
+  "description": "Reagents and brewed potions of the Alchemist's Workshop. The labels were written in a hurry.",
+  "schema_file": "alchemy_v1.schema.sql",
+  "seed_file": "alchemy_v1.seed.sql",
+  "tables_shown": ["reagents", "potions"]
+}

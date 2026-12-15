@@ -1,0 +1,8 @@
+{
+  "id": "market_v1",
+  "title": "The Counting House Ledgers",
+  "description": "Every sale at the realm's markets from January to June 2042: merchant, region, item, category, quantity, price, buying guild and discount.",
+  "schema_file": "market_v1.schema.sql",
+  "seed_file": "market_v1.seed.sql",
+  "tables_shown": ["market_sales"]
+}

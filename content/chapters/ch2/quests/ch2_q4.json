@@ -1,0 +1,464 @@
+{
+  "id": "ch2_q4",
+  "chapter_id": "ch2",
+  "title": "Whispered Patterns",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "where_like"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The walls of this hall are covered in half-erased names. Only fragments remain: *...storm...*, *Al...*, *...vane*."
+    },
+    {
+      "speaker": "archmage",
+      "text": "When you know only part of a name, you search by pattern. The Scribe-Kings called this LIKE. I call it educated guessing."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The whispers stop. In the silence, a slow dripping sound, like ink running from a page."
+    },
+    {
+      "speaker": "archmage",
+      "text": "That is the Blight. Records dissolving into nothing. Tomorrow you learn its name: NULL."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch2_q4_l1",
+      "title": "LIKE with %",
+      "body": "`LIKE` matches text against a pattern. `%` stands for **any number of characters** (including none):\n\n| Pattern | Matches |\n| --- | --- |\n| `'Al%'` | starts with Al |\n| `'%Vane'` | ends with Vane |\n| `'%Storm%'` | contains Storm anywhere |\n\n```sql\nSELECT name FROM heroes WHERE name LIKE 'Al%';\n```\n\nLIKE is **case-sensitive**: `'%storm%'` won't match `Stormfoot`.",
+      "examples": [
+        {
+          "sql": "SELECT name FROM heroes WHERE name LIKE 'Al%';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Starts with Al"
+        },
+        {
+          "sql": "SELECT name FROM heroes WHERE name LIKE '%Storm%';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Contains Storm"
+        }
+      ],
+      "excel_bridge": "Like Excel's text filters: Begins With, Ends With, Contains. Or wildcards in COUNTIF (`\"Al*\"`), except SQL uses `%` where Excel uses `*`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c1",
+      "title": "Names of the Al-",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A fragment: *Al...* Who on the roster begins so?"
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose name **starts with** `Al`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name LIKE 'Al%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Use LIKE with a wildcard at the end.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`%` means any characters.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE name LIKE 'Al%';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`'Al%'` means Al followed by anything.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LIKE\\s+'[^%_']*'",
+          "message": "LIKE without `%` or `_` only matches the exact text. Add `%` where any characters may appear."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c2",
+      "title": "House Vane",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Another fragment: *...Vane*. A family name. Find all of House Vane."
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose name **ends with** `Vane`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name LIKE '%Vane';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Put the wildcard on the other side.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`'%Vane'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE name LIKE '%Vane';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`'%Vane'` means anything, then Vane at the very end.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LIKE\\s+'[^%_']*'",
+          "message": "LIKE without `%` or `_` only matches the exact text. Add `%` where any characters may appear."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c3",
+      "title": "Storm-born",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "*...Storm...* appears mid-name in several records. Find every hero bearing it."
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose name **contains** `Storm`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name LIKE '%Storm%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Wildcards on both sides.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`'%Storm%'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE name LIKE '%Storm%';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`%` on both sides means Storm can appear anywhere.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LIKE\\s+'[^%_']*'",
+          "message": "LIKE without `%` or `_` only matches the exact text. Add `%` where any characters may appear."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch2_q4_l2",
+      "title": "_ , ILIKE and NOT LIKE",
+      "body": "- `_` matches **exactly one** character. `'___ %'` means three characters, then a space, then anything.\n- `ILIKE` works like LIKE but **ignores case** (a Postgres feature). `'%ash%'` with ILIKE matches `Ashgrove`.\n- `NOT LIKE` and `NOT ILIKE` keep the rows that don't match.",
+      "examples": [
+        {
+          "sql": "SELECT name FROM heroes WHERE name ILIKE '%ash%';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Case-insensitive"
+        },
+        {
+          "sql": "SELECT name FROM heroes WHERE name LIKE '____ %';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "First names of exactly 4 letters"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c4",
+      "title": "Ash and ember",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Ash. Some names carry it, upper or lower case. Find them all."
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose name contains `ash` in **any letter case**.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name ILIKE '%ash%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LIKE is case-sensitive, so `'%ash%'` misses `Ashgrove`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Postgres has a case-insensitive version of LIKE.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE name ILIKE '%ash%';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "ILIKE ignores case, so `%ash%` matches Ashgrove and Ashenveil.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LIKE\\s+'[^%_']*'",
+          "message": "LIKE without `%` or `_` only matches the exact text. Add `%` where any characters may appear."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c5",
+      "title": "Short first names",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Heroes with three-letter first names are fast to call in battle. Find them."
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose **first name has exactly 3 letters** (three characters, then a space, then the rest).",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name LIKE '___ %';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`_` matches exactly one character.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Three underscores, then a space, then `%`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... WHERE name LIKE '___ %';`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "`___` is exactly three characters, then a literal space, then anything. That matches Pip, Ruk, Nyx and Ulf.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c6",
+      "title": "Echo: Rosters by region",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Old spells, quickly: the heroes of Sylvaran or Greenhollow."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `home_region` of heroes from `Sylvaran` or `Greenhollow`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, home_region FROM heroes WHERE home_region IN ('Sylvaran', 'Greenhollow');",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A list of values.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`IN ('Sylvaran', 'Greenhollow')`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE home_region IN ('Sylvaran', 'Greenhollow');`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "IN with two values, or two ORs. Both work.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q4_c7",
+      "title": "Riddle: The possessive blades",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some weapons are named for their owners: *Hunter's*, *Viper's*. Find every weapon whose name holds an apostrophe."
+        }
+      ],
+      "task": "From `weapons`, return `name` of every weapon whose name contains an apostrophe (`'`).",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM weapons WHERE name LIKE '%''%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The apostrophe is the same character that ends a text value. How do you put one *inside* the quotes?",
+          "xp_cost": 4
+        },
+        {
+          "text": "In SQL, a single quote inside text is written as two single quotes: `''`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... WHERE name LIKE '%''%';`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Inside a text value, `''` (two single quotes) means one literal apostrophe. So `'%''%'` is the pattern: anything, an apostrophe, anything. You'll meet this whenever names like O'Brien show up in real data.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

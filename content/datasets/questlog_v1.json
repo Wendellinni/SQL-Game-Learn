@@ -1,0 +1,8 @@
+{
+  "id": "questlog_v1",
+  "title": "The Chronomancer's Ledgers",
+  "description": "Quests accepted and completed across the realm, heroes' birth and joining dates, and the festival calendar. Today in the realm is 15 June 2042.",
+  "schema_file": "questlog_v1.schema.sql",
+  "seed_file": "questlog_v1.seed.sql",
+  "tables_shown": ["quest_log", "hero_records", "festivals"]
+}

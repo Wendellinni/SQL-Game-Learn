@@ -1,0 +1,444 @@
+{
+  "id": "ch2_q3",
+  "chapter_id": "ch2",
+  "title": "Ranges and Rosters",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "where_in_between"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Writing OR again and again wears down the quill. The Scribe-Kings had shortcuts for lists and for ranges."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Learn them well. The Sifting Wraith sifts with all of them."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A grate slides aside with a long, low scrape. Something in the deeper halls whispers."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Whispers. Of course. The next hall answers only to patterns."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch2_q3_l1",
+      "title": "IN and NOT IN",
+      "body": "`IN` checks a value against a list:\n\n```sql\nSELECT name, home_region\nFROM heroes\nWHERE home_region IN ('Lumen', 'Kharun', 'Ashlands');\n```\n\nThat's shorthand for three ORs. `NOT IN (...)` keeps everything that's *not* in the list.",
+      "examples": [
+        {
+          "sql": "SELECT name, home_region FROM heroes WHERE home_region IN ('Lumen', 'Kharun', 'Ashlands');",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Three regions"
+        },
+        {
+          "sql": "SELECT name, class FROM heroes WHERE class NOT IN ('warrior', 'paladin');",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Everyone but the heavy armor"
+        }
+      ],
+      "excel_bridge": "Like ticking several boxes in an Excel filter dropdown."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c1",
+      "title": "Heroes of the east",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Summon the heroes of Lumen, Kharun and the Ashlands."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `home_region` of heroes from `Lumen`, `Kharun` or `Ashlands`. Use `IN`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, home_region FROM heroes WHERE home_region IN ('Lumen', 'Kharun', 'Ashlands');",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "IN takes a list in parentheses.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Each value in the list is quoted and separated by commas.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE home_region IN ('Lumen', 'Kharun', 'Ashlands');`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "IN is shorthand for several ORs on the same column.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c2",
+      "title": "The light-footed",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Heavy armor clanks in the deep halls. Everyone except warriors and paladins, step forward."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `class` of heroes whose class is **not** `warrior` or `paladin`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, class FROM heroes WHERE class NOT IN ('warrior', 'paladin');",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The opposite of IN.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`NOT IN (...)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE class NOT IN ('warrior', 'paladin');`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "NOT IN keeps every row whose value isn't in the list.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch2_q3_l2",
+      "title": "BETWEEN",
+      "body": "`BETWEEN a AND b` checks a range, **including both ends**:\n\n```sql\nSELECT name, level FROM heroes WHERE level BETWEEN 10 AND 20;\n```\n\nThat's the same as `level >= 10 AND level <= 20`. It works on numbers, text (alphabetically) and dates. `NOT BETWEEN` gives everything outside the range.",
+      "examples": [
+        {
+          "sql": "SELECT name, level FROM heroes WHERE level BETWEEN 10 AND 20 ORDER BY level;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Levels 10 to 20, inclusive"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c3",
+      "title": "The journeymen",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Journeymen are heroes of level 10 to 20, inclusive. List them by level."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` of heroes with `level` between 10 and 20 (inclusive), sorted by `level`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE level BETWEEN 10 AND 20 ORDER BY level;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Ranges have their own keyword.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`BETWEEN 10 AND 20` includes both ends.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... WHERE level BETWEEN 10 AND 20 ORDER BY level;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "BETWEEN includes both 10 and 20. It's exactly `level >= 10 AND level <= 20`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c4",
+      "title": "The merchant's middle shelf",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A merchant wants weapons priced 100 to 500 gold for her middle shelf, cheapest first."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `gold_value` where `gold_value` is between 100 and 500 (inclusive), sorted cheapest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, gold_value FROM weapons WHERE gold_value BETWEEN 100 AND 500 ORDER BY gold_value;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same range spell, armory table.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE gold_value BETWEEN 100 AND 500`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY gold_value;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "BETWEEN on a price range, then sort ascending.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c5",
+      "title": "Outliers of the casters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Among mages and clerics, find those who are either very new or very seasoned: outside levels 10 to 25."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class` and `level` of heroes whose class is `mage` or `cleric` and whose `level` is **not** between 10 and 25. Sort by `level`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level FROM heroes WHERE class IN ('mage', 'cleric') AND level NOT BETWEEN 10 AND 25 ORDER BY level;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Combine IN with NOT BETWEEN using AND.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`class IN ('mage', 'cleric') AND level NOT BETWEEN 10 AND 25`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY level;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "IN handles the class list, NOT BETWEEN handles the outside-the-range part, and AND joins them. No parentheses needed, since there's no OR.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c6",
+      "title": "Echo: Name and rank",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Inscribe each hero's name with their class, like *Aldric Vane, warrior*."
+        }
+      ],
+      "task": "From `heroes`, return one column **entry** in the form `<name>, <class>`. Example: `Aldric Vane, warrior`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "select_expressions",
+        "column_alias"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name || ', ' || class AS entry FROM heroes;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Concatenation from chapter 1.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`name || ', ' || class`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name || ', ' || class AS entry FROM heroes;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`||` joins the name, a comma and space, and the class.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q3_c7",
+      "title": "Riddle: The first letters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The old roll lists heroes whose names begin with A, B or C on its first page. Recreate it, sorted by name."
+        }
+      ],
+      "task": "From `heroes`, return `name` of every hero whose name **starts with A, B or C**, sorted by `name`. You haven't learned pattern matching yet. Find another way.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE name >= 'A' AND name < 'D' ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Text compares alphabetically, so ranges work on text too.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Every name starting with A, B or C comes alphabetically at or after 'A' and before 'D'.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WHERE name >= 'A' AND name < 'D'` (careful with `BETWEEN 'A' AND 'D'`: a hero named just 'D' would slip in)",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Text is compared alphabetically, so `name >= 'A' AND name < 'D'` captures every name starting with A, B or C. `BETWEEN 'A' AND 'D'` happens to work here, because 'Dagna Stonehelm' sorts after 'D', but it would include a name that is exactly 'D'. Half-open ranges (>= start AND < end) are the safe habit, and they matter a lot with dates.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

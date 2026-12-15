@@ -1,0 +1,451 @@
+{
+  "id": "ch5_q3",
+  "chapter_id": "ch5",
+  "title": "Deeper Ledgers",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "group_by_multi"
+  ],
+  "intro_story": [
+    {
+      "speaker": "tallyking",
+      "text": "Merchants by category! Guilds by class! Months by everything! MORE PILES!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "Group by two columns and you get one group per *combination*. Group by an expression, like the month of a date, and you can summarise over time."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Months, bands, pairs. You can slice the ledger any way the King demands."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Now, some piles aren't worth looking at. Tomorrow, the gatekeeper's rule."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch5_q3_l1",
+      "title": "Grouping by several columns",
+      "body": "List several columns in GROUP BY to get one row per **combination**:\n\n```sql\nSELECT merchant, category, SUM(quantity * unit_price) AS revenue\nFROM market_sales\nGROUP BY merchant, category\nORDER BY merchant, category;\n```\n\nNULL forms its own group, so heroes with no guild show up as one row with guild NULL.",
+      "examples": [
+        {
+          "sql": "SELECT merchant, category, COUNT(*) AS sales FROM market_sales GROUP BY merchant, category ORDER BY merchant, category;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Merchant by category"
+        },
+        {
+          "sql": "SELECT guild, COUNT(*) AS members FROM heroes GROUP BY guild ORDER BY guild;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "NULL becomes a group"
+        }
+      ],
+      "excel_bridge": "Two fields in a PivotTable's Rows area. Each combination becomes a row."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c1",
+      "title": "Guilds and classes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes of each class does each guild hold? Include the unguilded."
+        }
+      ],
+      "task": "From `heroes`, return `guild`, `class` and the count as **heroes**, one row per guild and class combination. Sort by `guild` (NULLs last), then `class`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT guild, class, COUNT(*) AS heroes FROM heroes GROUP BY guild, class ORDER BY guild, class;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two columns in GROUP BY.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`GROUP BY guild, class`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY guild, class;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "One row per combination. NULL guild is its own group and sorts last by default.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch5_q3_l2",
+      "title": "Grouping by expressions",
+      "body": "You can group by any expression, like `DATE_TRUNC('month', sold_at)` or a CASE. Postgres also lets GROUP BY use a SELECT **alias** (a convenience not every database has):\n\n```sql\nSELECT DATE_TRUNC('month', sold_at)::date AS month,\n       SUM(quantity * unit_price) AS revenue\nFROM market_sales\nGROUP BY month\nORDER BY month;\n```\n\nThat's the backbone of every monthly report you'll ever write.",
+      "examples": [
+        {
+          "sql": "SELECT DATE_TRUNC('month', sold_at)::date AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY month ORDER BY month;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Monthly revenue"
+        }
+      ],
+      "excel_bridge": "Like grouping a PivotTable's date field by Months."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c2",
+      "title": "Monthly takings",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Month by month! How much did my markets take?"
+        }
+      ],
+      "task": "From `market_sales`, return the month (`DATE_TRUNC('month', sold_at)` as a **date**) as **month** and total revenue (`quantity * unit_price`) as **revenue**, one row per month, sorted by `month`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "date_parts",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT DATE_TRUNC('month', sold_at)::date AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY month ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by the truncated month.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`DATE_TRUNC('month', sold_at)::date AS month`, then `GROUP BY month`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... GROUP BY month ORDER BY month;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "DATE_TRUNC rounds each sale down to its month, so all of a month's sales land in one group.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c3",
+      "title": "Quests by month and type",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many quests of each type were accepted each month?"
+        }
+      ],
+      "task": "From `quest_log`, return `TO_CHAR(accepted_at, 'YYYY-MM')` as **month**, `quest_type`, and the count as **quests**. Sort by `month`, then `quest_type`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT TO_CHAR(accepted_at, 'YYYY-MM') AS month, quest_type, COUNT(*) AS quests FROM quest_log GROUP BY month, quest_type ORDER BY month, quest_type;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by the formatted month and the type.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`GROUP BY month, quest_type`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY month, quest_type;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A text label like `2042-03` groups and sorts correctly because it's year first.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c4",
+      "title": "Heroes in bands",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes are *novice* (under 10), *journeyman* (10 to 24) or *veteran* (25 and up)?"
+        }
+      ],
+      "task": "From `heroes`, return a **band** (`novice` if level < 10, `journeyman` if < 25, else `veteran`) and the count as **heroes**, one row per band, sorted by `band`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "case_when",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT CASE WHEN level < 10 THEN 'novice' WHEN level < 25 THEN 'journeyman' ELSE 'veteran' END AS band, COUNT(*) AS heroes FROM heroes GROUP BY band ORDER BY band;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build the band with CASE, then group by it.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Postgres lets you `GROUP BY band` (the alias).",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT CASE ... END AS band, COUNT(*) AS heroes FROM heroes GROUP BY band ORDER BY band;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "CASE creates the bucket and GROUP BY counts each bucket. This is the SQL version of histogram bins.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c5",
+      "title": "Merchant and category",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Every merchant, every category they sold, and the units moved!"
+        }
+      ],
+      "task": "From `market_sales`, return `merchant`, `category` and `SUM(quantity)` as **units**, sorted by `merchant`, then `category`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT merchant, category, SUM(quantity) AS units FROM market_sales GROUP BY merchant, category ORDER BY merchant, category;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two grouping columns.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`GROUP BY merchant, category`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY merchant, category;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A two-level breakdown.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c6",
+      "title": "Echo: The weekday of a sale",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Tower: the weekday name of each of the first five sales."
+        }
+      ],
+      "task": "From `market_sales`, return `sale_id` and the weekday name with no padding as **weekday**, for the **5 earliest** sales by `sold_at`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_formatting",
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT sale_id, TO_CHAR(sold_at, 'FMDay') AS weekday FROM market_sales ORDER BY sold_at LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`TO_CHAR(..., 'FMDay')`",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sort by sold_at and LIMIT 5.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT sale_id, TO_CHAR(sold_at, 'FMDay') AS weekday FROM market_sales ORDER BY sold_at LIMIT 5;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "TO_CHAR with FM, plus ORDER BY and LIMIT.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q3_c7",
+      "title": "Riddle: The busiest day of the week",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "On which day of the week do my markets sell most often? I shall declare it a holiday. For the clerks. They will work."
+        }
+      ],
+      "task": "From `market_sales`, return the weekday name (no padding) as **weekday** and the number of sales as **sales**, one row per weekday, sorted by `sales` highest first, then by `weekday`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "group_by_multi",
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT TO_CHAR(sold_at, 'FMDay') AS weekday, COUNT(*) AS sales FROM market_sales GROUP BY weekday ORDER BY sales DESC, weekday;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by a formatted part of the date.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`TO_CHAR(sold_at, 'FMDay') AS weekday`, then `GROUP BY weekday`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY sales DESC, weekday;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Grouping by the weekday name merges every Monday together, regardless of date. Same idea as grouping by month.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

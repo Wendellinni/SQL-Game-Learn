@@ -1,0 +1,466 @@
+{
+  "id": "ch3_q4",
+  "chapter_id": "ch3",
+  "title": "Changing Forms",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "type_casting"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A ledger lies open on the workbench. Prices are written in it as *words*: '120.00', '18.00', '9.75'."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Here is a trap. The alchemist stored prices as text. Sort them, and '120.00' comes before '18.00', because '1' then '2' comes before '1' then '8'."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A value's *type* decides what you can do with it. Today you change types at will."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A crash of glass from the far end of the Workshop. Something is laughing, high and wild."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Workshop has a tenant. One more lesson, apprentice, and then we meet it."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch3_q4_l1",
+      "title": "Types and CAST",
+      "body": "Every column has a **type**: `INTEGER` (whole numbers), `NUMERIC` (exact decimals), `TEXT`, `DATE`, `BOOLEAN` and more. The type decides how values sort, compare and calculate.\n\nChange a type with `CAST(x AS type)` or the Postgres shortcut `x::type`:\n\n```sql\nSELECT price_text, price_text::numeric AS price\nFROM potions\nORDER BY price DESC;\n```\n\nText sorts letter by letter, so `'9.75'` > `'120.00'`. Numbers sort by value.",
+      "examples": [
+        {
+          "sql": "SELECT label, price_text FROM potions ORDER BY price_text DESC;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Text sort: wrong order"
+        },
+        {
+          "sql": "SELECT label, price_text::numeric AS price FROM potions ORDER BY price DESC;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Numeric sort: right order"
+        }
+      ],
+      "excel_bridge": "This is the **Data Type** setting in Power Query, or Excel's numbers-stored-as-text warning (the green triangle). `CAST` works like `VALUE()`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c1",
+      "title": "The true price list",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Sort the potions properly by price: dearest first. The text won't do it for you."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion** and `price_text` converted to a number as **price**, sorted by `price` highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, price_text::numeric AS price FROM potions ORDER BY price DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Text sorts character by character. Convert it first.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`price_text::numeric` or `CAST(price_text AS NUMERIC)`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... price_text::numeric AS price FROM potions ORDER BY price DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Once it's NUMERIC, 120.00 correctly sorts above 18.00.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c2",
+      "title": "Over forty gold",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which potions cost more than 40 gold? Compare them as numbers, not words."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion** and `price_text` for potions priced **above 40**, comparing as numbers.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "where_compare"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, price_text FROM potions WHERE price_text::numeric > 40;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Cast inside WHERE.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE price_text::numeric > 40`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT TRIM(label) AS potion, price_text FROM potions WHERE price_text::numeric > 40;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Comparing text to a number either errors or compares as text. Casting makes it a true numeric comparison.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c3",
+      "title": "The newest brews",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which potions were brewed in the year 2042? Make the year a number first."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion** and the brewing year (characters 6 to 9 of `batch_code`) as an **integer** named **brew_year**, only for year 2042.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "string_slicing"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, SUBSTRING(batch_code, 6, 4)::int AS brew_year FROM potions WHERE SUBSTRING(batch_code, 6, 4)::int = 2042;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Cut the year out, then cast it with `::int`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "WHERE can't see the `brew_year` alias. It runs before SELECT. Repeat the expression.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... WHERE SUBSTRING(batch_code, 6, 4)::int = 2042;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE runs before SELECT, so aliases don't exist yet. You repeat the expression. (In chapter 8, CTEs will let you name it once.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE\\s+(brew_year|price|rune_number|school|grade)\\b",
+          "message": "WHERE runs *before* SELECT, so it can't see aliases you create in SELECT. Repeat the expression in WHERE instead."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch3_q4_l2",
+      "title": "Casting for calculations",
+      "body": "Casting also fixes integer division: `stock::numeric / 12` keeps the fraction.\n\nOther useful casts:\n- `potency::int` **rounds** to a whole number (9.75 becomes 10).\n- `'0042'::int` gives `42`, so leading zeros vanish.\n- `strength::text` turns a number into text.\n\nA cast that makes no sense, like `'abc'::int`, raises an error.",
+      "examples": [
+        {
+          "sql": "SELECT rune_code, SPLIT_PART(rune_code, '-', 2)::int AS rune_number, potency::int AS whole_potency FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Text to int, numeric to int"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c4",
+      "title": "Rune numbers",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The middle of each rune code is a number, padded with zeros. Read it as a true number and order the jars by it."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the middle part of `rune_code` as an **integer** named **rune_number**, sorted by `rune_number`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "string_slicing",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, SPLIT_PART(rune_code, '-', 2)::int AS rune_number FROM reagents ORDER BY rune_number;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "SPLIT_PART takes the middle part, then cast.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SPLIT_PART(rune_code, '-', 2)::int`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... AS rune_number FROM reagents ORDER BY rune_number;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Cutting gives text like `'0042'`. Casting to int makes it `42`, which sorts as a number.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c5",
+      "title": "Stock by the dozen",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The quartermaster counts in dozens. Show each reagent's stock in dozens, to two decimals."
+        }
+      ],
+      "task": "From `reagents`, return `name`, `stock`, and `stock` divided by 12 as a decimal rounded to 2 places, named **dozens**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "numeric_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, stock, ROUND(stock::numeric / 12, 2) AS dozens FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Integer divided by integer loses the fraction.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Cast stock to numeric before dividing.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, stock, ROUND(stock::numeric / 12, 2) AS dozens FROM reagents;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`stock::numeric` makes the division decimal. `stock / 12.0` would work too.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "/\\s*(100|25|12)\\b(?!\\.)",
+          "message": "Integer divided by integer drops the remainder in Postgres (`7 / 2` is `3`). Use a decimal like `100.0`, or cast first: `price_copper::numeric / 100`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c6",
+      "title": "Echo: Lands of origin",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which lands send reagents to this Workshop? Each once, in order."
+        }
+      ],
+      "task": "From `reagents`, return each distinct `origin`, sorted alphabetically.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT origin FROM reagents ORDER BY origin;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Remove duplicates.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT DISTINCT origin ...`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT DISTINCT origin FROM reagents ORDER BY origin;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "DISTINCT and ORDER BY.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q4_c7",
+      "title": "Riddle: Overpriced brews",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A fair potion costs no more gold than its strength. Find those that cost *more*, most overpriced first by the gap."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion**, `strength`, the price as a number (**price**), and `price - strength` as **markup**, only where the price is **greater than** `strength`. Sort by `markup` highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "type_casting",
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, strength, price_text::numeric AS price, price_text::numeric - strength AS markup FROM potions WHERE price_text::numeric > strength ORDER BY markup DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The price is text. Cast it every time you use it.",
+          "xp_cost": 6
+        },
+        {
+          "text": "You can't use the `price` alias in WHERE or in another SELECT column. Repeat `price_text::numeric`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WHERE price_text::numeric > strength ORDER BY markup DESC`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Each place that needs the price as a number repeats the cast. Aliases are only visible to ORDER BY. That repetition is exactly what CTEs will fix later.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE\\s+(brew_year|price|rune_number|school|grade)\\b",
+          "message": "WHERE runs *before* SELECT, so it can't see aliases you create in SELECT. Repeat the expression in WHERE instead."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "id": "ch5_q1",
+  "chapter_id": "ch5",
+  "title": "The First Tally",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "aggregate_functions"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beyond a vault door studded with coins lies the Counting House: endless desks, endless ledgers, and the scratch of invisible quills."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Until now, every answer you've asked for has come back row by row. Here the Archives answer with *totals*: how many, how much, how large."
+    },
+    {
+      "speaker": "archmage",
+      "text": "This is where analysts earn their keep, apprentice. And where the Blight hides best, inside a total where no one looks."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Counts, sums, averages, extremes. One number from many rows."
+    },
+    {
+      "speaker": "archmage",
+      "text": "But a single total for the whole realm is a blunt instrument. Tomorrow, totals for each group."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch5_q1_l1",
+      "title": "Aggregate functions",
+      "body": "An **aggregate** collapses many rows into one value:\n\n| Function | Returns |\n| --- | --- |\n| `COUNT(*)` | number of rows |\n| `SUM(x)` | total |\n| `AVG(x)` | average |\n| `MIN(x)`, `MAX(x)` | smallest, largest |\n\n```sql\nSELECT COUNT(*) AS sales, SUM(quantity) AS units\nFROM market_sales;\n```\n\nWith no GROUP BY, the whole table is one group, so you get **one row**. Aggregates work on expressions too: `SUM(quantity * unit_price)`.",
+      "examples": [
+        {
+          "sql": "SELECT COUNT(*) AS sales, SUM(quantity) AS units, SUM(quantity * unit_price) AS revenue FROM market_sales;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "The whole market in one row"
+        },
+        {
+          "sql": "SELECT MIN(sold_at) AS first_sale, MAX(sold_at) AS last_sale FROM market_sales;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "MIN and MAX work on dates too"
+        }
+      ],
+      "excel_bridge": "These are Excel's `COUNTA`, `SUM`, `AVERAGE`, `MIN` and `MAX` over a whole column, or the totals row of a PivotTable."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c1",
+      "title": "How many heroes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes are on the roster? One number."
+        }
+      ],
+      "task": "From `heroes`, return the number of rows as **hero_count**.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT COUNT(*) AS hero_count FROM heroes;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Count every row.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`COUNT(*)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT COUNT(*) AS hero_count FROM heroes;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`COUNT(*)` counts rows, whatever is in them.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c2",
+      "title": "The market's takings",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Welcome, welcome! I am the Tallyking. Tell me: how many units did the markets sell, and for how much gold in all?"
+        }
+      ],
+      "task": "From `market_sales`, return `SUM(quantity)` as **units** and the total of `quantity * unit_price` as **revenue**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT SUM(quantity) AS units, SUM(quantity * unit_price) AS revenue FROM market_sales;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two aggregates in one SELECT.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Revenue per row is `quantity * unit_price`. Sum that.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT SUM(quantity) AS units, SUM(quantity * unit_price) AS revenue FROM market_sales;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "SUM adds up an expression row by row. You can put several aggregates in one SELECT.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch5_q1_l2",
+      "title": "How aggregates treat NULL",
+      "body": "Aggregates **skip NULLs**:\n\n- `COUNT(*)` counts all rows. `COUNT(buyer_guild)` counts only rows where buyer_guild is **not** NULL.\n- `AVG(discount_pct)` averages only the rows that **have** a discount.\n- `COUNT(DISTINCT x)` counts unique non-NULL values.\n\nSo `AVG(discount_pct)` answers \"average discount *when one was given*\". For \"average across all sales, counting none as 0\", use `AVG(COALESCE(discount_pct, 0))`.",
+      "examples": [
+        {
+          "sql": "SELECT COUNT(*) AS all_sales, COUNT(buyer_guild) AS guild_sales, COUNT(DISTINCT buyer_guild) AS guilds FROM market_sales;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Three different counts"
+        },
+        {
+          "sql": "SELECT AVG(discount_pct) AS when_given, AVG(COALESCE(discount_pct, 0)) AS overall FROM market_sales;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Two different averages"
+        }
+      ],
+      "excel_bridge": "Excel's `AVERAGE` also ignores blank cells, but treats 0 as a value. In DAX, `COUNT` skips blanks and `COUNTROWS` doesn't, which is the same split as `COUNT(col)` versus `COUNT(*)`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c3",
+      "title": "Guild buyers",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "How many sales went to a guild buyer, and how many *different* guilds bought at all?"
+        }
+      ],
+      "task": "From `market_sales`, return the number of sales with a `buyer_guild` as **guild_sales** and the number of distinct guilds as **guilds**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT COUNT(buyer_guild) AS guild_sales, COUNT(DISTINCT buyer_guild) AS guilds FROM market_sales;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "COUNT of a column skips NULLs.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`COUNT(buyer_guild)` and `COUNT(DISTINCT buyer_guild)`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT COUNT(buyer_guild) AS guild_sales, COUNT(DISTINCT buyer_guild) AS guilds FROM market_sales;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`COUNT(column)` skips NULLs, and `COUNT(DISTINCT column)` counts unique non-NULL values.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c4",
+      "title": "The roster in numbers",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Summarise the heroes' levels in one line: lowest, highest, and average rounded to one decimal."
+        }
+      ],
+      "task": "From `heroes`, return `MIN(level)` as **lowest**, `MAX(level)` as **highest** and the average level rounded to 1 decimal as **average**.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions",
+        "numeric_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT MIN(level) AS lowest, MAX(level) AS highest, ROUND(AVG(level), 1) AS average FROM heroes;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three aggregates in one row.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Wrap AVG in ROUND.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT MIN(level) AS lowest, MAX(level) AS highest, ROUND(AVG(level), 1) AS average FROM heroes;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "AVG of integers returns a decimal in Postgres. ROUND tidies it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c5",
+      "title": "Potions sold",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Potions! How many potion sales, and the largest single quantity ever sold?"
+        }
+      ],
+      "task": "From `market_sales` where `category` is `potion`, return `COUNT(*)` as **sales** and `MAX(quantity)` as **biggest**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions",
+        "where_compare"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT COUNT(*) AS sales, MAX(quantity) AS biggest FROM market_sales WHERE category = 'potion';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE filters rows first, then the aggregates run on what's left.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`WHERE category = 'potion'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT COUNT(*) AS sales, MAX(quantity) AS biggest FROM market_sales WHERE category = 'potion';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE runs before aggregation, so only potion rows are counted.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c6",
+      "title": "Echo: The first week of spring",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Tower: sales made in the first seven days of March 2042, in order."
+        }
+      ],
+      "task": "From `market_sales`, return `sale_id` and `sold_at` for sales from **1 March 2042 up to (not including) 8 March 2042**, sorted by `sold_at`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT sale_id, sold_at FROM market_sales WHERE sold_at >= DATE '2042-03-01' AND sold_at < DATE '2042-03-08' ORDER BY sold_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A half-open range.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`>= DATE '2042-03-01' AND < DATE '2042-03-08'`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... ORDER BY sold_at;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "The half-open range from chapter 4.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch5_q1_c7",
+      "title": "Riddle: Two kinds of average",
+      "story": [
+        {
+          "speaker": "tallyking",
+          "text": "Ha! My clerks say the average discount is about 9.5 percent. My treasurer says under 5. Both are right! Show me both, so I may laugh at them together."
+        }
+      ],
+      "task": "From `market_sales`, return the average `discount_pct` **among sales that had a discount** as **avg_when_given**, and the average **across all sales counting no discount as 0** as **avg_overall**. Round both to 2 decimals.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "aggregate_functions",
+        "coalesce_nullif",
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT ROUND(AVG(discount_pct), 2) AS avg_when_given, ROUND(AVG(COALESCE(discount_pct, 0)), 2) AS avg_overall FROM market_sales;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "AVG skips NULLs. That's one of the two answers already.",
+          "xp_cost": 4
+        },
+        {
+          "text": "For the other, turn NULL into 0 before averaging.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`ROUND(AVG(discount_pct), 2)` and `ROUND(AVG(COALESCE(discount_pct, 0)), 2)`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "AVG ignores NULLs, so it divides by the 44 discounted sales. COALESCE turns NULLs into 0, so the average divides by all 90. Which one is \"right\" depends on the question, and an analyst always says which.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

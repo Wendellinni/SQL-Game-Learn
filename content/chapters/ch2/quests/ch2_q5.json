@@ -1,0 +1,476 @@
+{
+  "id": "ch2_q5",
+  "chapter_id": "ch2",
+  "title": "The Blight Appears",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "null_handling"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Ink drips from the roster's edges. Where a guild name should be, there is nothing. Not a blank, not a zero. *Nothing.*"
+    },
+    {
+      "speaker": "archmage",
+      "text": "This is the Null Blight. Where it touches, a value becomes NULL: unknown, absent, unknowable."
+    },
+    {
+      "speaker": "archmage",
+      "text": "NULL is not zero, and it is not empty text. It does not even equal itself. Learn its rules, or it will quietly poison every answer you give."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You can see the Blight now. Few apprentices can."
+    },
+    {
+      "speaker": "narrator",
+      "text": "At the end of the Sieve Halls, the air thickens into a grey, drifting shape, like flour sifted through a dead hand."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Sifting Wraith. It feeds on careless filters. Show it none."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch2_q5_l1",
+      "title": "NULL and IS NULL",
+      "body": "`NULL` means **missing or unknown**. A hero with no guild has `guild` = NULL.\n\nYou **cannot** test it with `=`:\n\n```sql\nWHERE guild = NULL      -- never true, returns nothing!\nWHERE guild IS NULL     -- correct\nWHERE guild IS NOT NULL -- has a value\n```\n\nWhy? Any comparison with NULL gives *unknown*, not true. WHERE keeps only rows that are **true**.",
+      "examples": [
+        {
+          "sql": "SELECT name, guild FROM heroes WHERE guild IS NULL;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Heroes with no guild"
+        },
+        {
+          "sql": "SELECT name, guild FROM heroes WHERE guild = NULL;",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Returns nothing, the classic trap"
+        }
+      ],
+      "excel_bridge": "NULL is like a truly empty cell in Power Query (shown as `null`), not an empty string `\"\"`. In DAX it's `BLANK()`, but DAX treats BLANK as 0 in many places. SQL never does."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c1",
+      "title": "The unguilded",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes belong to no guild at all? The Blight took their records, or they never had one."
+        }
+      ],
+      "task": "From `heroes`, return `name` of heroes whose `guild` is NULL.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE guild IS NULL;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`= NULL` never works.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Use `IS NULL`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE guild IS NULL;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`IS NULL` is the only way to test for a missing value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(=|<>|!=)\\s*NULL\\b",
+          "message": "Nothing is ever *equal* to NULL, not even NULL. `= NULL` is never true. Use `IS NULL` or `IS NOT NULL`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c2",
+      "title": "Those who were taught",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show me every hero who has a mentor on record, and that mentor's name."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `mentor` of heroes whose `mentor` is **not** NULL.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, mentor FROM heroes WHERE mentor IS NOT NULL;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The opposite of IS NULL.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`IS NOT NULL`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, mentor FROM heroes WHERE mentor IS NOT NULL;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`IS NOT NULL` keeps rows that have a value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(=|<>|!=)\\s*NULL\\b",
+          "message": "Nothing is ever *equal* to NULL, not even NULL. `= NULL` is never true. Use `IS NULL` or `IS NOT NULL`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c3",
+      "title": "The broken ward",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "An apprentice tried to list heroes with no title. The spell runs, but returns nothing. Mend it."
+        }
+      ],
+      "task": "Fix the starter spell so it returns `name` of heroes whose `title` is missing (NULL).",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "SELECT name\nFROM heroes\nWHERE title = NULL;",
+      "skills": [
+        "null_handling"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE title IS NULL;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The spell compares with `=`. What does NULL = NULL give?",
+          "xp_cost": 2
+        },
+        {
+          "text": "Replace `= NULL` with `IS NULL`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE title IS NULL;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`title = NULL` is *unknown* for every row, so nothing passes. `IS NULL` is a real test.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(=|<>|!=)\\s*NULL\\b",
+          "message": "Nothing is ever *equal* to NULL, not even NULL. `= NULL` is never true. Use `IS NULL` or `IS NOT NULL`."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch2_q5_l2",
+      "title": "NULL hides from <>, NOT IN and NOT",
+      "body": "The Blight's cruelest trick: `guild <> 'Order of Dawn'` **skips** heroes with no guild. For them, the comparison is *unknown*, not true.\n\n```sql\n-- misses the unguilded:\nWHERE guild <> 'Order of Dawn'\n-- includes them:\nWHERE guild <> 'Order of Dawn' OR guild IS NULL\n-- Postgres shortcut, NULL-safe:\nWHERE guild IS DISTINCT FROM 'Order of Dawn'\n```\n\n**Sorting:** NULLs sort **last** in ascending order and first in descending. Override with `NULLS FIRST` or `NULLS LAST`: `ORDER BY guild NULLS FIRST`.",
+      "examples": [
+        {
+          "sql": "SELECT name, guild FROM heroes WHERE guild <> 'Order of Dawn';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Unguilded heroes vanish"
+        },
+        {
+          "sql": "SELECT name, guild FROM heroes WHERE guild IS DISTINCT FROM 'Order of Dawn';",
+          "dataset_id": "heroes_v1",
+          "runnable": true,
+          "caption": "Unguilded heroes included"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c4",
+      "title": "Outside the Order",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Order of Dawn wants to recruit. List every hero *not* in the Order, and don't forget the unguilded."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `guild` of every hero who is **not** in `Order of Dawn`, **including** heroes with no guild.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "where_logic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, guild FROM heroes WHERE guild <> 'Order of Dawn' OR guild IS NULL;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`guild <> 'Order of Dawn'` alone drops the NULL rows.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Add `OR guild IS NULL`, or use `IS DISTINCT FROM`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE guild <> 'Order of Dawn' OR guild IS NULL;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`<>` returns unknown for NULL, so those heroes vanish. Adding `OR guild IS NULL` brings them back. `guild IS DISTINCT FROM 'Order of Dawn'` does the same in one step.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c5",
+      "title": "The unclaimed first",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Sort the roster by guild, but put the unguilded at the top. They need help most. Within each guild, sort by name."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `guild`, sorted by `guild` with **NULLs first**, then by `name`.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, guild FROM heroes ORDER BY guild NULLS FIRST, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "By default NULLs sort last in ascending order.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`NULLS FIRST` goes right after the column in ORDER BY.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY guild NULLS FIRST, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`NULLS FIRST` moves NULLs to the top. The second sort key, `name`, orders heroes within each guild.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c6",
+      "title": "Echo: Whispers of the deep",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A drill from the last hall: weapons whose name contains *of*, any case."
+        }
+      ],
+      "task": "From `weapons`, return `name` of weapons whose name contains `of` (case-insensitive).",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_like"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM weapons WHERE name ILIKE '%of%';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Contains, ignoring case.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ILIKE '%of%'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name FROM weapons WHERE name ILIKE '%of%';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "ILIKE with % on both sides.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch2_q5_c7",
+      "title": "Riddle: The forgotten veterans",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The cruelest Blight: heroes with neither guild nor mentor on record. Find those above level 10. They have been forgotten long enough."
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` of heroes with **no guild and no mentor** and `level` above 10, sorted by `level` highest first.",
+      "dataset_id": "heroes_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE guild IS NULL AND mentor IS NULL AND level > 10 ORDER BY level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three conditions, all of which must hold.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Two IS NULL checks plus a level check, all joined with AND.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WHERE guild IS NULL AND mentor IS NULL AND level > 10`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Each NULL test needs its own `IS NULL`, and AND joins all three conditions.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "(=|<>|!=)\\s*NULL\\b",
+          "message": "Nothing is ever *equal* to NULL, not even NULL. `= NULL` is never true. Use `IS NULL` or `IS NOT NULL`."
+        }
+      ]
+    }
+  ]
+}

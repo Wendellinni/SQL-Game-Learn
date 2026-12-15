@@ -1,0 +1,453 @@
+{
+  "id": "ch4_q2",
+  "chapter_id": "ch4",
+  "title": "Parting the Hours",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "date_parts"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "On the second floor, great brass rings turn slowly: one for years, one for months, one for the hours of the day."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A moment in time holds many parts. Today you learn to pull out just the part you need, or to round time down to the start of its month."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Good. The rings answer you."
+    },
+    {
+      "speaker": "narrator",
+      "text": "Above, a bell tolls thirteen times. That is not a number of hours."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Something walks the upper floors. Let us learn how to bend time before we meet it."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch4_q2_l1",
+      "title": "EXTRACT and DATE_PART",
+      "body": "`EXTRACT(part FROM value)` pulls one number out of a date or timestamp:\n\n| Part | From `2042-06-15 14:30` |\n| --- | --- |\n| `YEAR` | 2042 |\n| `MONTH` | 6 |\n| `DAY` | 15 |\n| `HOUR` | 14 |\n| `DOW` | 0 to 6, Sunday = 0 |\n\n`DATE_PART('month', value)` does the same thing with a different spelling.",
+      "examples": [
+        {
+          "sql": "SELECT entry_id, accepted_at, EXTRACT(MONTH FROM accepted_at) AS month, EXTRACT(HOUR FROM accepted_at) AS hour FROM quest_log;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Month and hour"
+        },
+        {
+          "sql": "SELECT name, festival_date, EXTRACT(DOW FROM festival_date) AS weekday_no FROM festivals;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Day of week as a number"
+        }
+      ],
+      "excel_bridge": "Like Excel's `YEAR()`, `MONTH()`, `DAY()`, `HOUR()` and `WEEKDAY()`. Watch out: Excel's WEEKDAY starts Sunday at 1, but DOW starts it at 0."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c1",
+      "title": "Months of the quests",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which month was each quest taken in? Just the month number."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id` and the **month number** of `accepted_at` as **month**.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, EXTRACT(MONTH FROM accepted_at) AS month FROM quest_log;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One function pulls a part out of a timestamp.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`EXTRACT(MONTH FROM accepted_at)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT entry_id, EXTRACT(MONTH FROM accepted_at) AS month FROM quest_log;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "EXTRACT returns the month as a number from 1 to 12.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c2",
+      "title": "Night riders",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some heroes ride out by moonlight. Find quests accepted from 8 in the evening to before 5 in the morning."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `accepted_at` for quests accepted when the hour was **20 or later, or before 5**. Sort by `accepted_at`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, accepted_at FROM quest_log WHERE EXTRACT(HOUR FROM accepted_at) >= 20 OR EXTRACT(HOUR FROM accepted_at) < 5 ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The night wraps past midnight, so it's two ranges joined with OR.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`EXTRACT(HOUR FROM accepted_at) >= 20 OR EXTRACT(HOUR FROM accepted_at) < 5`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY accepted_at;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The night crosses midnight, so no single range covers it. Two conditions joined with OR do.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c3",
+      "title": "Winter-born",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Heroes born in deep winter (December, January or February) are said to fear no frost. Who are they?"
+        }
+      ],
+      "task": "From `hero_records`, return `hero_name` and `born_on` for heroes born in month **12, 1 or 2**. Sort by `hero_name`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, born_on FROM hero_records WHERE EXTRACT(MONTH FROM born_on) IN (12, 1, 2) ORDER BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Extract the month, then test it against a list.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`EXTRACT(MONTH FROM born_on) IN (12, 1, 2)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... ORDER BY hero_name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "EXTRACT plus IN works across the year boundary, which a date range couldn't do for every year at once.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch4_q2_l2",
+      "title": "DATE_TRUNC",
+      "body": "`DATE_TRUNC('month', value)` rounds a date or timestamp **down** to the start of its month:\n\n`2042-03-17 14:05` becomes `2042-03-01 00:00`.\n\nIt also works with `'year'`, `'week'` (Monday start), `'day'` and `'hour'`. This is the standard way to group events by period, which you'll use constantly in the Counting House.",
+      "examples": [
+        {
+          "sql": "SELECT DISTINCT DATE_TRUNC('month', accepted_at) AS month FROM quest_log ORDER BY month;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Every month with activity"
+        }
+      ],
+      "excel_bridge": "Like `=EOMONTH(A2,-1)+1` in Excel, or **Start of Month** in Power Query's Date menu."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c4",
+      "title": "The months of activity",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "List each month in which at least one quest was accepted, as the first moment of that month, in order."
+        }
+      ],
+      "task": "From `quest_log`, return each distinct `DATE_TRUNC('month', accepted_at)` as **month**, sorted.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT DATE_TRUNC('month', accepted_at) AS month FROM quest_log ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Round each timestamp down to its month, then remove duplicates.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SELECT DISTINCT DATE_TRUNC('month', accepted_at) AS month`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... FROM quest_log ORDER BY month;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "DATE_TRUNC rounds each timestamp to its month's start. DISTINCT then leaves one row per month.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c5",
+      "title": "Weekend festivals",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The guilds love a festival that falls on a weekend. Which ones do?"
+        }
+      ],
+      "task": "From `festivals`, return `name` and `festival_date` for festivals on a **Saturday or Sunday**, sorted by date. (`DOW`: Sunday = 0, Saturday = 6.)",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "where_in_between",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, festival_date FROM festivals WHERE EXTRACT(DOW FROM festival_date) IN (0, 6) ORDER BY festival_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "DOW gives the day of the week as a number.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sunday is 0, Saturday is 6.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WHERE EXTRACT(DOW FROM festival_date) IN (0, 6)`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "DOW numbers Sunday as 0 and Saturday as 6, so `IN (0, 6)` means the weekend.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c6",
+      "title": "Echo: Rewards in bands",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Workshop: label each successful quest's reward as *great* (150 or more), *fair* (80 or more) or *modest*."
+        }
+      ],
+      "task": "From `quest_log` where `outcome` is `success`, return `entry_id`, `reward_xp` and **band**: `great` if reward_xp >= 150, `fair` if >= 80, else `modest`. Sort by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, reward_xp, CASE WHEN reward_xp >= 150 THEN 'great' WHEN reward_xp >= 80 THEN 'fair' ELSE 'modest' END AS band FROM quest_log WHERE outcome = 'success' ORDER BY entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CASE from the Alchemist's Workshop.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Highest band first.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CASE WHEN reward_xp >= 150 THEN 'great' WHEN reward_xp >= 80 THEN 'fair' ELSE 'modest' END AS band`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A three-way CASE with a WHERE filter.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q2_c7",
+      "title": "Riddle: Same-moon quests",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A quest begun and finished under the same moon brings luck. Which quests were completed in the same calendar month they were accepted?"
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `accepted_at` and `completed_at` for quests completed in the **same calendar month** (same year and month) they were accepted. Sort by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, accepted_at, completed_at FROM quest_log WHERE DATE_TRUNC('month', accepted_at) = DATE_TRUNC('month', completed_at) ORDER BY entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Comparing just the MONTH numbers would confuse January 2042 with January 2041.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Round both timestamps to the start of their month and compare.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WHERE DATE_TRUNC('month', accepted_at) = DATE_TRUNC('month', completed_at)`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "DATE_TRUNC keeps the year and month together, so comparing the truncated values asks \"same month of the same year?\". NULL completion dates give unknown, so open quests drop out on their own.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

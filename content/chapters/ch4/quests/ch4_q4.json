@@ -1,0 +1,398 @@
+{
+  "id": "ch4_q4",
+  "chapter_id": "ch4",
+  "title": "The Calendar Scroll",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "date_formatting"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The top floor of the Tower holds a single scroll, unrolled across the walls: the Calendar of the Realm."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Numbers are for the Archives. Words are for people. The Council wants dates written as a herald would say them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And we must look *forward* from today, to see what is coming."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The bell tolls thirteen. Sand pours *upward* through every hourglass in the Tower."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Hourglass Lich. It stole the Chronomancer's mastery and twisted it. Every date you know, it will try to turn against you."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch4_q4_l1",
+      "title": "TO_CHAR",
+      "body": "`TO_CHAR(value, 'pattern')` turns a date or timestamp into formatted **text**:\n\n| Pattern | Gives |\n| --- | --- |\n| `'YYYY-MM'` | 2042-06 |\n| `'DD Mon YYYY'` | 15 Jun 2042 |\n| `'Month'` | June (padded with spaces) |\n| `'FMMonth'` | June (FM removes the padding) |\n| `'FMDay'` | Sunday |\n| `'HH24:MI'` | 14:30 |\n\nThe result is text, so it sorts as text. Sort by the original date, not the formatted one.",
+      "examples": [
+        {
+          "sql": "SELECT name, TO_CHAR(festival_date, 'FMDay, FMDD FMMonth YYYY') AS herald FROM festivals ORDER BY festival_date;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "A herald's date"
+        },
+        {
+          "sql": "SELECT entry_id, TO_CHAR(accepted_at, 'YYYY-MM') AS ym, TO_CHAR(accepted_at, 'HH24:MI') AS at_time FROM quest_log;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "Month label and clock time"
+        }
+      ],
+      "excel_bridge": "Exactly like Excel's `TEXT(A2, \"yyyy-mm\")`, but with different pattern letters: `MM` is month, `MI` is minutes."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c1",
+      "title": "Monthly labels",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Label each quest with its year and month, like *2042-03*."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id` and `accepted_at` formatted as `YYYY-MM` as **ym**.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_formatting"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, TO_CHAR(accepted_at, 'YYYY-MM') AS ym FROM quest_log;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Format a date as text.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`TO_CHAR(accepted_at, 'YYYY-MM')`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT entry_id, TO_CHAR(accepted_at, 'YYYY-MM') AS ym FROM quest_log;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "TO_CHAR with `YYYY-MM` gives a sortable month label.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c2",
+      "title": "The herald's proclamation",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The heralds announce festivals like this: *Saturday, 21 June 2042*. No stray spaces."
+        }
+      ],
+      "task": "From `festivals`, return `name` and the date formatted like `Saturday, 21 June 2042` as **announced**, sorted by `festival_date`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, TO_CHAR(festival_date, 'FMDay, FMDD FMMonth YYYY') AS announced FROM festivals ORDER BY festival_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Day name, comma, day number, month name, year.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`Day` and `Month` are padded with spaces. `FM` in front removes the padding. Use `FMDD` too, so the 4th shows as `4`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`TO_CHAR(festival_date, 'FMDay, FMDD FMMonth YYYY')`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Without FM, `Day` pads to 9 characters (`Saturday ,`). FM (fill mode) trims it. Sorting by the real date keeps the calendar in order.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c3",
+      "title": "Days of the week",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "On what day of the week did each of Grisha Bonecleaver's quests begin?"
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `accepted_at` and the weekday name (no padding) as **weekday**, for hero `Grisha Bonecleaver`. Sort by `accepted_at`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, accepted_at, TO_CHAR(accepted_at, 'FMDay') AS weekday FROM quest_log WHERE hero_name = 'Grisha Bonecleaver' ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A format pattern gives the day name.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`TO_CHAR(accepted_at, 'FMDay')`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... WHERE hero_name = 'Grisha Bonecleaver' ORDER BY accepted_at;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`FMDay` gives the full weekday name with no trailing spaces.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch4_q4_l2",
+      "title": "Looking forward and back from today",
+      "body": "Windows of time relative to today are written with intervals:\n\n```sql\n-- the next 60 days\nWHERE festival_date >  DATE '2042-06-15'\n  AND festival_date <= DATE '2042-06-15' + 60\n-- the last 30 days\nWHERE accepted_at >= DATE '2042-06-15' - INTERVAL '30 days'\n```\n\n`date + integer` adds days. In real work you'd write `CURRENT_DATE` instead of the fixed date, and the report would roll forward by itself every day.",
+      "examples": [
+        {
+          "sql": "SELECT name, festival_date FROM festivals WHERE festival_date > DATE '2042-06-15' AND festival_date <= DATE '2042-06-15' + 60 ORDER BY festival_date;",
+          "dataset_id": "questlog_v1",
+          "runnable": true,
+          "caption": "The next 60 days"
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c4",
+      "title": "The coming season",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which festivals fall within the next 60 days, after today and up to day 60?"
+        }
+      ],
+      "task": "From `festivals`, return `name` and `festival_date` for festivals **after today and no more than 60 days from today**. Sort by date. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "date_arithmetic",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, festival_date FROM festivals WHERE festival_date > DATE '2042-06-15' AND festival_date <= DATE '2042-06-15' + 60 ORDER BY festival_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two conditions: after today, and on or before today + 60.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`DATE '2042-06-15' + 60` is the 60th day from today.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WHERE festival_date > DATE '2042-06-15' AND festival_date <= DATE '2042-06-15' + 60`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Adding an integer to a DATE adds days. The window starts after today and ends on day 60.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c5",
+      "title": "Echo: The quest types",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which kinds of quests are in the ledger? Each once, upper-cased, in order."
+        }
+      ],
+      "task": "From `quest_log`, return each distinct `quest_type` in **UPPERCASE** as **quest_type**, sorted.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "distinct",
+        "string_functions",
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT UPPER(quest_type) AS quest_type FROM quest_log ORDER BY quest_type;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "DISTINCT plus a function.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT DISTINCT UPPER(quest_type) AS quest_type`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`... FROM quest_log ORDER BY quest_type;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "DISTINCT applies to the transformed value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_q4_c6",
+      "title": "Riddle: Overdue and still out",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which quests were accepted in the last 30 days, are not yet completed, and have not been abandoned? Those heroes are still in the field."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name`, `quest_name` and `accepted_at` for quests accepted **within the 30 days before today** (on or after today minus 30 days), with **no** `completed_at`, and whose `outcome` is not `abandoned`. Sort by `accepted_at`. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "null_handling",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, quest_name, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-06-15' - INTERVAL '30 days' AND completed_at IS NULL AND outcome <> 'abandoned' ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three conditions joined with AND.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Today minus 30 days: `DATE '2042-06-15' - INTERVAL '30 days'`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WHERE accepted_at >= DATE '2042-06-15' - INTERVAL '30 days' AND completed_at IS NULL AND outcome <> 'abandoned'`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Subtracting an interval from today gives the start of the window. Combine it with an IS NULL check and an outcome filter. This is the shape of a real \"open items in the last 30 days\" report.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "id": "ch4_boss",
+  "chapter_id": "ch4",
+  "title": "The Hourglass Lich",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "At the summit, a skeletal figure in robes of falling sand turns to face you. Its hourglass heart runs upward."
+    },
+    {
+      "speaker": "lich",
+      "text": "TIME IS MINE, LITTLE MAGE. I HAVE STOLEN THE CHRONOMANCER'S HOURS. ANSWER MY RIDDLES OF TIME, OR LOSE YOURS."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Remember the midnight trap, and remember the half-open range."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Lich's hourglass cracks. Sand pours down, the right way at last, and the figure crumbles with it."
+    },
+    {
+      "speaker": "chronomancer",
+      "text": "My hours... they return to me. Thank you, apprentice."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Tower keeps time again. Below us lies the Counting House, where the Archives total their treasures. Count carefully there."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "lich",
+      "text": "TOO LATE. OR TOO EARLY. EITHER WAY, WRONG."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check where your ranges start and end, and whether you compared a moment to a day."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 250,
+  "badge": {
+    "id": "badge_ch4",
+    "name": "Keeper of Hours",
+    "description": "Shattered the Hourglass Lich and restored the Chronomancer's Tower."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c1",
+      "title": "The month of thaw",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "EVERY QUEST ACCEPTED IN MARCH OF 2042. EVERY ONE."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id` and `accepted_at` for quests accepted in **March 2042**, sorted by `accepted_at`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_filtering",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, accepted_at FROM quest_log WHERE accepted_at >= DATE '2042-03-01' AND accepted_at < DATE '2042-04-01' ORDER BY accepted_at;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A half-open range on March.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c2",
+      "title": "The swift deeds",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "WHICH HUNTS WERE DONE IN LESS THAN TWO DAYS? SWIFTEST FIRST."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and the duration as **duration** for quests of type `hunt` completed in **less than 2 days**. Sort by duration, shortest first.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, completed_at - accepted_at AS duration FROM quest_log WHERE quest_type = 'hunt' AND completed_at - accepted_at < INTERVAL '2 days' ORDER BY duration;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Interval comparison plus a type filter.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c3",
+      "title": "Born of autumn",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "THOSE BORN IN THE AUTUMN MONTHS, SEPTEMBER TO NOVEMBER, AND THE MONTH'S NAME. BY NAME."
+        }
+      ],
+      "task": "From `hero_records`, return `hero_name` and the birth month's name (no padding) as **birth_month** for heroes born in months **9, 10 or 11**. Sort by `hero_name`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, TO_CHAR(born_on, 'FMMonth') AS birth_month FROM hero_records WHERE EXTRACT(MONTH FROM born_on) BETWEEN 9 AND 11 ORDER BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "EXTRACT for the filter, TO_CHAR with FM for the label.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c4",
+      "title": "The quiet months",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "FOR EVERY QUEST, THE FIRST DAY OF ITS MONTH... AS A DATE, NOT A MOMENT. EACH MONTH ONCE."
+        }
+      ],
+      "task": "From `quest_log`, return each distinct month of `accepted_at` as a **DATE** (the first day of the month) named **month_start**, sorted.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_parts",
+        "type_casting",
+        "distinct",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT DISTINCT DATE_TRUNC('month', accepted_at)::date AS month_start FROM quest_log ORDER BY month_start;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "DATE_TRUNC returns a timestamp, and `::date` drops the time.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c5",
+      "title": "The final hour",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "LAST: HOW MANY DAYS UNTIL EACH FESTIVAL OF THE NORTH YET TO COME, AND ON WHICH DAY OF THE WEEK?"
+        }
+      ],
+      "task": "From `festivals` in region `Northmarch` that are **after today**, return `name`, the days until it as **days_away**, and the weekday name (no padding) as **weekday**. Sort by `festival_date`. Today in the realm is **15 June 2042**. Use `DATE '2042-06-15'`, not `CURRENT_DATE`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "date_formatting",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, festival_date - DATE '2042-06-15' AS days_away, TO_CHAR(festival_date, 'FMDay') AS weekday FROM festivals WHERE region = 'Northmarch' AND festival_date > DATE '2042-06-15' ORDER BY festival_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Date subtraction for days, TO_CHAR for the weekday.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch4_boss_c6",
+      "title": "Echo of the Halls",
+      "story": [
+        {
+          "speaker": "lich",
+          "text": "AND THE FAILED OR ABANDONED... THOSE WHOSE NAMES BEGIN WITH 'L' OR 'H'."
+        }
+      ],
+      "task": "From `quest_log`, return `entry_id`, `hero_name` and `outcome` for quests whose outcome is `failed` or `abandoned` and whose `hero_name` starts with `L` or `H`. Sort by `entry_id`.",
+      "dataset_id": "questlog_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "where_in_between",
+        "where_like",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT entry_id, hero_name, outcome FROM quest_log WHERE outcome IN ('failed', 'abandoned') AND (hero_name LIKE 'L%' OR hero_name LIKE 'H%') ORDER BY entry_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IN, LIKE and parentheses around the OR.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

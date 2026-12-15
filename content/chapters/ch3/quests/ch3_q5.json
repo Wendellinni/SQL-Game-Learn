@@ -1,0 +1,450 @@
+{
+  "id": "ch3_q5",
+  "chapter_id": "ch3",
+  "title": "The Branching Spell",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "case_when",
+    "coalesce_nullif"
+  ],
+  "intro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Your last lesson in the Workshop is the most powerful. A spell that *chooses*: if this, then that, otherwise something else."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And two small spells against the Blight. One fills NULLs with something useful. The other creates NULL on purpose, which sounds mad until you've tried dividing by zero."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Glass shatters again, closer. Green smoke curls under the door of the inner laboratory."
+    },
+    {
+      "speaker": "transmuter",
+      "text": "Visitors! Have you come to be *transmuted*? I have a vacancy for a newt!"
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Mad Transmuter. He was the alchemist once. The Blight took his mind and left the rest. Prepare yourself."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch3_q5_l1",
+      "title": "CASE WHEN",
+      "body": "`CASE` returns different values depending on conditions:\n\n```sql\nSELECT name, potency,\n  CASE\n    WHEN potency >= 8 THEN 'master'\n    WHEN potency >= 5 THEN 'adept'\n    ELSE 'novice'\n  END AS tier\nFROM reagents;\n```\n\n- Conditions are checked **top to bottom**. The first true one wins.\n- `ELSE` catches everything else. Without ELSE, unmatched rows get NULL.\n- Always end with `END`, then alias the column.",
+      "examples": [
+        {
+          "sql": "SELECT name, potency, CASE WHEN potency >= 8 THEN 'master' WHEN potency >= 5 THEN 'adept' ELSE 'novice' END AS tier FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Three tiers"
+        }
+      ],
+      "excel_bridge": "This is a nested `IF`, or better, Excel's `IFS`, or DAX's `SWITCH(TRUE(), ...)`. In Power Query it's a **Conditional Column**."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c1",
+      "title": "Tiers of potency",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Sort the reagents into tiers: potency 8 and above is *master*, 5 and above is *adept*, the rest are *novice*."
+        }
+      ],
+      "task": "From `reagents`, return `name`, `potency`, and a column **tier**: `master` if potency >= 8, `adept` if potency >= 5, otherwise `novice`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, potency, CASE WHEN potency >= 8 THEN 'master' WHEN potency >= 5 THEN 'adept' ELSE 'novice' END AS tier FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CASE WHEN ... THEN ... ELSE ... END.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Check the highest tier first. The first true condition wins.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CASE WHEN potency >= 8 THEN 'master' WHEN potency >= 5 THEN 'adept' ELSE 'novice' END AS tier`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Order matters: 9.75 is also >= 5, but `>= 8` is checked first, so it becomes master.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c2",
+      "title": "How long it lasts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Label each potion's duration: no duration means *instant*, under an hour is *short*, otherwise *long*."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion** and **duration**: `instant` when `duration_min` is NULL, `short` when under 60, otherwise `long`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "null_handling"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, CASE WHEN duration_min IS NULL THEN 'instant' WHEN duration_min < 60 THEN 'short' ELSE 'long' END AS duration FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Test for NULL first, with IS NULL.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHEN duration_min IS NULL THEN 'instant' WHEN duration_min < 60 THEN 'short' ELSE 'long'`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CASE WHEN duration_min IS NULL THEN 'instant' WHEN duration_min < 60 THEN 'short' ELSE 'long' END AS duration`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A NULL duration fails `< 60`, which is unknown, not true. Without the first WHEN it would fall through to ELSE and wrongly become 'long'.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c3",
+      "title": "The Sylvaran shelf",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Check the stock of Sylvaran reagents: none left is *out*, under ten is *low*, otherwise *ok*."
+        }
+      ],
+      "task": "From `reagents` where `origin` is `Sylvaran`, return `name`, `stock` and **status**: `out` when stock is 0, `low` when under 10, otherwise `ok`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "where_compare"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, stock, CASE WHEN stock = 0 THEN 'out' WHEN stock < 10 THEN 'low' ELSE 'ok' END AS status FROM reagents WHERE origin = 'Sylvaran';",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "WHERE filters the rows, CASE labels them.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Check `stock = 0` before `stock < 10`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... END AS status FROM reagents WHERE origin = 'Sylvaran';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE and CASE do different jobs: WHERE decides which rows appear, CASE decides what a column says.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch3_q5_l2",
+      "title": "COALESCE and NULLIF",
+      "body": "- `COALESCE(a, b, ...)` returns the **first non-NULL** value. `COALESCE(brewer, 'unknown')` fills in missing brewers.\n- `NULLIF(a, b)` returns NULL **if a equals b**, otherwise a. Its main use is avoiding division by zero:\n\n```sql\nSELECT name, 100.0 / NULLIF(stock, 0) AS urgency FROM reagents;\n```\n\nDividing by zero is an error. Dividing by NULL just gives NULL.",
+      "examples": [
+        {
+          "sql": "SELECT TRIM(label) AS potion, COALESCE(brewer, 'unknown') AS brewer FROM potions;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Fill the gaps"
+        },
+        {
+          "sql": "SELECT name, stock, 100.0 / NULLIF(stock, 0) AS urgency FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "No divide-by-zero"
+        }
+      ],
+      "excel_bridge": "COALESCE is like `IFERROR`/`IFNA` for blanks, or `COALESCE` in DAX. Power Query's **Replace Values** on `null` does the same. NULLIF plus division is DAX's `DIVIDE()`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c4",
+      "title": "Credit where due",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every potion deserves a brewer on its label, even if we must write *unknown brewer*."
+        }
+      ],
+      "task": "From `potions`, return `TRIM(label)` as **potion** and the brewer, or `unknown brewer` when it's NULL, as **brewer**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "coalesce_nullif"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT TRIM(label) AS potion, COALESCE(brewer, 'unknown brewer') AS brewer FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Fill NULLs with a fallback value.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`COALESCE(brewer, 'unknown brewer')`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT TRIM(label) AS potion, COALESCE(brewer, 'unknown brewer') AS brewer FROM potions;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "COALESCE returns the first non-NULL argument.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c5",
+      "title": "Restock urgency",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Urgency is 100 divided by stock, to two decimals. But some shelves are empty, and dividing by zero would shatter the spell."
+        }
+      ],
+      "task": "From `reagents`, return `name` and **urgency** = `100.0 / stock` rounded to 2 decimals. Reagents with 0 stock should get NULL instead of an error.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "coalesce_nullif",
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, ROUND(100.0 / NULLIF(stock, 0), 2) AS urgency FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Dividing by zero is an error. Turn the zero into NULL first.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`NULLIF(stock, 0)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name, ROUND(100.0 / NULLIF(stock, 0), 2) AS urgency FROM reagents;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "NULLIF turns 0 into NULL. Anything divided by NULL is NULL, so no error occurs.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c6",
+      "title": "Echo: Rounding the gold",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A quick drill: each potion's price rounded to whole gold."
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and `price_text` as a number **rounded to 0 decimals**, named **gold**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "numeric_functions",
+        "type_casting"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, ROUND(price_text::numeric) AS gold FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Cast, then round.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ROUND(price_text::numeric)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT potion_id, ROUND(price_text::numeric) AS gold FROM potions;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Cast the text to a number, then ROUND.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q5_c7",
+      "title": "Riddle: A remark for every jar",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every jar needs a remark. Use its note if it has one. If not, write *restock needed* for empty shelves and *no notes* for the rest."
+        }
+      ],
+      "task": "From `reagents`, return `name` and **remark**: the `notes` if present; otherwise `restock needed` when `stock` is 0, else `no notes`. Sort by `reagent_id`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "coalesce_nullif",
+        "case_when",
+        "order_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT name, COALESCE(notes, CASE WHEN stock = 0 THEN 'restock needed' ELSE 'no notes' END) AS remark FROM reagents ORDER BY reagent_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "COALESCE's fallback doesn't have to be a fixed value.",
+          "xp_cost": 6
+        },
+        {
+          "text": "The fallback can itself be a CASE expression.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`COALESCE(notes, CASE WHEN stock = 0 THEN 'restock needed' ELSE 'no notes' END)`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "COALESCE takes any expressions, including a CASE. Alternatively, one CASE: `WHEN notes IS NOT NULL THEN notes WHEN stock = 0 THEN ... ELSE ... END`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

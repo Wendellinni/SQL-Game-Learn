@@ -9,6 +9,46 @@
         "y": 0.82
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch2",
+      "title": "The Sieve Halls",
+      "topic_line": "WHERE & NULL",
+      "map_position": {
+        "x": 0.2,
+        "y": 0.68
+      },
+      "side_quests_after": []
+    },
+    {
+      "id": "ch3",
+      "title": "The Alchemist's Workshop",
+      "topic_line": "Functions & CASE",
+      "map_position": {
+        "x": 0.32,
+        "y": 0.6
+      },
+      "side_quests_after": []
+    },
+    {
+      "id": "ch4",
+      "title": "The Chronomancer's Tower",
+      "topic_line": "Dates & Times",
+      "map_position": {
+        "x": 0.44,
+        "y": 0.5
+      },
+      "side_quests_after": []
+    },
+    {
+      "id": "ch5",
+      "title": "The Counting House",
+      "topic_line": "GROUP BY & Aggregates",
+      "map_position": {
+        "x": 0.56,
+        "y": 0.42
+      },
+      "side_quests_after": []
     }
   ]
 }

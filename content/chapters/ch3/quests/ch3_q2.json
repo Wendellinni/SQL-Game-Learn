@@ -1,0 +1,443 @@
+{
+  "id": "ch3_q2",
+  "chapter_id": "ch3",
+  "title": "Cutting Runes",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "string_slicing"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Each reagent jar bears a rune code: *FIRE-0042-A*. School, number, grade, all pressed into one string."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Scribe-Kings packed many truths into one word. A careful mage cuts them apart again."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "School, number, grade, each cut cleanly from the code. You have a steady hand."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next we turn to numbers. The alchemist's prices are in copper, and the Council thinks in gold."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch3_q2_l1",
+      "title": "LEFT, RIGHT, SUBSTRING",
+      "body": "- `LEFT(s, n)`: the first n characters.\n- `RIGHT(s, n)`: the last n characters.\n- `SUBSTRING(s, start, length)`: length characters starting at position start. The first character is position **1**.\n\n```sql\nSELECT batch_code, SUBSTRING(batch_code, 6, 4) AS year_part FROM potions;\n```\n\n`BREW-2041-07`: characters 6 to 9 are `2041`.",
+      "examples": [
+        {
+          "sql": "SELECT name, LEFT(name, 3) AS abbr, RIGHT(rune_code, 1) AS grade FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "First 3 and last 1"
+        }
+      ],
+      "excel_bridge": "Exactly Excel's `LEFT`, `RIGHT` and `MID`. SUBSTRING is MID. Like Excel, positions start at 1."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c1",
+      "title": "Shelf abbreviations",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Narrow shelves get short labels: the first three letters of each reagent."
+        }
+      ],
+      "task": "From `reagents`, return `name` and its first 3 characters as **abbr**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, LEFT(name, 3) AS abbr FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Take characters from the start.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`LEFT(name, 3)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, LEFT(name, 3) AS abbr FROM reagents;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "LEFT takes the first n characters.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c2",
+      "title": "The grade mark",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The last character of each rune code is its grade: A, B or C."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the **last character** of `rune_code` as **grade**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, RIGHT(rune_code, 1) AS grade FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Take characters from the end.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`RIGHT(rune_code, 1)`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, RIGHT(rune_code, 1) AS grade FROM reagents;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "RIGHT takes the last n characters.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c3",
+      "title": "The brewing year",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Batch codes hide the year of brewing: *BREW-2041-07*. Cut it out."
+        }
+      ],
+      "task": "From `potions`, return `potion_id` and characters 6 to 9 of `batch_code` as **brew_year** (still text for now).",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT potion_id, SUBSTRING(batch_code, 6, 4) AS brew_year FROM potions;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Count the characters: B-R-E-W-dash is 5, so the year starts at 6.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SUBSTRING(batch_code, 6, 4)` takes 4 characters from position 6.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT potion_id, SUBSTRING(batch_code, 6, 4) AS brew_year FROM potions;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Position 6 is the first digit of the year, and 4 characters later the year ends.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch3_q2_l2",
+      "title": "SPLIT_PART, POSITION and CONCAT",
+      "body": "- `SPLIT_PART(s, '-', n)`: split on a delimiter and take part n. `SPLIT_PART('FIRE-0042-A', '-', 1)` is `FIRE`.\n- `POSITION('-' IN s)`: where a piece of text first appears (0 if it doesn't).\n- `CONCAT(a, b, ...)`: joins like `||`, but **treats NULL as empty text**. With `||`, a single NULL makes the whole result NULL.\n\nSPLIT_PART beats counting characters when the parts have different lengths. `LIGHTNING-0066-B` and `FIRE-0042-A` split the same way.",
+      "examples": [
+        {
+          "sql": "SELECT rune_code, SPLIT_PART(rune_code, '-', 1) AS school, POSITION('-' IN rune_code) AS first_dash FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "Split and search"
+        },
+        {
+          "sql": "SELECT name || ': ' || notes AS with_pipes, CONCAT(name, ': ', notes) AS with_concat FROM reagents;",
+          "dataset_id": "alchemy_v1",
+          "runnable": true,
+          "caption": "|| goes NULL, CONCAT doesn't"
+        }
+      ],
+      "excel_bridge": "SPLIT_PART is **Split Column by Delimiter** in Power Query, or `TEXTSPLIT`/`TEXTBEFORE` in Excel. POSITION is Excel's `FIND`. CONCAT behaves like Excel's `CONCAT` (blanks become empty)."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c4",
+      "title": "Schools of the reagents",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The first part of each rune code names its school of magic. Cut it free."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the part of `rune_code` **before the first dash** as **school**.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, SPLIT_PART(rune_code, '-', 1) AS school FROM reagents;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The schools have different lengths, so LEFT with a fixed count won't work.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Split on `-` and take part 1.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, SPLIT_PART(rune_code, '-', 1) AS school FROM reagents;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "SPLIT_PART handles variable-length pieces. It splits on every `-` and returns the part you ask for.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c5",
+      "title": "Margin notes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Write each reagent with its note, like *Phoenix Feather: handle with tongs*. Those without notes still get a line."
+        }
+      ],
+      "task": "From `reagents`, return one column **entry**: `name`, then `: `, then `notes`. Reagents with no notes should show their name followed by `: ` (not NULL). Sort by `reagent_id`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing",
+        "null_handling"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT CONCAT(name, ': ', notes) AS entry FROM reagents ORDER BY reagent_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "With `||`, one NULL makes the whole entry NULL.",
+          "xp_cost": 3
+        },
+        {
+          "text": "There's a joining function that treats NULL as empty text.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT CONCAT(name, ': ', notes) AS entry FROM reagents ORDER BY reagent_id;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`name || ': ' || notes` gives NULL whenever notes is NULL. CONCAT treats NULL as empty text, so every reagent keeps its line.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c6",
+      "title": "Echo: The dearest reagents",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which three reagents cost the most copper? Dearest first."
+        }
+      ],
+      "task": "From `reagents`, return `name` and `price_copper` of the **3 most expensive** reagents, highest first.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, price_copper FROM reagents ORDER BY price_copper DESC LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sort, then cut.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`ORDER BY price_copper DESC LIMIT 3`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, price_copper FROM reagents ORDER BY price_copper DESC LIMIT 3;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Sort descending and keep three.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch3_q2_c7",
+      "title": "Riddle: Grade A only",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Only grade A reagents may enter a master's brew. Name them, and their school, alphabetically."
+        }
+      ],
+      "task": "From `reagents`, return `name` and the school (the part before the first dash of `rune_code`) as **school**, for reagents whose grade (last character of `rune_code`) is `A`. Sort by `name`.",
+      "dataset_id": "alchemy_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "string_slicing",
+        "where_compare",
+        "order_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, SPLIT_PART(rune_code, '-', 1) AS school FROM reagents WHERE RIGHT(rune_code, 1) = 'A' ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You can use a function inside WHERE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "The grade is `RIGHT(rune_code, 1)`. Compare it to `'A'`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... WHERE RIGHT(rune_code, 1) = 'A' ORDER BY name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The same function can cut a value for display (in SELECT) or for testing (in WHERE). `rune_code LIKE '%-A'` would also work.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

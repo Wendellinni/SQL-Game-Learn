@@ -1,0 +1,41 @@
+{
+  "id": "ch3",
+  "title": "The Alchemist's Workshop",
+  "topic_line": "Functions & CASE",
+  "order": 3,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Past the Sieve Halls, a narrow stair leads to a workshop thick with smoke and the smell of burnt sugar."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Alchemist's Workshop. Here values are transformed: cleaned, cut, converted. You will need every one of these tools for what lies deeper."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Workshop is calm again. Above us, a tower of hourglasses ticks: the Chronomancer's Tower, where time itself is recorded."
+    }
+  ],
+  "skills": [
+    "string_functions",
+    "string_slicing",
+    "numeric_functions",
+    "type_casting",
+    "case_when",
+    "coalesce_nullif"
+  ],
+  "quest_ids": [
+    "ch3_q1",
+    "ch3_q2",
+    "ch3_q3",
+    "ch3_q4",
+    "ch3_q5"
+  ],
+  "boss_id": "ch3_boss",
+  "dataset_ids": [
+    "alchemy_v1"
+  ]
+}
