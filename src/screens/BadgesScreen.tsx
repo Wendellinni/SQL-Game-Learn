@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { BackIcon, BadgeEmblem } from '../components/Icons'
 import { useGame } from '../state/GameProvider'
 
 export function BadgesScreen() {
@@ -7,11 +8,12 @@ export function BadgesScreen() {
   const badges = Object.values(content.bosses).flatMap((b) => (b.badge ? [b.badge] : []))
   return (
     <div className="screen pad-lg">
-      <button className="link" onClick={() => go({ screen: 'map' })}>← Map</button>
+      <button className="back-link" onClick={() => go({ screen: 'map' })}><BackIcon />Map</button>
       <h2 className="display title">Badges</h2>
       <div className="cards">
         {badges.map((b) => (
           <div key={b.id} className={`badge-tile orn ${progress.badges[b.id] ? 'earned' : 'dim'}`}>
+            <BadgeEmblem />
             <div className="display">{b.name}</div>
             <div className="small muted">{b.description}</div>
           </div>
