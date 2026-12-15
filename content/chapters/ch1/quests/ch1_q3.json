@@ -1,0 +1,579 @@
+{
+  "id": "ch1_q3",
+  "chapter_id": "ch1",
+  "title": "The Order of Things",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "order_by",
+    "limit_offset"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The second door is carved with a ladder of runes, from smallest to greatest."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Archives return rows in whatever order they please, and that order is never promised. A disciplined mage commands the order."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And sometimes you need only the first few answers. Why read the whole tome when the first page suffices?"
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Strongest first, lightest last, the third-richest and no other. You bend the Archives' answers to your will."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One lesson remains before the Doorwarden: telling one of a thing from many."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch1_q3_l1",
+      "title": "ORDER BY",
+      "body": "`ORDER BY` sorts the result. It goes **after** `FROM`:\n\n```sql\nSELECT name, damage FROM weapons ORDER BY damage DESC;\n```\n\n- `ASC` sorts smallest to largest (or A to Z). It's the default.\n- `DESC` sorts largest to smallest.\n\nWithout ORDER BY, row order is **not guaranteed**, even if it looks tidy. If order matters, say so.",
+      "examples": [
+        {
+          "sql": "SELECT name, damage FROM weapons ORDER BY damage DESC;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Strongest first"
+        },
+        {
+          "sql": "SELECT name, weight_kg FROM armor ORDER BY weight_kg;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Lightest first (ASC is the default)"
+        }
+      ],
+      "excel_bridge": "Like Sort Largest to Smallest in Excel. But the sort is part of the question, so it's reapplied every time you run it."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c1",
+      "title": "The strongest blades",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Rank the weapons by might. The strongest first."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage`, sorted by `damage` from **highest to lowest**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage FROM weapons ORDER BY damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sorting comes after `FROM`.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`ORDER BY damage` plus the keyword for descending.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, damage FROM weapons ORDER BY damage DESC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "`ORDER BY damage DESC` sorts by damage, highest first. Without `DESC` you'd get the weakest first.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c2",
+      "title": "Light travelers",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Scouts travel light. List the armor from lightest to heaviest."
+        }
+      ],
+      "task": "From `armor`, return `name` and `weight_kg`, sorted by weight from **lightest to heaviest**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, weight_kg FROM armor ORDER BY weight_kg;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Lightest first is ascending order.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`ORDER BY weight_kg` (ASC is optional).",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, weight_kg FROM armor ORDER BY weight_kg ASC;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Ascending is the default, so `ORDER BY weight_kg` and `ORDER BY weight_kg ASC` do the same thing.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c3",
+      "title": "The alphabetical index",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every library needs an index. List the enchantments by name, A to Z."
+        }
+      ],
+      "task": "From `enchantments`, return `name` and `school`, sorted by `name` alphabetically.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name, school FROM enchantments ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Text sorts alphabetically with ORDER BY.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Sort by `name`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name, school FROM enchantments ORDER BY name;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "ORDER BY works on text too: ascending text is A to Z.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q3_l2",
+      "title": "Sorting by several columns",
+      "body": "List several sort columns, separated by commas. The second only breaks ties in the first:\n\n```sql\nSELECT weapon_type, name, damage\nFROM weapons\nORDER BY weapon_type, damage DESC;\n```\n\nThat groups weapons by type A to Z, and within each type puts the strongest first. Each column gets its own `ASC` or `DESC`.\n\nYou can also sort by an alias or a calculation: `ORDER BY crit_damage DESC`.",
+      "examples": [
+        {
+          "sql": "SELECT weapon_type, name, damage FROM weapons ORDER BY weapon_type, damage DESC;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Type A to Z, then strongest first"
+        }
+      ],
+      "excel_bridge": "This is Excel's **Custom Sort** with levels: Sort by weapon_type, Then by damage."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c4",
+      "title": "Arsenal by type",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Arrange the arsenal by type, and within each type place the strongest first."
+        }
+      ],
+      "task": "From `weapons`, return `weapon_type`, `name` and `damage`, sorted by `weapon_type` A to Z, then by `damage` highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT weapon_type, name, damage FROM weapons ORDER BY weapon_type, damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two sort columns, separated by a comma.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The first is ascending and the second descending. Each needs its own direction.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`ORDER BY weapon_type, damage DESC`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`DESC` applies only to `damage`. `weapon_type` uses the default ASC, so types go A to Z and the strongest comes first within each type.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c5",
+      "title": "The heaviest by slot",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The armorer files pieces by slot, heaviest first within each."
+        }
+      ],
+      "task": "From `armor`, return `slot`, `name` and `weight_kg`, sorted by `slot` A to Z, then by `weight_kg` heaviest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT slot, name, weight_kg FROM armor ORDER BY slot, weight_kg DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same shape as the last spell, different table.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sort by `slot`, then by `weight_kg DESC`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT slot, name, weight_kg FROM armor ORDER BY slot, ______ DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The first sort key groups by slot, and the second orders within each slot.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch1_q3_l3",
+      "title": "LIMIT and OFFSET",
+      "body": "`LIMIT n` keeps only the first n rows of the result. It goes **last**:\n\n```sql\nSELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 3;\n```\n\n`OFFSET n` skips n rows first. `LIMIT 5 OFFSET 5` gives rows 6 to 10.\n\nLIMIT without ORDER BY gives you *some* rows, not the *top* rows. Always sort first.",
+      "examples": [
+        {
+          "sql": "SELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 3;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "Top 3"
+        },
+        {
+          "sql": "SELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 3 OFFSET 3;",
+          "dataset_id": "armory_v1",
+          "runnable": true,
+          "caption": "4th to 6th"
+        }
+      ],
+      "excel_bridge": "Like sorting and keeping the top N rows (**Keep Top Rows** in Power Query), or a TOPN in DAX."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c6",
+      "title": "The five mightiest",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Captain of the Guard wants only the five mightiest weapons. No more."
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage` for the **5 highest-damage** weapons, highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sort first, then cut.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ORDER BY damage DESC`, then `LIMIT`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 5;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Sorting descending puts the strongest on top, and `LIMIT 5` keeps the first five.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c7",
+      "title": "The next rank",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The top five go to the Guard. The *next* five go to the city watch. Which are those?"
+        }
+      ],
+      "task": "From `weapons`, return `name` and `damage` for the weapons ranked **6th to 10th** by damage, highest first.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, damage FROM weapons ORDER BY damage DESC LIMIT 5 OFFSET 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need to skip the first 5 rows.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`OFFSET` skips rows and `LIMIT` caps how many come back.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY damage DESC LIMIT 5 OFFSET ___;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "`OFFSET 5` skips the top five, and `LIMIT 5` keeps the next five: ranks 6 to 10.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c8",
+      "title": "Echo: Labels of worth",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A quick test of yesterday's craft. Name each enchantment's cost plainly."
+        }
+      ],
+      "task": "From `enchantments`, return `name` as **spell** and `mana_cost` as **cost**.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "column_alias"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT name AS spell, mana_cost AS cost FROM enchantments;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two aliases with AS.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`name AS spell, mana_cost AS ______`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT name AS spell, mana_cost AS cost FROM enchantments;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Each column gets its own alias.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\bAS\\s+'",
+          "message": "Single quotes make a *text value*, not a name. For an alias, use a bare word (`AS power`) or double quotes for names with spaces (`AS \"Gold Value\"`)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch1_q3_c9",
+      "title": "Riddle: The third treasure",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A thief boasted of stealing the *third* most valuable weapon in the armory. Not the first or the second. Which one was it?"
+        }
+      ],
+      "task": "From `weapons`, return `name` and `gold_value` of **only** the third most valuable weapon.",
+      "dataset_id": "armory_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "order_by",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, gold_value FROM weapons ORDER BY gold_value DESC LIMIT 1 OFFSET 2;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sort so the most valuable is on top. How many rows must you skip to reach the third?",
+          "xp_cost": 4
+        },
+        {
+          "text": "Skip 2 rows, then keep 1.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY gold_value DESC LIMIT 1 OFFSET 2;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Sorting by `gold_value DESC` puts the richest first. `OFFSET 2` skips the top two, and `LIMIT 1` keeps exactly the third. This pattern comes back in interview questions like \"find the second-highest salary\".",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
