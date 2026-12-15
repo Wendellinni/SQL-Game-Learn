@@ -1,0 +1,405 @@
+{
+  "id": "ch7_q5",
+  "chapter_id": "ch7",
+  "title": "Merging Scrolls",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "set_operations"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Underground rivers pour into a great cistern from three tunnels at once. The waters mix, and some flow out again."
+    },
+    {
+      "speaker": "archmage",
+      "text": "JOIN sets tables side by side. Today you'll stack them, one on top of another."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Two lists of names. Which are in either? Which are in both? Which are in one but not the other?"
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "UNION, INTERSECT, EXCEPT: either, both, one-but-not-the-other."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One crypt remains. In it, every tool of the Catacombs at once."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q5_l1",
+      "title": "UNION and UNION ALL",
+      "body": "`UNION` stacks the results of two queries **vertically**:\n\n```sql\nSELECT name, 'hero' AS source FROM heroes\nUNION ALL\nSELECT name, 'monster' FROM monsters;\n```\n\nThe rules:\n- Both queries must return the **same number of columns**, with compatible types.\n- Column names come from the **first** query.\n- `UNION ALL` keeps every row. `UNION` **removes duplicates**, which takes extra work. Use `UNION ALL` unless you need duplicates gone.\n- One `ORDER BY` at the very end sorts the combined result.",
+      "examples": [
+        {
+          "sql": "SELECT name, 'hero' AS source FROM heroes UNION ALL SELECT name, 'monster' FROM monsters ORDER BY source, name LIMIT 10;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Stacking heroes and monsters"
+        },
+        {
+          "sql": "SELECT kind FROM monsters UNION SELECT class FROM heroes ORDER BY kind;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "UNION removes duplicates"
+        }
+      ],
+      "excel_bridge": "Power Query's **Append Queries**. Append keeps every row, like UNION ALL. Add **Remove Duplicates** afterward to get UNION."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c1",
+      "title": "The realm's great roll",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "One list of every named thing in the Archives: heroes, monsters and guilds, each marked with where it came from."
+        }
+      ],
+      "task": "Stack `heroes.name`, `monsters.name` and `guilds.name`, with a second column **source** holding `hero`, `monster` or `guild`. Name the first column **name**. Sort by **source**, then **name**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, 'hero' AS source FROM heroes UNION ALL SELECT name, 'monster' FROM monsters UNION ALL SELECT name, 'guild' FROM guilds ORDER BY source, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three SELECTs, joined by two UNION ALLs. Each returns two columns.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The text label is just a literal: `SELECT name, 'monster' FROM monsters`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, 'hero' AS source FROM heroes UNION ALL SELECT name, 'monster' FROM monsters UNION ALL SELECT name, 'guild' FROM guilds ORDER BY source, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The alias `source` only needs to appear in the first SELECT. ORDER BY applies to the stacked result.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c2",
+      "title": "Every beast by name",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The bestiary and the bounty board each name monsters. Give me every distinct monster name from both."
+        }
+      ],
+      "task": "Combine `monsters.name` and `bounties.monster_name` into one column called **monster**, with **no duplicates**. Sort by **monster**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name AS monster FROM monsters UNION SELECT monster_name FROM bounties ORDER BY monster;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Many monsters appear in both lists. Which set operation removes duplicates?",
+          "xp_cost": 3
+        },
+        {
+          "text": "`UNION`, not `UNION ALL`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name AS monster FROM monsters UNION SELECT monster_name FROM bounties ORDER BY monster;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "UNION ALL would list Ghoul, Frost Wyrm and the others twice. UNION keeps each name once.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch7_q5_l2",
+      "title": "INTERSECT and EXCEPT",
+      "body": "- `INTERSECT` keeps rows that appear in **both** results.\n- `EXCEPT` keeps rows from the **first** result that are **not** in the second. Order matters: `A EXCEPT B` is different from `B EXCEPT A`.\n\n```sql\nSELECT monster_name FROM bounties\nEXCEPT\nSELECT name FROM monsters;\n```\n\nThat finds bounties for monsters the bestiary doesn't know. Both operations remove duplicates and compare **whole rows**, column by column. Unlike `=`, they treat two NULLs as matching.\n\nTo combine several set operations, use parentheses: `(A EXCEPT B) UNION (B EXCEPT A)`.",
+      "examples": [
+        {
+          "sql": "SELECT monster_name FROM bounties INTERSECT SELECT name FROM monsters ORDER BY monster_name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "In both lists"
+        },
+        {
+          "sql": "SELECT monster_name FROM bounties EXCEPT SELECT name FROM monsters ORDER BY monster_name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Bounties for unknown monsters"
+        }
+      ],
+      "excel_bridge": "Excel has no single button for this. You'd use two COUNTIFs or a Power Query Inner (INTERSECT) or Left Anti (EXCEPT) merge. In DAX, `INTERSECT()` and `EXCEPT()` are the same operations on tables."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c3",
+      "title": "Known and wanted",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which monsters are both in the bestiary and on the bounty board?"
+        }
+      ],
+      "task": "Return the names that appear in **both** `monsters.name` and `bounties.monster_name`, as **monster**. Sort by **monster**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name AS monster FROM monsters INTERSECT SELECT monster_name FROM bounties ORDER BY monster;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "\"In both\" is INTERSECT.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SELECT name AS monster FROM monsters INTERSECT SELECT monster_name FROM bounties`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name AS monster FROM monsters INTERSECT SELECT monster_name FROM bounties ORDER BY monster;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "An IN subquery gives the same answer here. INTERSECT reads more naturally when both sides are plain lists.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c4",
+      "title": "Phantoms on the board",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Two bounties name creatures no scholar has catalogued. Name them, and their rewards."
+        }
+      ],
+      "task": "Return `monster_name` and `bounty_gold` for bounties whose `monster_name` is **not** in `monsters.name`. Use EXCEPT on the names, then get the gold with an IN subquery. Sort by `bounty_gold` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations",
+        "in_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT monster_name, bounty_gold FROM bounties WHERE monster_name IN (SELECT monster_name FROM bounties EXCEPT SELECT name FROM monsters) ORDER BY bounty_gold DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "EXCEPT compares whole rows, so including bounty_gold would compare gold against names. Find the names first.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT monster_name FROM bounties EXCEPT SELECT name FROM monsters` gives the names.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT monster_name, bounty_gold FROM bounties WHERE monster_name IN (SELECT monster_name FROM bounties EXCEPT SELECT name FROM monsters) ORDER BY bounty_gold DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Set operations can live inside a subquery. Use them to build the list, then bring back the extra columns with IN. Remember the Hollow King's name. You'll meet it again.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c5",
+      "title": "Slayers of two kinds",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have fought **both** a dragon and an undead creature?"
+        }
+      ],
+      "task": "Return the `name` of heroes who have at least one encounter with a monster of `kind` `dragon` **and** at least one with `kind` `undead`. Use INTERSECT on hero_ids. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations",
+        "in_subquery",
+        "inner_join"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE hero_id IN (SELECT e.hero_id FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id WHERE m.kind = 'dragon' INTERSECT SELECT e.hero_id FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id WHERE m.kind = 'undead') ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`WHERE kind = 'dragon' AND kind = 'undead'` can never be true for one row. Build two lists of hero_ids, then intersect them.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT e.hero_id FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id WHERE m.kind = 'dragon' INTERSECT SELECT ... WHERE m.kind = 'undead'`",
+          "xp_cost": 13
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE hero_id IN (<dragon ids> INTERSECT <undead ids>) ORDER BY name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Customers who bought both A and B\" is a common interview question. Each row is one purchase, so no single row has both. INTERSECT (or two EXISTS checks) compares across rows.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "kind\\s*=\\s*'dragon'\\s+AND\\s+\\w*\\.?kind\\s*=\\s*'undead'",
+          "message": "One encounter row can't be a dragon and undead at once. Build one list for each kind, then INTERSECT them."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q5_c6",
+      "title": "Echo: The census",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: one small report with the size of every great roll."
+        }
+      ],
+      "task": "Return two columns, **register** and **entries**: one row each for `heroes`, `monsters`, `items` and `guilds`, with the row count of that table. Sort by **entries** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations",
+        "aggregate_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT 'heroes' AS register, COUNT(*) AS entries FROM heroes UNION ALL SELECT 'monsters', COUNT(*) FROM monsters UNION ALL SELECT 'items', COUNT(*) FROM items UNION ALL SELECT 'guilds', COUNT(*) FROM guilds ORDER BY entries DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Each table gets its own one-row SELECT with a label and COUNT(*).",
+          "xp_cost": 3
+        },
+        {
+          "text": "`SELECT 'heroes' AS register, COUNT(*) AS entries FROM heroes UNION ALL SELECT 'monsters', COUNT(*) FROM monsters ...`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... UNION ALL SELECT 'guilds', COUNT(*) FROM guilds ORDER BY entries DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "UNION ALL is a handy way to build a small summary report out of separate counts.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

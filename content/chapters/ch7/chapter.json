@@ -1,0 +1,41 @@
+{
+  "id": "ch7",
+  "title": "The Nested Catacombs",
+  "topic_line": "Subqueries & UNION",
+  "order": 7,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beneath the Bridge of Bonds, the stair winds down into tunnels within tunnels. Every carving holds a smaller carving inside it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Nested Catacombs. Down here, one question can hold another. And something here has a bounty on its head that no bestiary can explain."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Revenant is unmade. Beyond the crypt, still water glimmers: the Scrying Pools, where every row can see its own rank."
+    }
+  ],
+  "skills": [
+    "scalar_subquery",
+    "in_subquery",
+    "exists",
+    "derived_table",
+    "set_operations"
+  ],
+  "quest_ids": [
+    "ch7_q1",
+    "ch7_q2",
+    "ch7_q3",
+    "ch7_q4",
+    "ch7_q5",
+    "ch7_q6"
+  ],
+  "boss_id": "ch7_boss",
+  "dataset_ids": [
+    "realm_v1"
+  ]
+}

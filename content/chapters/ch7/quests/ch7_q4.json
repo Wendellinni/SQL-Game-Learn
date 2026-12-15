@@ -1,0 +1,428 @@
+{
+  "id": "ch7_q4",
+  "chapter_id": "ch7",
+  "title": "Chambers in the Floor",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "derived_table"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A door opens onto a room. Inside the room is a smaller room, and inside that, a smaller one still."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Some questions take two steps. First, total each hero's damage. Then, average those totals."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You can't nest AVG inside SUM. But you *can* build a table from the first step, and query that table."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A query's result is itself a table. Remember that, and there is no question you cannot break into steps."
+    },
+    {
+      "speaker": "archmage",
+      "text": "In the Scrying Pools you'll learn to name those steps properly. For now, one more chamber: where rivers of rows meet."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q4_l1",
+      "title": "Subqueries in FROM",
+      "body": "A subquery in `FROM` is a **derived table**: a temporary result you can query like a real table. It **must have an alias**.\n\n```sql\nSELECT AVG(fights) AS avg_fights\nFROM (\n  SELECT hero_id, COUNT(*) AS fights\n  FROM encounters\n  GROUP BY hero_id\n) AS per_hero;\n```\n\nStep 1 (inside): one row per hero with their fight count. Step 2 (outside): average those counts.\n\nYou need this whenever you want an **aggregate of an aggregate**. `AVG(COUNT(*))` is an error. Two steps is the answer.",
+      "examples": [
+        {
+          "sql": "SELECT hero_id, COUNT(*) AS fights FROM encounters GROUP BY hero_id ORDER BY hero_id;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Step 1: the inner table"
+        },
+        {
+          "sql": "SELECT ROUND(AVG(fights), 2) AS avg_fights FROM (SELECT hero_id, COUNT(*) AS fights FROM encounters GROUP BY hero_id) AS per_hero;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Step 2: query it"
+        }
+      ],
+      "excel_bridge": "Exactly like building a PivotTable, then building a second PivotTable or formula on top of the first one's output. In Power Query, it's **Group By**, followed by another step on the grouped table."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c1",
+      "title": "The typical fighter",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Among heroes who have fought, how many encounters does a hero have, on average?"
+        }
+      ],
+      "task": "Return one value, **avg_encounters**: the average number of encounters per hero, counting only heroes who appear in `encounters`, rounded to 2 decimals.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "aggregate_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT ROUND(AVG(n), 2) AS avg_encounters FROM (SELECT hero_id, COUNT(*) AS n FROM encounters GROUP BY hero_id) AS t;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Inner: count encounters per hero. Outer: average those counts.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`FROM (SELECT hero_id, COUNT(*) AS n FROM encounters GROUP BY hero_id) AS t`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT ROUND(AVG(n), 2) AS avg_encounters FROM (SELECT hero_id, COUNT(*) AS n FROM encounters GROUP BY hero_id) AS t;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "An aggregate of an aggregate always takes two steps. Here it's the same as total encounters divided by distinct heroes, but the derived-table shape works for any two-step question.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c2",
+      "title": "The heavy hitters",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes have dealt more than 300 damage in total, across all their encounters?"
+        }
+      ],
+      "task": "Return one value, **heavy_hitters**: the number of heroes whose total `damage_dealt` is greater than 300.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT COUNT(*) AS heavy_hitters FROM (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id) AS t WHERE total > 300;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Inner: total damage per hero. Outer: count the totals above 300.",
+          "xp_cost": 4
+        },
+        {
+          "text": "The inner query's column alias (`total`) can be used in the outer WHERE.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT COUNT(*) AS heavy_hitters FROM (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id) AS t WHERE total > 300;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "`GROUP BY ... HAVING SUM(damage_dealt) > 300` would list the heroes. To *count* them, wrap that in an outer query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch7_q4_l2",
+      "title": "Joining a derived table",
+      "body": "A derived table can be **joined**, like any table. This is the cleanest way to attach summary numbers to names:\n\n```sql\nSELECT h.name, v.victories\nFROM heroes AS h\nJOIN (\n  SELECT hero_id, COUNT(*) AS victories\n  FROM encounters\n  WHERE outcome = 'victory'\n  GROUP BY hero_id\n) AS v ON v.hero_id = h.hero_id;\n```\n\nIt's also the cure for the **Doubling Curse**: summarize each table *first*, so there's one row per hero, then join the summaries. Nothing can multiply.",
+      "examples": [
+        {
+          "sql": "SELECT h.name, v.victories FROM heroes AS h JOIN (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id) AS v ON v.hero_id = h.hero_id ORDER BY v.victories DESC, h.name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Names beside summary numbers"
+        }
+      ],
+      "excel_bridge": "This is Power Query's favorite move: **Group By** a table, then **Merge** the grouped result back onto your main table."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c3",
+      "title": "Champions' roll",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The five heroes with the most victories, by name."
+        }
+      ],
+      "task": "Join `heroes` to a derived table of victory counts per hero. Return `name` and **victories**, for the top 5 by **victories**, with ties broken by `name`. Sort by **victories** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "inner_join",
+        "limit_offset"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, v.victories FROM heroes AS h JOIN (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id) AS v ON v.hero_id = h.hero_id ORDER BY v.victories DESC, h.name LIMIT 5;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build the victory counts first, then join them to heroes for the names.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`JOIN (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id) AS v ON v.hero_id = h.hero_id`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ORDER BY v.victories DESC, h.name LIMIT 5;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The derived table has one row per hero, so the join can't multiply anything.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c4",
+      "title": "Each class's typical toll",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each class: take every fighting hero's *total* damage, and average those totals."
+        }
+      ],
+      "task": "Join a derived table of total `damage_dealt` per hero to `heroes`. Return `class` and the average of those totals, rounded to 1 decimal, as **avg_hero_damage**. Sort by **avg_hero_damage** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT h.class, ROUND(AVG(t.total), 1) AS avg_hero_damage FROM (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id) AS t JOIN heroes AS h ON h.hero_id = t.hero_id GROUP BY h.class ORDER BY avg_hero_damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Step 1: total per hero. Step 2: join to heroes for the class. Step 3: group by class and average.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`FROM (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id) AS t JOIN heroes AS h ON h.hero_id = t.hero_id`",
+          "xp_cost": 13
+        },
+        {
+          "text": "`SELECT h.class, ROUND(AVG(t.total), 1) AS avg_hero_damage FROM (...) AS t JOIN heroes AS h ON h.hero_id = t.hero_id GROUP BY h.class ORDER BY avg_hero_damage DESC;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Averaging damage_dealt directly gives the average *encounter*. This gives the average *hero*. They answer different questions, and interviewers love to ask which one you meant.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c5",
+      "title": "Echo: Ranks of experience",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Alchemist's Workshop, CASE. Sort the fighting heroes into tiers by how many encounters they've had, and count each tier."
+        }
+      ],
+      "task": "Using a derived table of encounter counts per hero, label each hero `veteran` (4 or more), `seasoned` (2 or 3) or `green` (1) as **tier**. Return **tier** and the number of heroes as **heroes**. Sort by **heroes** highest first, then **tier**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "case_when",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT CASE WHEN n >= 4 THEN 'veteran' WHEN n >= 2 THEN 'seasoned' ELSE 'green' END AS tier, COUNT(*) AS heroes FROM (SELECT hero_id, COUNT(*) AS n FROM encounters GROUP BY hero_id) AS t GROUP BY tier ORDER BY heroes DESC, tier;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Inner: count per hero. Outer: CASE on that count, then group by the label.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CASE WHEN n >= 4 THEN 'veteran' WHEN n >= 2 THEN 'seasoned' ELSE 'green' END AS tier`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT CASE ... END AS tier, COUNT(*) AS heroes FROM (SELECT hero_id, COUNT(*) AS n FROM encounters GROUP BY hero_id) AS t GROUP BY tier ORDER BY heroes DESC, tier;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Group, label, group again: three steps, and only one of them is visible as a subquery. Postgres lets you GROUP BY the alias `tier`.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q4_c6",
+      "title": "Riddle: The curse, truly broken",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "On the Bridge you counted encounters and items with COUNT(DISTINCT). Now do it properly: summarize first, then join."
+        }
+      ],
+      "task": "For heroes with at least one encounter **and** at least one item, return `name`, their number of encounters as **encounters** and their number of items held as **items**. Build each count in its own derived table, then join both to `heroes`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "join_fanout",
+        "multi_join"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, e.encounters, i.items FROM heroes AS h JOIN (SELECT hero_id, COUNT(*) AS encounters FROM encounters GROUP BY hero_id) AS e ON e.hero_id = h.hero_id JOIN (SELECT hero_id, COUNT(*) AS items FROM inventory GROUP BY hero_id) AS i ON i.hero_id = h.hero_id ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two derived tables, each with one row per hero.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`JOIN (SELECT hero_id, COUNT(*) AS encounters FROM encounters GROUP BY hero_id) AS e ON e.hero_id = h.hero_id`",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... JOIN (SELECT hero_id, COUNT(*) AS items FROM inventory GROUP BY hero_id) AS i ON i.hero_id = h.hero_id ORDER BY h.name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "COUNT(DISTINCT) works for counts but not for sums. Pre-aggregating works for both, because each summary has exactly one row per hero before anything is joined.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    }
+  ]
+}

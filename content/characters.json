@@ -52,5 +52,11 @@
     "name": "The Twin-Headed Keeper",
     "portrait": "boss_ch6",
     "role": "Boss, chapter 6"
+  },
+  {
+    "id": "revenant",
+    "name": "The Nested Revenant",
+    "portrait": "boss_ch7",
+    "role": "Boss, chapter 7"
   }
 ]
