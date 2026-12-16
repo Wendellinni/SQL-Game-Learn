@@ -1,0 +1,413 @@
+{
+  "id": "ch10_q4",
+  "chapter_id": "ch10",
+  "title": "Reforging",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "update_delete"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "On the far wall hangs a warning, hammered into iron: *UPDATE WITHOUT WHERE*. Beneath it, the scorched outline of an apprentice's ledger."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Changing rows that already exist is the most dangerous spell in the Forge. One missing WHERE, and every row in the table changes."
+    },
+    {
+      "speaker": "archmage",
+      "text": "So we follow a ritual: SELECT first, look, then change."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "UPDATE and DELETE, always aimed, always previewed. Using other tables to decide, and cleaning out duplicates."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One vault remains: making many changes as one, and keeping questions you ask often."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch10_q4_l1",
+      "title": "UPDATE",
+      "body": "```sql\nUPDATE forge_orders\nSET status = 'ready'\nWHERE order_id = 7;\n```\n\n- `SET` can change several columns: `SET status = 'ready', smith_id = 2`.\n- The new value can use the old one: `SET unit_price = unit_price * 1.10`.\n- **No WHERE means every row.** Always.\n\n**The ritual:** write the WHERE as a SELECT first, and check which rows come back. Then turn it into the UPDATE.\n\n```sql\nSELECT * FROM forge_orders WHERE order_id = 7;   -- look\nUPDATE forge_orders SET status = 'ready' WHERE order_id = 7;   -- then change\n```\n\n`RETURNING` works here too, and shows the rows as they are after the change.",
+      "examples": [
+        {
+          "sql": "UPDATE forge_orders SET status = 'ready' WHERE order_id = 7 RETURNING order_id, status;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Update one row and see it"
+        }
+      ],
+      "excel_bridge": "Like Excel's Find & Replace with *Replace All*: powerful, and dangerous if the selection is wrong. The WHERE clause is the selection."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c1",
+      "title": "The breastplate is done",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Kaelen's breastplate (order 7) has come off the anvil. Mark it ready."
+        }
+      ],
+      "task": "Set `status` to `ready` for the order with `order_id` 7. No other row may change.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete"
+      ],
+      "difficulty": 1,
+      "mode": "mutation",
+      "solution_sql": "UPDATE forge_orders SET status = 'ready' WHERE order_id = 7;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "`UPDATE forge_orders SET status = 'ready' WHERE ...`",
+          "xp_cost": 2
+        },
+        {
+          "text": "Aim it at one row with its primary key.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`UPDATE forge_orders SET status = 'ready' WHERE order_id = 7;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE on the primary key guarantees exactly one row changes.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c2",
+      "title": "The price of steel",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Steel costs more this season. Raise every steel item's price by 10%, rounded to 2 decimals."
+        }
+      ],
+      "task": "In `price_list`, for rows where `metal` is `steel`, set `unit_price` to `ROUND(unit_price * 1.10, 2)`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete",
+        "numeric_functions"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "UPDATE price_list SET unit_price = ROUND(unit_price * 1.10, 2) WHERE metal = 'steel';",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM price_list ORDER BY item_name;"
+      },
+      "hints": [
+        {
+          "text": "The new value can use the old: `SET unit_price = ROUND(unit_price * 1.10, 2)`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Aim it with `WHERE metal = 'steel'`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`UPDATE price_list SET unit_price = ROUND(unit_price * 1.10, 2) WHERE metal = 'steel';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Each row's new price is computed from its own old price.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c3",
+      "title": "Sorting the queue",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Assign the queued orders: weapons go to Brannoc (smith 1), everything else to Hilde (smith 2). Mark them forging."
+        }
+      ],
+      "task": "For orders with `status` `queued`: set `status` to `forging`, and set `smith_id` to 1 if `item_name` contains `Sword`, `Dagger` or `Blade`, otherwise 2.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete",
+        "case_when",
+        "where_like"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "UPDATE forge_orders SET status = 'forging', smith_id = CASE WHEN item_name LIKE '%Sword%' OR item_name LIKE '%Dagger%' OR item_name LIKE '%Blade%' THEN 1 ELSE 2 END WHERE status = 'queued';",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "Set two columns at once, separated by a comma.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`smith_id = CASE WHEN item_name LIKE '%Sword%' OR item_name LIKE '%Dagger%' OR item_name LIKE '%Blade%' THEN 1 ELSE 2 END`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`UPDATE forge_orders SET status = 'forging', smith_id = CASE WHEN ... THEN 1 ELSE 2 END WHERE status = 'queued';`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "CASE works inside SET just as it does in SELECT. Each row gets its own answer.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch10_q4_l2",
+      "title": "DELETE, and changing with another table",
+      "body": "```sql\nDELETE FROM forge_orders WHERE status = 'cancelled';\n```\n\nSame rule: **no WHERE deletes everything**. (`TRUNCATE forge_orders;` empties a table on purpose, quickly.)\n\n**UPDATE using another table** (Postgres's `UPDATE ... FROM`):\n\n```sql\nUPDATE price_list AS p\nSET unit_price = n.new_price\nFROM new_prices AS n\nWHERE n.item_name = p.item_name;\n```\n\n**DELETE using another table** (`DELETE ... USING`):\n\n```sql\nDELETE FROM forge_orders AS o\nUSING smiths AS s\nWHERE s.smith_id = o.smith_id AND s.active = false;\n```\n\nThe extra table works like a join that picks which rows to change.",
+      "examples": [
+        {
+          "sql": "DELETE FROM forge_orders WHERE status = 'cancelled' RETURNING order_id, hero_name;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Delete, and see what went"
+        }
+      ],
+      "excel_bridge": "UPDATE ... FROM is a lookup-and-overwrite: like an XLOOKUP into the new prices, pasted back as values over the old ones."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c4",
+      "title": "Prices from the courier",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The courier brought new prices. Apply them with an UPDATE this time, using the `new_prices` table."
+        }
+      ],
+      "task": "Update `price_list`, setting `unit_price` to the matching `new_prices.new_price` for every item that appears in `new_prices`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "UPDATE price_list AS p SET unit_price = n.new_price FROM new_prices AS n WHERE n.item_name = p.item_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM price_list ORDER BY item_name;"
+      },
+      "hints": [
+        {
+          "text": "Postgres's UPDATE can take a FROM clause.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`UPDATE price_list AS p SET unit_price = n.new_price FROM new_prices AS n WHERE ...`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`UPDATE price_list AS p SET unit_price = n.new_price FROM new_prices AS n WHERE n.item_name = p.item_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Only rows that join to new_prices are changed. The WHERE is the join condition.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c5",
+      "title": "Clearing the cancelled",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Cancelled orders clutter the ledger. Remove them."
+        }
+      ],
+      "task": "Delete every row from `forge_orders` whose `status` is `cancelled`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete"
+      ],
+      "difficulty": 1,
+      "mode": "mutation",
+      "solution_sql": "DELETE FROM forge_orders WHERE status = 'cancelled';",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "`DELETE FROM forge_orders WHERE ...`",
+          "xp_cost": 2
+        },
+        {
+          "text": "Aim at the status.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`DELETE FROM forge_orders WHERE status = 'cancelled';`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Preview first with `SELECT * FROM forge_orders WHERE status = 'cancelled';`, then swap SELECT * for DELETE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q4_c6",
+      "title": "Riddle: The doubled slips",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Two careless clerks wrote some orders twice: same hero, item, quantity and date. Remove the duplicates, keeping the copy with the **lowest** order_id."
+        }
+      ],
+      "task": "Delete from `forge_orders` every row that has another row with the same `hero_name`, `item_name`, `quantity` and `ordered_on` **and a lower `order_id`**.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete",
+        "self_join"
+      ],
+      "difficulty": 4,
+      "mode": "mutation",
+      "solution_sql": "DELETE FROM forge_orders AS a USING forge_orders AS b WHERE a.hero_name = b.hero_name AND a.item_name = b.item_name AND a.quantity = b.quantity AND a.ordered_on = b.ordered_on AND a.order_id > b.order_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "Find duplicates first with a self-join: rows where another row matches on all four columns.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`DELETE FROM forge_orders AS a USING forge_orders AS b WHERE ...` and keep the lowest id with `a.order_id > b.order_id`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`DELETE FROM forge_orders AS a USING forge_orders AS b WHERE a.hero_name = b.hero_name AND a.item_name = b.item_name AND a.quantity = b.quantity AND a.ordered_on = b.ordered_on AND a.order_id > b.order_id;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Delete duplicate rows, keeping one\" is a classic interview question. The other standard answer uses ROW_NUMBER: `DELETE FROM forge_orders WHERE order_id IN (SELECT order_id FROM (SELECT order_id, ROW_NUMBER() OVER (PARTITION BY hero_name, item_name, quantity, ordered_on ORDER BY order_id) AS rn FROM forge_orders) t WHERE rn > 1);`",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

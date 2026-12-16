@@ -1,0 +1,307 @@
+{
+  "id": "ch10_boss",
+  "chapter_id": "ch10",
+  "title": "The Iron Architect",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "At the heart of the Forge stands a figure of riveted iron, taller than the forge-frames, holding a mason's square in one hand and a hammer in the other."
+    },
+    {
+      "speaker": "architect",
+      "text": "I BUILT THESE ARCHIVES, TABLE BY TABLE. PROVE YOU CAN BUILD, AND MEND, AND NOT BREAK."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Read every task twice. Aim every UPDATE and DELETE."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The Architect lowers its hammer and sets the mason's square at your feet."
+    },
+    {
+      "speaker": "architect",
+      "text": "A WORTHY BUILDER. THE DEEPEST VAULT IS YOURS TO OPEN."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Below the Forge lies the Abyssal Codex, the oldest pages of the Archives, where the Null Blight began. We go there last."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "architect",
+      "text": "CRACKED STONE. THE TABLE WILL NOT HOLD."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check what the task asked for, column by column. Did your WHERE aim true?"
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 400,
+  "badge": {
+    "id": "badge_ch10",
+    "name": "Master of the Forge",
+    "description": "Built, bound and mended the Archives, and earned the Iron Architect's square."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c1",
+      "title": "The deliveries ledger",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "A LEDGER OF DELIVERIES. EACH TIED TO AN ORDER. NEVER A NEGATIVE DISTANCE."
+        }
+      ],
+      "task": "Create `deliveries`: `delivery_id` INTEGER generated always as identity, primary key; `order_id` INTEGER required, referencing `forge_orders (order_id)`; `delivered_on` DATE required; `distance_km` NUMERIC(6,1) with a CHECK that it is `>= 0`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table",
+        "constraints"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE deliveries (delivery_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, order_id INTEGER NOT NULL REFERENCES forge_orders (order_id), delivered_on DATE NOT NULL, distance_km NUMERIC(6,1) CHECK (distance_km >= 0));",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT column_name, data_type, is_nullable, is_identity FROM information_schema.columns WHERE table_name = 'deliveries' ORDER BY ordinal_position;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Identity key, foreign key, check.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c2",
+      "title": "The ready list",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "ARCHIVE WHAT IS READY. THEN REMOVE IT FROM THE ORDERS."
+        }
+      ],
+      "task": "Insert every `ready` order into `order_archive` (`order_id`, `hero_name`, `item_name`, `quantity * unit_price`, `DATE '2042-06-15'`), then delete those orders from `forge_orders`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert",
+        "update_delete"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO order_archive (order_id, hero_name, item_name, total, archived_on) SELECT order_id, hero_name, item_name, quantity * unit_price, DATE '2042-06-15' FROM forge_orders WHERE status = 'ready'; DELETE FROM forge_orders WHERE status = 'ready';",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT 'archive' AS ledger, order_id FROM order_archive UNION ALL SELECT 'orders', order_id FROM forge_orders ORDER BY ledger, order_id;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "INSERT ... SELECT, then DELETE with the same WHERE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c3",
+      "title": "Retired hands",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "ORDERS HELD BY SMITHS WHO NO LONGER WORK. RELEASE THEM BACK TO THE QUEUE."
+        }
+      ],
+      "task": "For orders whose `smith_id` belongs to a smith with `active` = false, set `smith_id` to NULL and `status` to `queued`. Use `UPDATE ... FROM smiths`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "UPDATE forge_orders AS o SET smith_id = NULL, status = 'queued' FROM smiths AS s WHERE s.smith_id = o.smith_id AND s.active = false;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "UPDATE ... FROM with the join condition and a filter in WHERE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c4",
+      "title": "No more doubles",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "REMOVE THE DOUBLED SLIPS. KEEP THE FIRST. THEN FORBID THEM FOREVER."
+        }
+      ],
+      "task": "Delete duplicate orders (same `hero_name`, `item_name`, `quantity`, `ordered_on`), keeping the lowest `order_id`. Then add a UNIQUE constraint named `one_slip` on (`hero_name`, `item_name`, `quantity`, `ordered_on`).",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "update_delete",
+        "constraints"
+      ],
+      "difficulty": 4,
+      "mode": "mutation",
+      "solution_sql": "DELETE FROM forge_orders AS a USING forge_orders AS b WHERE a.hero_name = b.hero_name AND a.item_name = b.item_name AND a.quantity = b.quantity AND a.ordered_on = b.ordered_on AND a.order_id > b.order_id; ALTER TABLE forge_orders ADD CONSTRAINT one_slip UNIQUE (hero_name, item_name, quantity, ordered_on);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT order_id, (SELECT COUNT(*) FROM pg_constraint WHERE conname = 'one_slip' AND contype = 'u') AS has_rule FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Clean first, then constrain. Adding the constraint before cleaning would fail.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c5",
+      "title": "The price of mithril",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "UPSERT THE NEW MITHRIL PRICES. ONE NEW, ONE CHANGED."
+        }
+      ],
+      "task": "Upsert into `price_list` two rows in one statement: (`Mithril Circlet`, 505.00, `mithril`) and (`Mithril Bracer`, 410.00, `mithril`). On conflict with an existing `item_name`, update `unit_price` only.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO price_list (item_name, unit_price, metal) VALUES ('Mithril Circlet', 505.00, 'mithril'), ('Mithril Bracer', 410.00, 'mithril') ON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM price_list ORDER BY item_name;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A multi-row upsert.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_boss_c6",
+      "title": "The Forgemaster's window",
+      "story": [
+        {
+          "speaker": "architect",
+          "text": "LAST. A VIEW OF EACH SMITH'S OPEN WORK. EVERY ACTIVE SMITH, EVEN THE IDLE."
+        }
+      ],
+      "task": "Create a view `smith_load` with each **active** smith's `name` and `open_orders`: their number of orders whose `status` is `queued`, `forging` or `ready` (0 if none).",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "transactions_views",
+        "left_join",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "mutation",
+      "solution_sql": "CREATE VIEW smith_load AS SELECT s.name, COUNT(o.order_id) AS open_orders FROM smiths AS s LEFT JOIN forge_orders AS o ON o.smith_id = s.smith_id AND o.status IN ('queued', 'forging', 'ready') WHERE s.active = true GROUP BY s.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM smith_load ORDER BY name;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A view over a LEFT JOIN, with the status filter in ON so idle smiths keep a 0.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

@@ -1,0 +1,387 @@
+{
+  "id": "ch10_q2",
+  "chapter_id": "ch10",
+  "title": "Binding Oaths",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "constraints"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Iron chains hang between the forge-frames, each one stamped with an oath: *this value must exist there*, *no two alike*, *never below zero*."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A constraint is a rule the database enforces on every write, forever. Bad data never gets in, so you never have to clean it out."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Remember the Bridge of Bonds? Those bonds were foreign keys. Today you forge them."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Foreign keys, UNIQUE, CHECK. The tables now defend themselves."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Now that the tables are sound, let's fill them."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch10_q2_l1",
+      "title": "Constraints",
+      "body": "```sql\nCREATE TABLE ingots (\n  ingot_id  INTEGER PRIMARY KEY,\n  code      TEXT NOT NULL UNIQUE,\n  purity    NUMERIC(4,1) CHECK (purity BETWEEN 0 AND 100),\n  smith_id  INTEGER REFERENCES smiths (smith_id)\n);\n```\n\n- `UNIQUE`: no two rows can share the value. NULLs are allowed, and don't clash with each other.\n- `CHECK (condition)`: every row must pass the condition.\n- `REFERENCES other_table (column)`: a **foreign key**. The value must exist in the other table (or be NULL).\n\nTry inserting a row that breaks a rule, and Postgres refuses it with an error such as *violates foreign key constraint*.\n\nYou can also add constraints to an existing table:\n\n```sql\nALTER TABLE forge_orders ADD CONSTRAINT positive_qty CHECK (quantity > 0);\n```",
+      "examples": [
+        {
+          "sql": "SELECT conname, contype FROM pg_constraint WHERE conrelid = 'forge_orders'::regclass ORDER BY conname;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "The constraints on forge_orders (p = primary key, f = foreign key, n = not null)"
+        }
+      ],
+      "excel_bridge": "Like Excel's Data Validation, except it can't be pasted over or switched off. And a foreign key is a Power BI relationship that also *refuses* orphan rows."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c1",
+      "title": "The inscription ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every rune inscription must name a real smith. Bind the ledger to the smiths table."
+        }
+      ],
+      "task": "Create `inscriptions` with: `inscription_id` INTEGER primary key; `smith_id` INTEGER, required, referencing `smiths (smith_id)`; `rune` TEXT required; `inscribed_on` DATE required.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "constraints",
+        "create_table"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE inscriptions (inscription_id INTEGER PRIMARY KEY, smith_id INTEGER NOT NULL REFERENCES smiths (smith_id), rune TEXT NOT NULL, inscribed_on DATE NOT NULL);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT conrelid::regclass::text AS tbl, contype, COUNT(*) AS n FROM pg_constraint WHERE conrelid::regclass::text IN ('inscriptions') GROUP BY conrelid, contype ORDER BY tbl, contype;"
+      },
+      "hints": [
+        {
+          "text": "A foreign key: `smith_id INTEGER NOT NULL REFERENCES smiths (smith_id)`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The rest are ordinary columns.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE inscriptions (inscription_id INTEGER PRIMARY KEY, smith_id INTEGER NOT NULL REFERENCES smiths (smith_id), rune TEXT NOT NULL, inscribed_on DATE NOT NULL);`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Now an inscription for smith 99 would be refused, because no smith 99 exists.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c2",
+      "title": "Ingots, stamped and true",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Every ingot has a unique stamp, and its purity is a percentage."
+        }
+      ],
+      "task": "Create `ingots` with: `ingot_id` INTEGER primary key; `code` TEXT required and **unique**; `purity` NUMERIC(4,1) with a CHECK that it is **between 0 and 100**.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "constraints"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE ingots (ingot_id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, purity NUMERIC(4,1) CHECK (purity BETWEEN 0 AND 100));",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT conrelid::regclass::text AS tbl, contype, COUNT(*) AS n FROM pg_constraint WHERE conrelid::regclass::text IN ('ingots') GROUP BY conrelid, contype ORDER BY tbl, contype;"
+      },
+      "hints": [
+        {
+          "text": "`UNIQUE` goes after the type, like NOT NULL.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`purity NUMERIC(4,1) CHECK (purity BETWEEN 0 AND 100)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE ingots (ingot_id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, purity NUMERIC(4,1) CHECK (purity BETWEEN 0 AND 100));`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The Forge counts each kind of constraint on the table: one primary key, one unique, one check, and the NOT NULLs.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c3",
+      "title": "Oaths after the fact",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The orders table was built carelessly. Add the rules it should have had."
+        }
+      ],
+      "task": "Add two constraints: on `forge_orders`, a CHECK that `quantity > 0`; on `smiths`, make `name` UNIQUE.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "constraints"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "ALTER TABLE forge_orders ADD CONSTRAINT positive_qty CHECK (quantity > 0); ALTER TABLE smiths ADD CONSTRAINT unique_smith_name UNIQUE (name);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT conrelid::regclass::text AS tbl, contype, COUNT(*) AS n FROM pg_constraint WHERE conrelid::regclass::text IN ('forge_orders', 'smiths') GROUP BY conrelid, contype ORDER BY tbl, contype;"
+      },
+      "hints": [
+        {
+          "text": "`ALTER TABLE ... ADD CONSTRAINT name CHECK (...)`. The name is your choice.",
+          "xp_cost": 4
+        },
+        {
+          "text": "For UNIQUE: `ALTER TABLE smiths ADD CONSTRAINT unique_smith_name UNIQUE (name);`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`ALTER TABLE forge_orders ADD CONSTRAINT positive_qty CHECK (quantity > 0); ALTER TABLE smiths ADD CONSTRAINT unique_smith_name UNIQUE (name);`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Postgres checks existing rows when you add a constraint. If any row already broke the rule, the ALTER would fail, and you'd clean the data first.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch10_q2_l2",
+      "title": "Why tables are split: normalization",
+      "body": "**Normalization** means storing each fact **once**.\n\nIf every order row repeated the smith's name, specialty and hire date, then renaming a smith would mean updating many rows, and missing one would leave the data disagreeing with itself. Instead, orders hold only `smith_id`, and the smith's details live in `smiths`.\n\nRules of thumb:\n1. One value per cell (no lists like `'sword, helm'`).\n2. Every column describes the row's key, and nothing else.\n3. Facts about something else go in that thing's own table, linked by a key.\n\nAnalysts read normalized tables (and join them) far more often than they design them. But knowing *why* tables are split is what makes joins feel obvious.",
+      "examples": [
+        {
+          "sql": "SELECT o.order_id, o.item_name, s.name AS smith, s.specialty FROM forge_orders AS o JOIN smiths AS s ON s.smith_id = o.smith_id ORDER BY o.order_id LIMIT 6;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Facts stored once, joined back together"
+        }
+      ],
+      "excel_bridge": "Power BI's star schema is normalization for reports: a fact table of orders, and dimension tables for smiths, items and dates."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c4",
+      "title": "Echo: Orders with no price",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Catacombs, NOT EXISTS. Which orders name an item that isn't on the price list? A foreign key would have stopped them."
+        }
+      ],
+      "task": "Return `order_id` and `item_name` from `forge_orders` where no row in `price_list` has the same `item_name`. Sort by `order_id`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT o.order_id, o.item_name FROM forge_orders AS o WHERE NOT EXISTS (SELECT 1 FROM price_list AS p WHERE p.item_name = o.item_name) ORDER BY o.order_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "An anti-join: orders with no match in price_list.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE NOT EXISTS (SELECT 1 FROM price_list AS p WHERE p.item_name = o.item_name)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT o.order_id, o.item_name FROM forge_orders AS o WHERE NOT EXISTS (SELECT 1 FROM price_list AS p WHERE p.item_name = o.item_name) ORDER BY o.order_id;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Finding orphans like this is step one before adding a foreign key. You'd fix or remove them, then add the constraint.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c5",
+      "title": "Specialties, given their own table",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Specialty names are typed by hand on every smith. Give them their own table, so they're stored once."
+        }
+      ],
+      "task": "Create a table `specialties` holding each **distinct** `specialty` from `smiths` (one column, `specialty`), then make `specialty` its primary key.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "constraints",
+        "distinct"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE specialties AS SELECT DISTINCT specialty FROM smiths; ALTER TABLE specialties ADD PRIMARY KEY (specialty);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT s.specialty, (SELECT COUNT(*) FROM pg_constraint WHERE conrelid = 'specialties'::regclass AND contype = 'p') AS has_pk FROM specialties AS s ORDER BY s.specialty;"
+      },
+      "hints": [
+        {
+          "text": "Build it with `CREATE TABLE specialties AS SELECT DISTINCT specialty FROM smiths;`",
+          "xp_cost": 4
+        },
+        {
+          "text": "Then `ALTER TABLE specialties ADD PRIMARY KEY (specialty);`",
+          "xp_cost": 9
+        },
+        {
+          "text": "Two statements, separated by a semicolon.",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "This is normalization in two lines: pull the repeated values into a lookup table and key it. Next you'd add a foreign key from smiths.specialty to it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q2_c6",
+      "title": "Riddle: When a smith departs",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "When a smith leaves the Forge for good, their shift records should vanish with them. Bind the shifts so that happens on its own."
+        }
+      ],
+      "task": "Create `shifts` with: `shift_id` INTEGER primary key; `smith_id` INTEGER required, referencing `smiths (smith_id)` **with `ON DELETE CASCADE`**; `shift_day` DATE required.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "constraints"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE shifts (shift_id INTEGER PRIMARY KEY, smith_id INTEGER NOT NULL REFERENCES smiths (smith_id) ON DELETE CASCADE, shift_day DATE NOT NULL);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT contype, confdeltype FROM pg_constraint WHERE conrelid = 'shifts'::regclass AND contype = 'f';"
+      },
+      "hints": [
+        {
+          "text": "The cascade rule goes at the end of the REFERENCES clause.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`smith_id INTEGER NOT NULL REFERENCES smiths (smith_id) ON DELETE CASCADE`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`CREATE TABLE shifts (shift_id INTEGER PRIMARY KEY, smith_id INTEGER NOT NULL REFERENCES smiths (smith_id) ON DELETE CASCADE, shift_day DATE NOT NULL);`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "By default, deleting a smith who still has shifts is refused. `ON DELETE CASCADE` deletes the shifts too. `ON DELETE SET NULL` would blank the link instead.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

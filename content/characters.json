@@ -70,5 +70,11 @@
     "name": "The Echo Leviathan",
     "portrait": "boss_ch9",
     "role": "Boss, chapter 9"
+  },
+  {
+    "id": "architect",
+    "name": "The Iron Architect",
+    "portrait": "boss_ch10",
+    "role": "Boss, chapter 10"
   }
 ]

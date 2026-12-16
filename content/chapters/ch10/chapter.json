@@ -1,0 +1,40 @@
+{
+  "id": "ch10",
+  "title": "The Forge of Foundations",
+  "topic_line": "Building & Changing Tables",
+  "order": 10,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Below the Hall of Echoes, the stone glows red. The Forge of Foundations, where the Scribe-Kings first hammered the Archives' tables into shape."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You have read the Archives for nine chapters. Now you'll learn to build them, and to mend them without breaking what's already there. The Blight thrives on careless writes, so we write with care."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Architect's square is yours. Beneath the Forge, a stair spirals down into a darkness older than the Archives: the Abyssal Codex."
+    }
+  ],
+  "skills": [
+    "create_table",
+    "constraints",
+    "insert",
+    "update_delete",
+    "transactions_views"
+  ],
+  "quest_ids": [
+    "ch10_q1",
+    "ch10_q2",
+    "ch10_q3",
+    "ch10_q4",
+    "ch10_q5"
+  ],
+  "boss_id": "ch10_boss",
+  "dataset_ids": [
+    "forge_v1"
+  ]
+}

@@ -1,0 +1,392 @@
+{
+  "id": "ch10_q5",
+  "chapter_id": "ch10",
+  "title": "The Sealed Vault",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "transactions_views"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A round iron door, sealed with seven bolts. Behind it the Forge keeps its most important ledgers, and the spells for reading them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Three secrets of the Vault. Changes that happen *all together or not at all*. Questions saved under a name. And the index, the reason some lookups are instant."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Learn them, and the Iron Architect will let you pass."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Transactions, views and indexes. Now you know how the Archives were built, not just how to read them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Architect stirs at the heart of the Forge."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch10_q5_l1",
+      "title": "Transactions",
+      "body": "A **transaction** groups several statements so they succeed or fail **together**:\n\n```sql\nBEGIN;\nUPDATE accounts SET gold = gold - 100 WHERE name = 'Aldric';\nUPDATE accounts SET gold = gold + 100 WHERE name = 'Elowen';\nCOMMIT;      -- make both permanent\n-- or ROLLBACK;   to undo both\n```\n\nIf the second update fails, a ROLLBACK means the first never happened. No gold vanishes halfway through. That's **atomicity**, the A in ACID.\n\nIn this app, every spell you cast **already runs inside its own sealed transaction**, which is rolled back afterwards. That's why you can't break anything, and also why typing `BEGIN` here is refused. On a real server, you'd wrap related changes in `BEGIN ... COMMIT` yourself.\n\n**Views** save a query under a name:\n\n```sql\nCREATE VIEW open_orders AS\nSELECT order_id, hero_name, item_name, status\nFROM forge_orders\nWHERE status NOT IN ('collected', 'cancelled');\n\nSELECT * FROM open_orders;   -- always up to date\n```\n\nA view stores no data. It re-runs its query every time you select from it.",
+      "examples": [
+        {
+          "sql": "CREATE VIEW open_orders AS SELECT order_id, hero_name, item_name, status FROM forge_orders WHERE status NOT IN ('collected', 'cancelled'); SELECT * FROM open_orders ORDER BY order_id;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Create a view, then query it"
+        }
+      ],
+      "excel_bridge": "A view is a saved Power Query that you load as *connection only* and reference from other queries. A transaction is like editing a workbook and choosing whether to save or close without saving, but for a group of edits at once."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c1",
+      "title": "The open ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The apprentices keep re-typing the same filter. Save it as a view."
+        }
+      ],
+      "task": "Create a view `open_orders` returning `order_id`, `hero_name`, `item_name` and `status` from `forge_orders`, for orders whose `status` is **not** `collected` or `cancelled`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "transactions_views"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE VIEW open_orders AS SELECT order_id, hero_name, item_name, status FROM forge_orders WHERE status NOT IN ('collected', 'cancelled');",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM open_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "`CREATE VIEW open_orders AS SELECT ...`",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE status NOT IN ('collected', 'cancelled')`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE VIEW open_orders AS SELECT order_id, hero_name, item_name, status FROM forge_orders WHERE status NOT IN ('collected', 'cancelled');`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The Forge checks by selecting from your view. A view looks just like a table to anyone who queries it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c2",
+      "title": "Reading through a view",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Forgemaster left a view called `hero_spend`. Use it: who are the three biggest spenders?"
+        }
+      ],
+      "task": "A view `hero_spend` (columns `hero_name`, `orders`, `spent`) already exists. Return `hero_name` and `spent` for the top 3 by `spent`, highest first (ties broken by `hero_name`).",
+      "dataset_id": "forge_v1",
+      "setup_sql": "CREATE VIEW hero_spend AS SELECT hero_name, COUNT(*) AS orders, SUM(quantity * unit_price) AS spent FROM forge_orders WHERE status <> 'cancelled' GROUP BY hero_name;",
+      "starter_sql": "",
+      "skills": [
+        "transactions_views",
+        "limit_offset"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, spent FROM hero_spend ORDER BY spent DESC, hero_name LIMIT 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Query the view exactly like a table.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`SELECT hero_name, spent FROM hero_spend ORDER BY ...`",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT hero_name, spent FROM hero_spend ORDER BY spent DESC, hero_name LIMIT 3;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Views let analysts share tested logic. You use the result without re-writing the query inside it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c3",
+      "title": "The fair exchange",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Durgan wants 1 fewer shield on order 4 and 1 more warhammer on order 3. On a real server you'd seal these in one transaction. Here, write both changes."
+        }
+      ],
+      "task": "Write two UPDATEs: decrease `quantity` by 1 on order 4, and increase `quantity` by 1 on order 3.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "transactions_views",
+        "update_delete"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "UPDATE forge_orders SET quantity = quantity - 1 WHERE order_id = 4; UPDATE forge_orders SET quantity = quantity + 1 WHERE order_id = 3;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "Two statements separated by a semicolon. Don't write BEGIN here: your spell is already sealed.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`UPDATE forge_orders SET quantity = quantity - 1 WHERE order_id = 4;`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`UPDATE forge_orders SET quantity = quantity - 1 WHERE order_id = 4; UPDATE forge_orders SET quantity = quantity + 1 WHERE order_id = 3;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "On a real server: `BEGIN; UPDATE ...; UPDATE ...; COMMIT;`. If either failed, ROLLBACK would undo both, so the exchange is never half-done.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "^(?![\\s\\S]*\\bWHERE\\b)\\s*(UPDATE|DELETE)\\b",
+          "message": "Careful: an UPDATE or DELETE with no WHERE touches every row in the table."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch10_q5_l2",
+      "title": "Indexes",
+      "body": "An **index** is a sorted lookup structure kept beside a table, like the index at the back of a book. With one on `hero_name`, finding a hero's orders doesn't mean reading every row.\n\n```sql\nCREATE INDEX idx_orders_hero ON forge_orders (hero_name);\n```\n\n- Primary keys and UNIQUE constraints get an index automatically.\n- Indexes speed up WHERE, JOIN and ORDER BY on the indexed columns.\n- They cost space, and slow down writes a little, since every INSERT or UPDATE must update them too.\n- On tiny tables like these, Postgres often ignores them, because reading 20 rows is already instant.\n\n`EXPLAIN SELECT ...` shows the plan Postgres would use. Analysts mostly need to know that indexes exist, and to ask for one when a filter on a big table is slow.",
+      "examples": [
+        {
+          "sql": "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'forge_orders' ORDER BY indexname;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "The indexes forge_orders already has"
+        }
+      ],
+      "excel_bridge": "Power BI's VertiPaq engine builds its own column indexes behind the scenes. In Postgres, you choose them."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c4",
+      "title": "A faster lookup",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Clerks look up orders by hero all day. Give them an index."
+        }
+      ],
+      "task": "Create an index named `idx_orders_hero` on `forge_orders (hero_name)`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "transactions_views"
+      ],
+      "difficulty": 1,
+      "mode": "mutation",
+      "solution_sql": "CREATE INDEX idx_orders_hero ON forge_orders (hero_name);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = 'forge_orders' ORDER BY indexname;"
+      },
+      "hints": [
+        {
+          "text": "`CREATE INDEX name ON table (column);`",
+          "xp_cost": 2
+        },
+        {
+          "text": "The name must be exactly `idx_orders_hero`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CREATE INDEX idx_orders_hero ON forge_orders (hero_name);`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "The index is kept up to date automatically from now on.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c5",
+      "title": "Echo: A ranking that stays fresh",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Scrying Pools: save a view that ranks heroes by spending, so the ranking is always current."
+        }
+      ],
+      "task": "Create a view `spend_ranks` with `hero_name`, `spent` (`SUM(quantity * unit_price)` over orders that are **not** cancelled), and `spend_rank` (`RANK()` by spent, highest first).",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "transactions_views",
+        "ranking_functions"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE VIEW spend_ranks AS SELECT hero_name, SUM(quantity * unit_price) AS spent, RANK() OVER (ORDER BY SUM(quantity * unit_price) DESC) AS spend_rank FROM forge_orders WHERE status <> 'cancelled' GROUP BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM spend_ranks ORDER BY spend_rank, hero_name;"
+      },
+      "hints": [
+        {
+          "text": "Any query can be a view, including GROUP BY and windows.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`RANK() OVER (ORDER BY SUM(quantity * unit_price) DESC) AS spend_rank`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`CREATE VIEW spend_ranks AS SELECT hero_name, SUM(quantity * unit_price) AS spent, RANK() OVER (ORDER BY SUM(quantity * unit_price) DESC) AS spend_rank FROM forge_orders WHERE status <> 'cancelled' GROUP BY hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Because a view re-runs every time, the ranking updates as soon as a new order is written.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q5_c6",
+      "title": "Riddle: Reshaping a view",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The `open_orders` view exists, but the Forgemaster wants each order's total in it too. Replace it, without dropping it first."
+        }
+      ],
+      "task": "A view `open_orders` (`order_id`, `hero_name`, `item_name`, `status`) already exists. Replace it so it returns the same four columns **plus** `total` = `quantity * unit_price` as a fifth column, with the same filter.",
+      "dataset_id": "forge_v1",
+      "setup_sql": "CREATE VIEW open_orders AS SELECT order_id, hero_name, item_name, status FROM forge_orders WHERE status NOT IN ('collected', 'cancelled');",
+      "starter_sql": "",
+      "skills": [
+        "transactions_views"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE OR REPLACE VIEW open_orders AS SELECT order_id, hero_name, item_name, status, quantity * unit_price AS total FROM forge_orders WHERE status NOT IN ('collected', 'cancelled');",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM open_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "`CREATE OR REPLACE VIEW` swaps the definition in place.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Postgres only allows new columns at the **end**, and the existing ones must stay the same and in the same order.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`CREATE OR REPLACE VIEW open_orders AS SELECT order_id, hero_name, item_name, status, quantity * unit_price AS total FROM forge_orders WHERE status NOT IN ('collected', 'cancelled');`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "OR REPLACE keeps anything that depends on the view working. Postgres refuses it if you drop or reorder existing columns, which protects those dependents.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
