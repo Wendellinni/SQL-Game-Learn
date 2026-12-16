@@ -1,0 +1,42 @@
+{
+  "id": "ch9",
+  "title": "The Hall of Echoes",
+  "topic_line": "Window Analytics",
+  "order": 9,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Past the Scrying Pools, a hall stretches into the dark. Every sound made in it returns, a little later, a little changed."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Hall of Echoes, where the Chroniclers kept the realm's days in order. Here every row remembers the rows before it. The Blight feeds on forgotten history, so we will remember all of it."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Leviathan sinks. Below the Hall, a red glow and the ring of hammers: the Forge of Foundations, where the Archives' tables were first made."
+    }
+  ],
+  "skills": [
+    "running_totals",
+    "lag_lead",
+    "window_frames",
+    "gaps_islands",
+    "cohort_retention"
+  ],
+  "quest_ids": [
+    "ch9_q1",
+    "ch9_q2",
+    "ch9_q3",
+    "ch9_q4",
+    "ch9_q5"
+  ],
+  "boss_id": "ch9_boss",
+  "dataset_ids": [
+    "chronicle_v1",
+    "market_v1",
+    "realm_v1"
+  ]
+}

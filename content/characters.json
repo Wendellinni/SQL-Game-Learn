@@ -64,5 +64,11 @@
     "name": "The Oracle of Ranks",
     "portrait": "boss_ch8",
     "role": "Boss, chapter 8"
+  },
+  {
+    "id": "leviathan",
+    "name": "The Echo Leviathan",
+    "portrait": "boss_ch9",
+    "role": "Boss, chapter 9"
   }
 ]

@@ -1,0 +1,405 @@
+{
+  "id": "ch9_q2",
+  "chapter_id": "ch9",
+  "title": "Echoes of Yesterday",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "lag_lead"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Speak a word in this part of the hall and you hear the word you spoke a moment before."
+    },
+    {
+      "speaker": "archmage",
+      "text": "LAG reaches back to the previous row. LEAD reaches ahead to the next. With them, every row can compare itself to its neighbor."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Day-over-day change, month-over-month growth, days between visits: all from one spell."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The previous row and the next, side by side with the current one."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next: a window that slides."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch9_q2_l1",
+      "title": "LAG and LEAD",
+      "body": "`LAG(column)` returns the value from the **previous** row in the window's order. `LEAD(column)` returns the **next** one.\n\n```sql\nSELECT reading_day, mana,\n       LAG(mana) OVER (ORDER BY reading_day) AS prev_mana,\n       mana - LAG(mana) OVER (ORDER BY reading_day) AS change\nFROM ley_readings\nWHERE ley_line = 'Northern';\n```\n\n- The first row has no previous row, so LAG gives **NULL**.\n- `LAG(col, 2)` looks two rows back. `LAG(col, 1, 0)` returns 0 instead of NULL.\n- Add `PARTITION BY` so one hero's or ley line's rows never look into another's.",
+      "examples": [
+        {
+          "sql": "SELECT reading_day, mana, LAG(mana) OVER (ORDER BY reading_day) AS prev_mana, mana - LAG(mana) OVER (ORDER BY reading_day) AS change FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day LIMIT 8;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Day-over-day change"
+        },
+        {
+          "sql": "SELECT reading_day, mana, LEAD(mana) OVER (ORDER BY reading_day) AS next_mana FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day LIMIT 5;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Looking ahead"
+        }
+      ],
+      "excel_bridge": "In Excel, a formula like `=B3-B2` that points at the row above. In DAX, you'd need `CALCULATE` with `PREVIOUSDAY` or `OFFSET`. SQL's LAG is the cleanest of the three."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c1",
+      "title": "The daily swing",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For the Southern line: each day's mana, the day before, and the change."
+        }
+      ],
+      "task": "From `ley_readings` where `ley_line` is `Southern`, return `reading_day`, `mana`, **prev_mana** (previous day's mana) and **change** (`mana - prev_mana`). Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT reading_day, mana, LAG(mana) OVER (ORDER BY reading_day) AS prev_mana, mana - LAG(mana) OVER (ORDER BY reading_day) AS change FROM ley_readings WHERE ley_line = 'Southern' ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`LAG(mana) OVER (ORDER BY reading_day)` gives yesterday's value.",
+          "xp_cost": 3
+        },
+        {
+          "text": "You can't use the alias prev_mana in the same SELECT. Repeat the LAG expression.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT reading_day, mana, LAG(mana) OVER (ORDER BY reading_day) AS prev_mana, mana - LAG(mana) OVER (ORDER BY reading_day) AS change FROM ley_readings WHERE ley_line = 'Southern' ORDER BY reading_day;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The first day's change is NULL, because there's nothing before it. That's correct: no change can be measured.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c2",
+      "title": "Month over month",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Counting House wants each month's revenue growth, as a percentage."
+        }
+      ],
+      "task": "From `market_sales`, total revenue per **month** (`TO_CHAR(sold_at, 'YYYY-MM')`) in a CTE. Return **month**, **revenue**, **prev_revenue** and **growth_pct** = `100.0 * (revenue - prev_revenue) / prev_revenue`, rounded to 1 decimal. Sort by **month**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')) SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev_revenue, ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct FROM monthly ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Monthly totals in a CTE, then LAG over the months.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`LAG(revenue) OVER (ORDER BY month) AS prev_revenue`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ROUND(100.0 * (revenue - LAG(revenue) OVER (ORDER BY month)) / LAG(revenue) OVER (ORDER BY month), 1) AS growth_pct ...`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Month-over-month growth is a top interview question. Group first, LAG second. (June looks like a crash only because the month isn't over. A real analyst would point that out.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch9_q2_l2",
+      "title": "Gaps between events",
+      "body": "LAG and LEAD on **dates** measure time between events. Subtracting two DATEs gives days:\n\n```sql\nSELECT hero_name, visit_date,\n       visit_date - LAG(visit_date) OVER (\n         PARTITION BY hero_name ORDER BY visit_date\n       ) AS days_since_last\nFROM hall_visits;\n```\n\n`PARTITION BY hero_name` is essential. Without it, one hero's first visit would be compared to someone else's last visit.\n\nYou can name a window once and reuse it with `WINDOW`:\n\n```sql\nSELECT ..., LAG(visit_date) OVER w, LEAD(visit_date) OVER w\nFROM hall_visits\nWINDOW w AS (PARTITION BY hero_name ORDER BY visit_date);\n```",
+      "examples": [
+        {
+          "sql": "SELECT hero_name, visit_date, visit_date - LAG(visit_date) OVER (PARTITION BY hero_name ORDER BY visit_date) AS days_since_last FROM hall_visits WHERE hero_name = 'Aldric Vane' ORDER BY visit_date LIMIT 10;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Days between one hero's visits"
+        }
+      ],
+      "excel_bridge": "In Power Query you'd add an index, merge the table with itself on index = index - 1, and subtract. LAG does all of that."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c3",
+      "title": "Aldric's absences",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Aldric Vane comes and goes. For each of his visits, how many days since the one before?"
+        }
+      ],
+      "task": "From `hall_visits` where `hero_name` is `Aldric Vane`, return `visit_date` and **days_since_last** (days since his previous visit). Sort by `visit_date`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "date_arithmetic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT visit_date, visit_date - LAG(visit_date) OVER (ORDER BY visit_date) AS days_since_last FROM hall_visits WHERE hero_name = 'Aldric Vane' ORDER BY visit_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Subtract the previous visit_date from this one.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`visit_date - LAG(visit_date) OVER (ORDER BY visit_date)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT visit_date, visit_date - LAG(visit_date) OVER (ORDER BY visit_date) AS days_since_last FROM hall_visits WHERE hero_name = 'Aldric Vane' ORDER BY visit_date;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE leaves only Aldric's rows, so no PARTITION BY is needed here. In the next challenge it will be.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c4",
+      "title": "The long silences",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Across all heroes: find every return after an absence of more than 20 days."
+        }
+      ],
+      "task": "From `hall_visits`, compute each visit's **gap** = days since the same hero's previous visit. Return `hero_name`, `visit_date` and **gap** for visits with a gap **over 20**. Sort by **gap** highest first, then `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date, visit_date - LAG(visit_date) OVER (PARTITION BY hero_name ORDER BY visit_date) AS gap FROM hall_visits) SELECT hero_name, visit_date, gap FROM g WHERE gap > 20 ORDER BY gap DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Partition by hero so each hero's visits are compared only with their own.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Compute the gap in a CTE, then filter it. A window can't go in WHERE.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH g AS (SELECT hero_name, visit_date, visit_date - LAG(visit_date) OVER (PARTITION BY hero_name ORDER BY visit_date) AS gap FROM hall_visits) SELECT hero_name, visit_date, gap FROM g WHERE gap > 20 ORDER BY gap DESC, hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Users who came back after 30+ days\" (reactivation) is this exact query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(OVER|LAG|LEAD)\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c5",
+      "title": "Echo: Between battles",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Bridge of Bonds, and the realm's own records: for Mirelle Dawnsong, each encounter, the monster's name, and the days until her next fight."
+        }
+      ],
+      "task": "Join `encounters` to `monsters` for `hero_id` 4. Return `fought_on`, the monster's name as **monster**, and **days_to_next** (days until her next encounter, by `fought_on` then `encounter_id`). Sort by `fought_on`, then **monster**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "inner_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT e.fought_on, m.name AS monster, LEAD(e.fought_on) OVER (ORDER BY e.fought_on, e.encounter_id) - e.fought_on AS days_to_next FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id WHERE e.hero_id = 4 ORDER BY e.fought_on, monster;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "LEAD looks at the next row. Subtract this row's date from it.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`LEAD(e.fought_on) OVER (ORDER BY e.fought_on, e.encounter_id) - e.fought_on AS days_to_next`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT e.fought_on, m.name AS monster, LEAD(e.fought_on) OVER (ORDER BY e.fought_on, e.encounter_id) - e.fought_on AS days_to_next FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id WHERE e.hero_id = 4 ORDER BY e.fought_on, monster;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Her last encounter has no next one, so days_to_next is NULL. The encounter_id tiebreaker keeps the order fixed if two fights fall on one day.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q2_c6",
+      "title": "Riddle: Three rising days",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "When did the Northern line rise three days in a row? Give me the third day of each rise."
+        }
+      ],
+      "task": "From `ley_readings` for the `Northern` line, return `reading_day` and `mana` for days where mana was higher than the day before, **and** the day before was higher than the day before that. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "cte"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH l AS (SELECT reading_day, mana, LAG(mana, 1) OVER (ORDER BY reading_day) AS m1, LAG(mana, 2) OVER (ORDER BY reading_day) AS m2 FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, mana FROM l WHERE mana > m1 AND m1 > m2 ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need yesterday's and the day before's values: `LAG(mana, 1)` and `LAG(mana, 2)`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Put both in a CTE, then compare outside: `mana > m1 AND m1 > m2`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH l AS (SELECT reading_day, mana, LAG(mana, 1) OVER (ORDER BY reading_day) AS m1, LAG(mana, 2) OVER (ORDER BY reading_day) AS m2 FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, mana FROM l WHERE mana > m1 AND m1 > m2 ORDER BY reading_day;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "LAG's second argument is how many rows back. Comparisons with NULL drop the first two days automatically.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(OVER|LAG|LEAD)\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    }
+  ]
+}

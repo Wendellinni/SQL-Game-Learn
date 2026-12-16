@@ -1,0 +1,307 @@
+{
+  "id": "ch9_boss",
+  "chapter_id": "ch9",
+  "title": "The Echo Leviathan",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The black water rises. A shape longer than the hall breaks the surface, and every sound you have ever made in the Hall comes back at once."
+    },
+    {
+      "speaker": "leviathan",
+      "text": "I AM EVERY ROW THAT CAME BEFORE. I AM EVERY ROW THAT WILL COME. COUNT ME, IF YOU CAN."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Mind your ORDER BY, your PARTITION BY, and your frame."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The echoes fade, one by one, until the hall is silent. The water stills."
+    },
+    {
+      "speaker": "leviathan",
+      "text": "...THE TIDE... IS COUNTED..."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Hall is quiet. The Gold trials of the Proving Grounds are open to you, the hardest the Arena holds. Below us, the Forge burns, where tables themselves are made."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "leviathan",
+      "text": "YOUR ECHOES ARE OUT OF ORDER."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check each window's ORDER BY and PARTITION BY. Then check the frame."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 375,
+  "badge": {
+    "id": "badge_ch9",
+    "name": "Tidecounter",
+    "description": "Silenced the Hall of Echoes and outlasted the Echo Leviathan."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c1",
+      "title": "The running tithe",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "EACH LEY LINE'S MANA, AND ITS SHARE OF ITS OWN LINE'S TOTAL SO FAR."
+        }
+      ],
+      "task": "From `ley_readings`, return `ley_line`, `reading_day`, `mana`, and **running_pct**: the running total of mana for that ley line, as a percentage of that line's **full** total, rounded to 1 decimal. Sort by `ley_line`, then `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "running_totals",
+        "window_basics"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT ley_line, reading_day, mana, ROUND(100.0 * SUM(mana) OVER (PARTITION BY ley_line ORDER BY reading_day) / SUM(mana) OVER (PARTITION BY ley_line), 1) AS running_pct FROM ley_readings ORDER BY ley_line, reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A partitioned running sum over a partitioned grand total.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c2",
+      "title": "The steepest fall",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "THE DAY EACH LINE FELL FURTHEST FROM THE DAY BEFORE."
+        }
+      ],
+      "task": "For each `ley_line`, return `ley_line`, `reading_day` and **drop** (yesterday's mana minus today's) for the day with the **largest** drop (ties broken by the earlier day). Sort by `ley_line`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "top_n_per_group"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH d AS (SELECT ley_line, reading_day, LAG(mana) OVER (PARTITION BY ley_line ORDER BY reading_day) - mana AS drop FROM ley_readings), r AS (SELECT ley_line, reading_day, drop, ROW_NUMBER() OVER (PARTITION BY ley_line ORDER BY drop DESC NULLS LAST, reading_day) AS rn FROM d) SELECT ley_line, reading_day, drop FROM r WHERE rn = 1 ORDER BY ley_line;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "LAG for the change, then top-1 per line. NULLS LAST keeps the first day's NULL from winning a DESC sort.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c3",
+      "title": "The smoothed south",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "THE SOUTHERN LINE'S 5-DAY CENTERED AVERAGE. ONLY WHERE ALL FIVE DAYS EXIST."
+        }
+      ],
+      "task": "For the `Southern` line, return `reading_day` and **avg_5d**: the average of mana from 2 days before to 2 days after, rounded to 1 decimal, only where all 5 days are present. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH w AS (SELECT reading_day, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING), 1) AS avg_5d, COUNT(*) OVER (ORDER BY reading_day ROWS BETWEEN 2 PRECEDING AND 2 FOLLOWING) AS n FROM ley_readings WHERE ley_line = 'Southern') SELECT reading_day, avg_5d FROM w WHERE n = 5 ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A centered frame plus a COUNT over the same frame.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c4",
+      "title": "The longest devotion of all",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "THE LONGEST STREAK IN THE HALL. EVERY HERO WHO HOLDS IT. ITS FIRST AND LAST DAY."
+        }
+      ],
+      "task": "Return `hero_name`, **streak_start**, **streak_end** and **days** for the streak(s) with the most consecutive visiting days across all heroes. Sort by `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "scalar_subquery"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date, visit_date - (ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date))::int AS grp FROM hall_visits), s AS (SELECT hero_name, MIN(visit_date) AS streak_start, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT hero_name, streak_start, streak_end, days FROM s WHERE days = (SELECT MAX(days) FROM s) ORDER BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Islands, then match the maximum, keeping ties.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c5",
+      "title": "Growth of the market",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "EACH MONTH'S REVENUE AND ITS CHANGE FROM THE MONTH BEFORE, IN COIN."
+        }
+      ],
+      "task": "From `market_sales`, return **month** (`TO_CHAR(sold_at, 'YYYY-MM')`), **revenue** and **change** (revenue minus the previous month's revenue). Sort by **month**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')) SELECT month, revenue, revenue - LAG(revenue) OVER (ORDER BY month) AS change FROM monthly ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Group by month, then LAG.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_boss_c6",
+      "title": "Those who stayed",
+      "story": [
+        {
+          "speaker": "leviathan",
+          "text": "LAST. FOR EACH COHORT, HOW MANY HEROES VISITED IN TWO OR MORE DIFFERENT MONTHS?"
+        }
+      ],
+      "task": "Return **cohort_month** (`DATE_TRUNC('month', first_visit)::date`), **cohort_size**, and **multi_month** (heroes from that cohort who visited in **2 or more** distinct calendar months). Sort by **cohort_month**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "conditional_aggregation"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH per_hero AS (SELECT hero_name, MIN(visit_date) AS first_visit, COUNT(DISTINCT EXTRACT(MONTH FROM visit_date)) AS months_active FROM hall_visits GROUP BY hero_name) SELECT DATE_TRUNC('month', first_visit)::date AS cohort_month, COUNT(*) AS cohort_size, COUNT(*) FILTER (WHERE months_active >= 2) AS multi_month FROM per_hero GROUP BY cohort_month ORDER BY cohort_month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "One row per hero with first visit and distinct months, then a conditional count per cohort.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

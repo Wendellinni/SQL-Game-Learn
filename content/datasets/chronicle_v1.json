@@ -1,0 +1,11 @@
+{
+ "id": "chronicle_v1",
+ "title": "The Chronicles of the Hall",
+ "description": "Day-by-day records: every day a hero visited the Guildhall (January to June 2042), and daily mana readings from the Northern and Southern ley lines (March and April 2042).",
+ "schema_file": "chronicle_v1.schema.sql",
+ "seed_file": "chronicle_v1.seed.sql",
+ "tables_shown": [
+  "hall_visits",
+  "ley_readings"
+ ]
+}
