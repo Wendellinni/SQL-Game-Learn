@@ -1,0 +1,365 @@
+{
+  "id": "ch11_boss",
+  "chapter_id": "ch11",
+  "title": "The Null Sovereign",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "At the bottom of the Codex there is no floor, only a throne floating over nothing. On it sits a shape made of absence, and wherever it looks, values turn to NULL."
+    },
+    {
+      "speaker": "sovereign",
+      "text": "I AM THE EMPTY CELL. THE MISSING ROW. THE DAY THAT WAS NEVER WRITTEN. EVERYTHING YOU HAVE LEARNED, I WILL UNWRITE."
+    },
+    {
+      "speaker": "archmage",
+      "text": "This is the last battle, apprentice, and it comes in stages, one for every hall you've walked. No hints. Everything you know."
+    },
+    {
+      "speaker": "archmage",
+      "text": "I'm proud of you. Now go."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The last NULL is filled. The throne cracks down the middle, and light pours up from the pages beneath it."
+    },
+    {
+      "speaker": "sovereign",
+      "text": "...EVERY... VALUE... ACCOUNTED FOR..."
+    },
+    {
+      "speaker": "narrator",
+      "text": "The Sovereign is gone. The Codex is whole, and across the Archives the Blight falls away like old dust."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You came to the Athenaeum unable to ask a single question of the Archives. You leave able to answer anything they hold."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Archmage. The title is yours."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "sovereign",
+      "text": "A NULL REMAINS. AND SO DO I."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Breathe. Find the stage that failed, run its inner steps on their own, and try again."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 425,
+  "badge": {
+    "id": "badge_ch11",
+    "name": "Archmage of the Athenaeum",
+    "description": "Unmade the Null Sovereign and restored the Abyssal Codex."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c1",
+      "title": "Stage one: the Gate and the Sieve",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "FIRST, THE OLD SPELLS. THE HEROES WITHOUT A GUILD, STRONGEST FIRST."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class` and `level` for heroes whose `guild_id` is NULL and whose level is **10 or higher**. Sort by `level` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "null_handling",
+        "where_logic",
+        "order_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level FROM heroes WHERE guild_id IS NULL AND level >= 10 ORDER BY level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "IS NULL, not = NULL.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 10
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c2",
+      "title": "Stage two: the Counting House and the Bridge",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "EVERY DUNGEON. ITS VICTORIES, ITS DEFEATS. ZERO IS STILL A NUMBER."
+        }
+      ],
+      "task": "Return every dungeon's `name`, its number of `victory` encounters as **victories** and `defeat` encounters as **defeats** (0 if none). Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "left_join",
+        "conditional_aggregation"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT d.name, COUNT(e.encounter_id) FILTER (WHERE e.outcome = 'victory') AS victories, COUNT(e.encounter_id) FILTER (WHERE e.outcome = 'defeat') AS defeats FROM dungeons AS d LEFT JOIN encounters AS e ON e.dungeon_id = d.dungeon_id GROUP BY d.name ORDER BY d.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "LEFT JOIN keeps the unvisited dungeon. Conditional counts give 0, not NULL.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c3",
+      "title": "Stage three: the Catacombs and the Pools",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "FOR EACH CLASS, THE HERO WHO STRUCK THE SINGLE HARDEST BLOW, AND THAT BLOW."
+        }
+      ],
+      "task": "For each `class`, return `class`, the hero's `name` and **best_hit**: the highest single `damage_dealt` by any hero of that class (ties broken by hero name, A first). Sort by `class`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH hits AS (SELECT h.class, h.name, MAX(e.damage_dealt) AS best_hit FROM encounters AS e JOIN heroes AS h ON h.hero_id = e.hero_id GROUP BY h.class, h.name), ranked AS (SELECT class, name, best_hit, ROW_NUMBER() OVER (PARTITION BY class ORDER BY best_hit DESC, name) AS rn FROM hits) SELECT class, name, best_hit FROM ranked WHERE rn = 1 ORDER BY class;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Best hit per hero, then top-1 per class.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c4",
+      "title": "Stage four: the Hall of Echoes",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "THE NORTHERN LINE. EACH DAY'S CHANGE, AND ITS 3-DAY AVERAGE. ONLY THE DAYS IT FELL."
+        }
+      ],
+      "task": "For the `Northern` ley line, compute **change** (mana minus the previous day's) and **avg_3d** (average of this and the 2 previous days, rounded to 1 decimal). Return `reading_day`, `mana`, **change** and **avg_3d** for days where **change** is negative. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "lag_lead",
+        "window_frames"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH w AS (SELECT reading_day, mana, mana - LAG(mana) OVER (ORDER BY reading_day) AS change, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_3d FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, mana, change, avg_3d FROM w WHERE change < 0 ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "LAG and a frame in a CTE, then filter.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c5",
+      "title": "Stage five: the Forge",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "MEND THE FORGE'S LEDGER. ARCHIVE WHAT IS COLLECTED. CORRECT THE PRICES. LEAVE NO DOUBLE."
+        }
+      ],
+      "task": "In one spell: (1) insert every `collected` order into `order_archive` (total = `quantity * unit_price`, archived `2042-06-15`); (2) delete collected orders from `forge_orders`; (3) delete duplicate orders (same hero, item, quantity, date), keeping the lowest `order_id`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert",
+        "update_delete"
+      ],
+      "difficulty": 4,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO order_archive (order_id, hero_name, item_name, total, archived_on) SELECT order_id, hero_name, item_name, quantity * unit_price, DATE '2042-06-15' FROM forge_orders WHERE status = 'collected'; DELETE FROM forge_orders WHERE status = 'collected'; DELETE FROM forge_orders AS a USING forge_orders AS b WHERE a.hero_name = b.hero_name AND a.item_name = b.item_name AND a.quantity = b.quantity AND a.ordered_on = b.ordered_on AND a.order_id > b.order_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT 'archive' AS ledger, order_id FROM order_archive UNION ALL SELECT 'orders', order_id FROM forge_orders ORDER BY ledger, order_id;"
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Three statements, in order.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c6",
+      "title": "Stage six: the Codex's chain",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "EVERY MEMBER OF THE ORDER, THEIR DEPTH, AND HOW MANY SERVE BENEATH THEM IN ALL."
+        }
+      ],
+      "task": "Return each member's `name`, **depth** (0 at the top) and **total_reports** (everyone below them, at any level; 0 if none). Sort by **depth**, then `name`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "recursive_cte",
+        "left_join"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE chain AS (SELECT member_id, name, 0 AS depth FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, c.depth + 1 FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id), below AS (SELECT reports_to AS boss_id, member_id FROM guild_ranks WHERE reports_to IS NOT NULL UNION ALL SELECT b.boss_id, g.member_id FROM below AS b JOIN guild_ranks AS g ON g.reports_to = b.member_id) SELECT c.name, c.depth, COUNT(b.member_id) AS total_reports FROM chain AS c LEFT JOIN below AS b ON b.boss_id = c.member_id GROUP BY c.name, c.depth ORDER BY c.depth, c.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Two recursive CTEs under one WITH RECURSIVE, joined with a LEFT JOIN so members with no reports show 0.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_boss_c7",
+      "title": "Final stage: the empty cells",
+      "story": [
+        {
+          "speaker": "sovereign",
+          "text": "LAST. EVERY SHRINE, EVERY DAY OF MARCH. THE EMPTY DAYS TOO. AND THE LONGEST SILENCE OF EACH."
+        }
+      ],
+      "task": "For each shrine in `offerings`, consider every day of March 2042. A **silence** is a run of consecutive days with **no** offering at that shrine. Return `shrine` and **longest_silence** (the length in days of its longest silence). Sort by `shrine`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte",
+        "gaps_islands",
+        "pivoting"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 30) AS n), shrines AS (SELECT DISTINCT shrine FROM offerings), grid AS (SELECT sh.shrine, s.day, o.amount FROM spine AS s CROSS JOIN shrines AS sh LEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = sh.shrine), empty AS (SELECT shrine, day, day - (ROW_NUMBER() OVER (PARTITION BY shrine ORDER BY day))::int AS grp FROM grid WHERE amount IS NULL), runs AS (SELECT shrine, grp, COUNT(*) AS days FROM empty GROUP BY shrine, grp) SELECT shrine, MAX(days) AS longest_silence FROM runs GROUP BY shrine ORDER BY shrine;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Spine × shrines, LEFT JOIN to find the empty cells, then gaps-and-islands on the empty days.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

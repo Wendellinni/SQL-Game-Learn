@@ -76,5 +76,11 @@
     "name": "The Iron Architect",
     "portrait": "boss_ch10",
     "role": "Boss, chapter 10"
+  },
+  {
+    "id": "sovereign",
+    "name": "The Null Sovereign",
+    "portrait": "boss_ch11",
+    "role": "Final boss"
   }
 ]

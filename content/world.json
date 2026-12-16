@@ -99,6 +99,16 @@
         "y": 0.16
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch11",
+      "title": "The Abyssal Codex",
+      "topic_line": "Recursion & Capstone",
+      "map_position": {
+        "x": 0.62,
+        "y": 0.08
+      },
+      "side_quests_after": []
     }
   ]
 }

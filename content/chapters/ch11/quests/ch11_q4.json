@@ -1,0 +1,459 @@
+{
+  "id": "ch11_q4",
+  "chapter_id": "ch11",
+  "title": "The Cleansing Rite",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "data_cleaning"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The deepest shelf of the Codex. Here the scrolls are corrupted: titles shouting in capitals, authors missing, dates written three different ways, the same scroll copied twice and catalogued as two."
+    },
+    {
+      "speaker": "archmage",
+      "text": "This is the Null Blight's true work. Not destruction, but disorder."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You've cleaned data in Power Query a hundred times. Today you'll do it in SQL, step by named step, and then the Sovereign will have nothing left to hide behind."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Trimmed, cased, parsed, filled, de-duplicated. The registry is whole."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Now. The Sovereign."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch11_q4_l1",
+      "title": "Cleaning text",
+      "body": "Most messy text needs the same few tools:\n\n| Problem | Fix |\n|---|---|\n| stray spaces at the ends | `TRIM(x)` |\n| double spaces inside | `REGEXP_REPLACE(x, '\\s+', ' ', 'g')` |\n| SHOUTING or lowercase | `INITCAP(x)`, `LOWER(x)`, `UPPER(x)` |\n| empty strings that mean \"unknown\" | `NULLIF(TRIM(x), '')` |\n| a default for missing values | `COALESCE(x, 'Unknown')` |\n\nCombine them inside out:\n\n```sql\nSELECT INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title\nFROM scroll_registry;\n```\n\n`\\s+` means \"one or more whitespace characters\", and `'g'` means replace every match, not just the first.\n\nTo **check** whether text matches a pattern, use `~`: `pages ~ '^\\d+$'` is true when pages is only digits.",
+      "examples": [
+        {
+          "sql": "SELECT scroll_id, title, INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title FROM scroll_registry ORDER BY scroll_id LIMIT 8;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Before and after"
+        },
+        {
+          "sql": "SELECT scroll_id, author, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author FROM scroll_registry ORDER BY scroll_id;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Blank and NULL authors, unified"
+        }
+      ],
+      "excel_bridge": "These are Power Query's **Trim**, **Clean**, **Capitalize Each Word** and **Replace Values**, written as functions you can nest."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c1",
+      "title": "True titles",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Restore every scroll's title: no stray spaces, single spaces between words, each word capitalized."
+        }
+      ],
+      "task": "From `scroll_registry`, return `scroll_id` and **clean_title**: the title trimmed, with runs of whitespace collapsed to one space, in Initial Caps. Sort by `scroll_id`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "string_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT scroll_id, INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title FROM scroll_registry ORDER BY scroll_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Three functions, nested: REGEXP_REPLACE inside TRIM inside INITCAP.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`REGEXP_REPLACE(title, '\\s+', ' ', 'g')` collapses inner spaces.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT scroll_id, INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title FROM scroll_registry ORDER BY scroll_id;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "INITCAP also capitalizes small words like \"of\" and \"the\". A real style guide would want those lowercase. Good enough for matching duplicates, which is what we need next.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c2",
+      "title": "Names restored",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some authors are blank, some are only spaces, some are NULL, some are in the wrong case. One rule for all."
+        }
+      ],
+      "task": "Return `scroll_id` and **clean_author**: the author trimmed, in Initial Caps, with blank or NULL authors shown as `Unknown`. Sort by `scroll_id`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "coalesce_nullif"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT scroll_id, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author FROM scroll_registry ORDER BY scroll_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`NULLIF(TRIM(author), '')` turns blanks (and all-space values) into NULL.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Then INITCAP, then COALESCE to `'Unknown'`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT scroll_id, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author FROM scroll_registry ORDER BY scroll_id;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Empty string and NULL both mean \"we don't know\", but SQL treats them differently. NULLIF folds them together so one COALESCE handles both.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c3",
+      "title": "Pages that count",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The page counts are text, with spaces, blanks and words like `n/a`. Turn them into numbers where possible."
+        }
+      ],
+      "task": "Return `scroll_id` and **pages**: the trimmed `pages` cast to INTEGER when it contains only digits, otherwise NULL. Sort by `scroll_id`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "type_casting",
+        "case_when"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT scroll_id, CASE WHEN TRIM(pages) ~ '^\\d+$' THEN TRIM(pages)::int END AS pages FROM scroll_registry ORDER BY scroll_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Casting `'n/a'` to int is an error. Check before you cast.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CASE WHEN TRIM(pages) ~ '^\\d+$' THEN TRIM(pages)::int END`. With no ELSE, other values become NULL.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT scroll_id, CASE WHEN TRIM(pages) ~ '^\\d+$' THEN TRIM(pages)::int END AS pages FROM scroll_registry ORDER BY scroll_id;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Guarding a cast with a pattern check is the SQL version of Power Query's *Replace Errors*: bad values become NULL instead of breaking the query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "pages\\s*\\)?\\s*::\\s*int(?![\\s\\S]*~)",
+          "message": "Some page values aren't numbers (like 'n/a' or blank). Check with `~ '^\\d+$'` inside a CASE before casting."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch11_q4_l2",
+      "title": "Parsing dates, and de-duplicating",
+      "body": "**Mixed date formats:** test each format's pattern, then parse it with `TO_DATE(text, format)`:\n\n```sql\nCASE\n  WHEN copied_on ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN TO_DATE(copied_on, 'YYYY-MM-DD')\n  WHEN copied_on ~ '^\\d{2}/\\d{2}/\\d{4}$' THEN TO_DATE(copied_on, 'DD/MM/YYYY')\n  ELSE TO_DATE(copied_on, 'FMMonth DD, YYYY')     -- 'March 7, 2042'\nEND\n```\n\n(`FM` tells Postgres not to expect padding after the month name.)\n\n**Duplicates** often only show up **after** cleaning: `'THE BINDING OF SHADOWS'` and `'  the binding of shadows'` are the same scroll. Clean in one CTE, then number the copies of each cleaned key with ROW_NUMBER, and keep copy 1:\n\n```sql\nWITH clean AS (...),\nranked AS (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY clean_title, clean_author ORDER BY scroll_id) AS copy_no\n  FROM clean\n)\nSELECT * FROM ranked WHERE copy_no = 1;\n```",
+      "examples": [
+        {
+          "sql": "SELECT scroll_id, copied_on, CASE WHEN copied_on ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN TO_DATE(copied_on, 'YYYY-MM-DD') WHEN copied_on ~ '^\\d{2}/\\d{2}/\\d{4}$' THEN TO_DATE(copied_on, 'DD/MM/YYYY') ELSE TO_DATE(copied_on, 'FMMonth DD, YYYY') END AS copied_date FROM scroll_registry ORDER BY scroll_id;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Three formats, one DATE"
+        }
+      ],
+      "excel_bridge": "Power Query guesses date formats from your locale, and sometimes guesses wrong (is 05/03 May 3rd or 5 March?). In SQL you state the format for each pattern, so nothing is guessed."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c4",
+      "title": "One calendar",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The copy dates come in three formats: `2042-03-05`, `05/03/2042` (day first) and `March 7, 2042`. Make them all real dates."
+        }
+      ],
+      "task": "Return `scroll_id` and **copied_date** (a DATE) parsed from `copied_on`, handling all three formats. Sort by `scroll_id`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "date_formatting",
+        "case_when"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT scroll_id, CASE WHEN copied_on ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN TO_DATE(copied_on, 'YYYY-MM-DD') WHEN copied_on ~ '^\\d{2}/\\d{2}/\\d{4}$' THEN TO_DATE(copied_on, 'DD/MM/YYYY') ELSE TO_DATE(copied_on, 'FMMonth DD, YYYY') END AS copied_date FROM scroll_registry ORDER BY scroll_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A CASE with one branch per format. Use `~` to recognise each pattern.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`TO_DATE(copied_on, 'DD/MM/YYYY')` for the slash format. `TO_DATE(copied_on, 'FMMonth DD, YYYY')` for the written-out one.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`CASE WHEN copied_on ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN TO_DATE(copied_on, 'YYYY-MM-DD') WHEN copied_on ~ '^\\d{2}/\\d{2}/\\d{4}$' THEN TO_DATE(copied_on, 'DD/MM/YYYY') ELSE TO_DATE(copied_on, 'FMMonth DD, YYYY') END`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Recognise first, then parse. Order the branches from the most specific pattern to the catch-all.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c5",
+      "title": "How many scrolls, truly?",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Counted raw, the registry lists 18 scrolls. How many **distinct** scrolls are there, once titles and authors are cleaned?"
+        }
+      ],
+      "task": "Return one number, **true_scrolls**: the count of distinct (clean title, clean author) pairs, using the cleaning rules from the earlier challenges.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "distinct",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH clean AS (SELECT INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author FROM scroll_registry) SELECT COUNT(*) AS true_scrolls FROM (SELECT DISTINCT clean_title, clean_author FROM clean) AS d;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Clean both columns in a CTE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Then count the distinct pairs: `SELECT COUNT(*) FROM (SELECT DISTINCT clean_title, clean_author FROM clean) AS d`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH clean AS (SELECT INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author FROM scroll_registry) SELECT COUNT(*) AS true_scrolls FROM (SELECT DISTINCT clean_title, clean_author FROM clean) AS d;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Counted raw, the catalogue looks half again as big as it really is. That's why every analysis starts with cleaning.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c6",
+      "title": "Echo: Scrolls per scribe",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: after cleaning (but before de-duplicating), how many registry entries does each author have?"
+        }
+      ],
+      "task": "Return **clean_author** and the number of registry rows as **entries**. Sort by **entries** highest first, then **clean_author**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author, COUNT(*) AS entries FROM scroll_registry GROUP BY clean_author ORDER BY entries DESC, clean_author;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by the cleaned expression. Postgres lets you GROUP BY its alias.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`GROUP BY clean_author`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author, COUNT(*) AS entries FROM scroll_registry GROUP BY clean_author ORDER BY entries DESC, clean_author;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Grouping on raw values would split one author into several (\"Corvin Ashe\" and \"CORVIN ASHE\"). Clean first, then group.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q4_c7",
+      "title": "Riddle: The registry, restored",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The whole rite at once. One clean row per true scroll."
+        }
+      ],
+      "task": "Produce the cleaned, de-duplicated registry: for each distinct (clean title, clean author), keep the row with the **lowest** `scroll_id`. Return `scroll_id`, **clean_title**, **clean_author**, **copied_date** and **pages** (as in the earlier challenges). Sort by `scroll_id`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "data_cleaning",
+        "top_n_per_group",
+        "cte_chain"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH clean AS (SELECT scroll_id, INITCAP(TRIM(REGEXP_REPLACE(title, '\\s+', ' ', 'g'))) AS clean_title, COALESCE(INITCAP(NULLIF(TRIM(author), '')), 'Unknown') AS clean_author, CASE WHEN copied_on ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN TO_DATE(copied_on, 'YYYY-MM-DD') WHEN copied_on ~ '^\\d{2}/\\d{2}/\\d{4}$' THEN TO_DATE(copied_on, 'DD/MM/YYYY') ELSE TO_DATE(copied_on, 'FMMonth DD, YYYY') END AS copied_date, CASE WHEN TRIM(pages) ~ '^\\d+$' THEN TRIM(pages)::int END AS pages FROM scroll_registry), ranked AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY clean_title, clean_author ORDER BY scroll_id) AS copy_no FROM clean) SELECT scroll_id, clean_title, clean_author, copied_date, pages FROM ranked WHERE copy_no = 1 ORDER BY scroll_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Step 1: a `clean` CTE with every cleaned column.",
+          "xp_cost": 9
+        },
+        {
+          "text": "Step 2: ROW_NUMBER over (PARTITION BY clean_title, clean_author ORDER BY scroll_id).",
+          "xp_cost": 18
+        },
+        {
+          "text": "Step 3: keep `copy_no = 1`.",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Clean, rank, filter: the same named-step pipeline you'd build in Power Query, written once in SQL. This is the capstone pattern for real-world data.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

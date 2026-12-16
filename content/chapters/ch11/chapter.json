@@ -1,0 +1,41 @@
+{
+  "id": "ch11",
+  "title": "The Abyssal Codex",
+  "topic_line": "Recursion & Capstone",
+  "order": 11,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beneath the Forge, a stair without end spirals down into the oldest dark in the Archives."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Abyssal Codex. Here the Null Blight began, and here it ends. Every skill you have will be needed."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Codex is whole. The Archives are clean. And the Athenaeum has a new Archmage."
+    }
+  ],
+  "skills": [
+    "recursive_cte",
+    "hierarchy_paths",
+    "pivoting",
+    "data_cleaning"
+  ],
+  "quest_ids": [
+    "ch11_q1",
+    "ch11_q2",
+    "ch11_q3",
+    "ch11_q4"
+  ],
+  "boss_id": "ch11_boss",
+  "dataset_ids": [
+    "codex_v1",
+    "realm_v1",
+    "chronicle_v1",
+    "forge_v1"
+  ]
+}
