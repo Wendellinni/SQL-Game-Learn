@@ -1,0 +1,386 @@
+{
+  "id": "ch10_q1",
+  "chapter_id": "ch10",
+  "title": "Laying Stone",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "create_table"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Below the Hall of Echoes the air turns hot. Hammers ring on anvils, and in the red light stand the frames of half-built tables, like the ribs of ships."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Forge of Foundations. Until now you've only *read* the Archives. Here, you'll build them."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A table is a promise: these columns, these types, these rules. Make the promise carefully, and the data will keep it."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Columns, types, keys and defaults. You can lay stone now."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, the oaths that bind tables to one another, and keep bad data out."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch10_q1_l1",
+      "title": "CREATE TABLE",
+      "body": "```sql\nCREATE TABLE runes (\n  rune_id  INTEGER PRIMARY KEY,\n  name     TEXT NOT NULL,\n  power    INTEGER\n);\n```\n\nEach column has a **name** and a **type**. Common types:\n\n| Type | For |\n|---|---|\n| `INTEGER` | whole numbers |\n| `NUMERIC(8,2)` | exact decimals (money): 8 digits, 2 after the point |\n| `TEXT` | any text (`VARCHAR(n)` caps the length) |\n| `BOOLEAN` | true / false |\n| `DATE`, `TIMESTAMP` | dates, date + time |\n\nRules on columns:\n- `PRIMARY KEY`: unique and never NULL. It identifies each row.\n- `NOT NULL`: a value is required.\n\n**How grading works here:** for building and changing challenges, the Forge runs your statements and the master's on two fresh copies, then inspects both. Each spell runs in a sealed copy, so nothing you build lasts, and you can't break anything. You may send several statements separated by semicolons.",
+      "examples": [
+        {
+          "sql": "SELECT column_name, data_type, is_nullable FROM information_schema.columns WHERE table_name = 'smiths' ORDER BY ordinal_position;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Inspecting a table's columns"
+        }
+      ],
+      "excel_bridge": "Like setting up an Excel Table with typed columns, or setting column types in Power Query. But here the rules are enforced: Postgres will refuse a row that breaks them."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c1",
+      "title": "The rune register",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The runesmiths want a register. Lay its stone."
+        }
+      ],
+      "task": "Create a table `runes` with columns `rune_id` (INTEGER, primary key), `name` (TEXT, required) and `power` (INTEGER, optional).",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table"
+      ],
+      "difficulty": 1,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE runes (rune_id INTEGER PRIMARY KEY, name TEXT NOT NULL, power INTEGER);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT column_name, data_type, numeric_precision, numeric_scale, is_nullable, column_default, is_identity FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'runes' ORDER BY ordinal_position;"
+      },
+      "hints": [
+        {
+          "text": "`CREATE TABLE runes ( ... );` with three column definitions, separated by commas.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Required means `NOT NULL`. A primary key is required automatically.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CREATE TABLE runes (rune_id INTEGER PRIMARY KEY, name TEXT NOT NULL, power INTEGER);`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "The Forge checks the table's columns, types and nullability. A primary key column is NOT NULL automatically.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c2",
+      "title": "Anvils with defaults",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Most anvils are iron, and most are idle. Let the table assume so."
+        }
+      ],
+      "task": "Create `anvils` with: `anvil_id` INTEGER primary key; `metal` TEXT, required, default `'iron'`; `weight_kg` NUMERIC(6,2); `in_use` BOOLEAN, required, default `false`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE anvils (anvil_id INTEGER PRIMARY KEY, metal TEXT NOT NULL DEFAULT 'iron', weight_kg NUMERIC(6,2), in_use BOOLEAN NOT NULL DEFAULT false);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT column_name, data_type, numeric_precision, numeric_scale, is_nullable, column_default, is_identity FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'anvils' ORDER BY ordinal_position;"
+      },
+      "hints": [
+        {
+          "text": "`DEFAULT value` goes after the type: `metal TEXT NOT NULL DEFAULT 'iron'`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`NUMERIC(6,2)` means 6 digits in total, 2 after the decimal point.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE anvils (anvil_id INTEGER PRIMARY KEY, metal TEXT NOT NULL DEFAULT 'iron', weight_kg NUMERIC(6,2), in_use BOOLEAN NOT NULL DEFAULT false);`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A DEFAULT fills the column when an INSERT leaves it out. Combined with NOT NULL, the column can never be empty, and nobody has to type the common value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch10_q1_l2",
+      "title": "Identity columns, CREATE TABLE AS, ALTER TABLE",
+      "body": "**Auto-numbering:** let Postgres hand out ids:\n\n```sql\nCREATE TABLE commissions (\n  commission_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  hero_name     TEXT NOT NULL\n);\n```\n\n(Older code uses `SERIAL`, which does the same job.)\n\n**Build a table from a query:**\n\n```sql\nCREATE TABLE big_orders AS\nSELECT order_id, hero_name, quantity * unit_price AS total\nFROM forge_orders\nWHERE quantity * unit_price > 200;\n```\n\n**Change a table later:**\n\n```sql\nALTER TABLE forge_orders ADD COLUMN rush BOOLEAN NOT NULL DEFAULT false;\nALTER TABLE forge_orders RENAME COLUMN status TO stage;\nALTER TABLE forge_orders DROP COLUMN rush;\nDROP TABLE IF EXISTS big_orders;\n```",
+      "examples": [
+        {
+          "sql": "CREATE TABLE big_orders AS SELECT order_id, hero_name, quantity * unit_price AS total FROM forge_orders WHERE quantity * unit_price > 200; SELECT * FROM big_orders ORDER BY order_id;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "CREATE TABLE AS, then look inside"
+        }
+      ],
+      "excel_bridge": "CREATE TABLE AS is like loading a Power Query result to a new sheet: a snapshot that doesn't refresh. A *view* (later in this chapter) is the version that stays live."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c3",
+      "title": "Self-numbering commissions",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Commissions should number themselves. No clerk should ever pick an id by hand."
+        }
+      ],
+      "task": "Create `commissions` with: `commission_id` INTEGER, `GENERATED ALWAYS AS IDENTITY`, primary key; `hero_name` TEXT required; `placed_on` DATE required, default `DATE '2042-06-15'`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE commissions (commission_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, hero_name TEXT NOT NULL, placed_on DATE NOT NULL DEFAULT DATE '2042-06-15');",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT column_name, data_type, numeric_precision, numeric_scale, is_nullable, column_default, is_identity FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'commissions' ORDER BY ordinal_position;"
+      },
+      "hints": [
+        {
+          "text": "The identity clause goes right after the type: `commission_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "A date default: `DEFAULT DATE '2042-06-15'`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE commissions (commission_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, hero_name TEXT NOT NULL, placed_on DATE NOT NULL DEFAULT DATE '2042-06-15');`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`GENERATED ALWAYS AS IDENTITY` makes Postgres assign 1, 2, 3... on each insert. ALWAYS means you can't override it by accident.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c4",
+      "title": "Snapshot of great orders",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Copy every order worth more than 200 gold into its own table, for the Forgemaster's review."
+        }
+      ],
+      "task": "Create a table `big_orders` from a query: `order_id`, `hero_name`, and `quantity * unit_price` as `total`, for orders whose total is **over 200**.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table",
+        "select_expressions"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE big_orders AS SELECT order_id, hero_name, quantity * unit_price AS total FROM forge_orders WHERE quantity * unit_price > 200;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM big_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "`CREATE TABLE big_orders AS SELECT ...`",
+          "xp_cost": 3
+        },
+        {
+          "text": "The column alias becomes the new column's name: `quantity * unit_price AS total`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE big_orders AS SELECT order_id, hero_name, quantity * unit_price AS total FROM forge_orders WHERE quantity * unit_price > 200;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The new table holds a copy of the rows. Changing forge_orders later won't change big_orders.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c5",
+      "title": "Echo: The heroes' tabs",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: build a table with one row per hero, their number of orders and total spent, leaving out cancelled orders."
+        }
+      ],
+      "task": "Create `hero_tabs` from a query: `hero_name`, the count of orders as `orders`, and `SUM(quantity * unit_price)` as `spent`, for orders whose `status` is not `cancelled`, grouped by hero.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE hero_tabs AS SELECT hero_name, COUNT(*) AS orders, SUM(quantity * unit_price) AS spent FROM forge_orders WHERE status <> 'cancelled' GROUP BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM hero_tabs ORDER BY hero_name;"
+      },
+      "hints": [
+        {
+          "text": "Any SELECT can follow `CREATE TABLE ... AS`, including GROUP BY.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE status <> 'cancelled' GROUP BY hero_name`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`CREATE TABLE hero_tabs AS SELECT hero_name, COUNT(*) AS orders, SUM(quantity * unit_price) AS spent FROM forge_orders WHERE status <> 'cancelled' GROUP BY hero_name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Saving a summary as a table is how many reporting pipelines work: a nightly job rebuilds the summary tables.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q1_c6",
+      "title": "Riddle: The rush order",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Forgemaster wants to mark urgent orders, and the column name `status` confuses the apprentices. Reshape the orders table."
+        }
+      ],
+      "task": "Change `forge_orders`: add a column `rush` (BOOLEAN, required, default `false`), and rename the column `status` to `stage`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "create_table"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "ALTER TABLE forge_orders ADD COLUMN rush BOOLEAN NOT NULL DEFAULT false; ALTER TABLE forge_orders RENAME COLUMN status TO stage;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT column_name, data_type, numeric_precision, numeric_scale, is_nullable, column_default, is_identity FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'forge_orders' ORDER BY ordinal_position;"
+      },
+      "hints": [
+        {
+          "text": "Two ALTER TABLE statements, separated by a semicolon.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ALTER TABLE forge_orders ADD COLUMN rush BOOLEAN NOT NULL DEFAULT false;`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... ALTER TABLE forge_orders RENAME COLUMN status TO stage;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Adding a NOT NULL column to a table that already has rows only works with a DEFAULT. Postgres fills every existing row with it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

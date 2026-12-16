@@ -1,0 +1,386 @@
+{
+  "id": "ch10_q3",
+  "chapter_id": "ch10",
+  "title": "Inscribing Records",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "insert"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "An apprentice runs in with a fistful of order slips. The ledgers wait, open and empty."
+    },
+    {
+      "speaker": "archmage",
+      "text": "INSERT writes new rows. One at a time, many at once, or copied straight out of a query."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And when a row might already exist, you'll learn to update it instead of failing."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "VALUES, INSERT ... SELECT, RETURNING, ON CONFLICT. The ledgers fill."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next: changing what's already written. Carefully."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch10_q3_l1",
+      "title": "INSERT ... VALUES",
+      "body": "```sql\nINSERT INTO smiths (smith_id, name, specialty, hired_on, active)\nVALUES (7, 'Kesh Tallowhand', 'weapons', DATE '2042-06-15', true);\n```\n\n- List the columns, then the values in the **same order**.\n- Columns you leave out get their DEFAULT (or NULL).\n- Several rows at once: `VALUES (...), (...), (...);`\n\n**RETURNING** hands back the rows you just wrote, which is handy for seeing generated ids:\n\n```sql\nINSERT INTO smiths (smith_id, name, specialty, hired_on, active)\nVALUES (8, 'Mara Quench', 'armor', DATE '2042-06-15', true)\nRETURNING smith_id, name;\n```",
+      "examples": [
+        {
+          "sql": "INSERT INTO smiths (smith_id, name, specialty, hired_on, active) VALUES (7, 'Kesh Tallowhand', 'weapons', DATE '2042-06-15', true) RETURNING *;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "Insert and see the new row"
+        }
+      ],
+      "excel_bridge": "Like typing a new row at the bottom of an Excel Table. Listing the columns is like matching headers, so the order of your values doesn't depend on how the table was built."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c1",
+      "title": "A new order",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Petra Gallowglass wants one Steel Longsword. Write it into the ledger."
+        }
+      ],
+      "task": "Insert into `forge_orders`: `order_id` 21, `hero_name` `Petra Gallowglass`, `item_name` `Steel Longsword`, `quantity` 1, `unit_price` 120.00, `status` `queued`, `ordered_on` `2042-06-15`. Leave `smith_id` out, so it stays NULL.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 1,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO forge_orders (order_id, hero_name, item_name, quantity, unit_price, status, ordered_on) VALUES (21, 'Petra Gallowglass', 'Steel Longsword', 1, 120.00, 'queued', DATE '2042-06-15');",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM forge_orders ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "List the seven columns you're filling, then the seven values in the same order.",
+          "xp_cost": 2
+        },
+        {
+          "text": "Text and dates go in single quotes: `'queued'`, `DATE '2042-06-15'`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`INSERT INTO forge_orders (order_id, hero_name, item_name, quantity, unit_price, status, ordered_on) VALUES (21, 'Petra Gallowglass', 'Steel Longsword', 1, 120.00, 'queued', DATE '2042-06-15');`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "smith_id wasn't listed, so it got its default, which is NULL.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c2",
+      "title": "Three new hands",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Three smiths join today. Add them in one statement."
+        }
+      ],
+      "task": "Insert into `smiths` in **one** statement: (7, `Kesh Tallowhand`, `weapons`), (8, `Mara Quench`, `armor`), (9, `Ilse Brightrivet`, `trinkets`), all hired on `2042-06-15` and active (`true`).",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO smiths (smith_id, name, specialty, hired_on, active) VALUES (7, 'Kesh Tallowhand', 'weapons', DATE '2042-06-15', true), (8, 'Mara Quench', 'armor', DATE '2042-06-15', true), (9, 'Ilse Brightrivet', 'trinkets', DATE '2042-06-15', true);",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM smiths ORDER BY smith_id;"
+      },
+      "hints": [
+        {
+          "text": "One INSERT, with several parenthesized rows after VALUES, separated by commas.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`VALUES (7, 'Kesh Tallowhand', 'weapons', DATE '2042-06-15', true), (8, ...), (9, ...);`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`INSERT INTO smiths (smith_id, name, specialty, hired_on, active) VALUES (7, 'Kesh Tallowhand', 'weapons', DATE '2042-06-15', true), (8, 'Mara Quench', 'armor', DATE '2042-06-15', true), (9, 'Ilse Brightrivet', 'trinkets', DATE '2042-06-15', true);`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A multi-row insert is a single statement, so either all three rows go in or none do.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c3",
+      "title": "Hand back the slip",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Insert a new price and hand me back what was written, so I can check it."
+        }
+      ],
+      "task": "Insert into `price_list` the row (`Mithril Gauntlets`, 390.00, `mithril`), and use **RETURNING** to return `item_name` and `unit_price`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "INSERT INTO price_list (item_name, unit_price, metal) VALUES ('Mithril Gauntlets', 390.00, 'mithril') RETURNING item_name, unit_price;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "RETURNING goes at the very end of the INSERT.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`... VALUES ('Mithril Gauntlets', 390.00, 'mithril') RETURNING item_name, unit_price;`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`INSERT INTO price_list (item_name, unit_price, metal) VALUES ('Mithril Gauntlets', 390.00, 'mithril') RETURNING item_name, unit_price;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "RETURNING makes a write statement give back rows, like a SELECT. It's checked here like a query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch10_q3_l2",
+      "title": "INSERT ... SELECT, and ON CONFLICT",
+      "body": "**Copy rows from a query** with no VALUES:\n\n```sql\nINSERT INTO order_archive (order_id, hero_name, item_name, total, archived_on)\nSELECT order_id, hero_name, item_name, quantity * unit_price, DATE '2042-06-15'\nFROM forge_orders\nWHERE status = 'collected';\n```\n\n**Upsert:** if a row with the same key already exists, `ON CONFLICT` decides what happens:\n\n```sql\nINSERT INTO price_list (item_name, unit_price, metal)\nVALUES ('Iron Helm', 38.00, 'iron')\nON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price;\n```\n\n`EXCLUDED` means \"the row you tried to insert\". Use `DO NOTHING` to skip duplicates quietly.",
+      "examples": [
+        {
+          "sql": "INSERT INTO price_list (item_name, unit_price, metal) VALUES ('Iron Helm', 38.00, 'iron') ON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price RETURNING *;",
+          "dataset_id": "forge_v1",
+          "runnable": true,
+          "caption": "An upsert"
+        }
+      ],
+      "excel_bridge": "Upsert is Power Query's *merge and replace*: update the rows that match, add the ones that don't. In SQL it's one statement."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c4",
+      "title": "Into the archive",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Move every collected order into the archive ledger. Stamp them with today's date."
+        }
+      ],
+      "task": "Insert into `order_archive` one row per `forge_orders` row with `status` `collected`: `order_id`, `hero_name`, `item_name`, `quantity * unit_price` as the total, and `DATE '2042-06-15'` as `archived_on`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 2,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO order_archive (order_id, hero_name, item_name, total, archived_on) SELECT order_id, hero_name, item_name, quantity * unit_price, DATE '2042-06-15' FROM forge_orders WHERE status = 'collected';",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM order_archive ORDER BY order_id;"
+      },
+      "hints": [
+        {
+          "text": "No VALUES. Put a SELECT right after the column list.",
+          "xp_cost": 3
+        },
+        {
+          "text": "The SELECT's columns line up with the column list by position.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`INSERT INTO order_archive (order_id, hero_name, item_name, total, archived_on) SELECT order_id, hero_name, item_name, quantity * unit_price, DATE '2042-06-15' FROM forge_orders WHERE status = 'collected';`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "INSERT ... SELECT moves data between tables without ever leaving the database. A fixed value like the date is just a constant in the SELECT.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c5",
+      "title": "New prices, merged in",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Apply the price changes waiting in `new_prices`. Items already listed get the new price. Keep everything else the same."
+        }
+      ],
+      "task": "Upsert from `new_prices` into `price_list`: for each row in `new_prices`, insert (`item_name`, `new_price`, metal `'iron'`), and **on conflict** with an existing `item_name`, update only `unit_price` to the new price.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert"
+      ],
+      "difficulty": 4,
+      "mode": "mutation",
+      "solution_sql": "INSERT INTO price_list (item_name, unit_price, metal) SELECT item_name, new_price, 'iron' FROM new_prices ON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM price_list ORDER BY item_name;"
+      },
+      "hints": [
+        {
+          "text": "INSERT ... SELECT from new_prices, with ON CONFLICT at the end.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`ON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price`. The metal is only used for brand-new items.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`INSERT INTO price_list (item_name, unit_price, metal) SELECT item_name, new_price, 'iron' FROM new_prices ON CONFLICT (item_name) DO UPDATE SET unit_price = EXCLUDED.unit_price;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Every item in new_prices already exists, so all four become updates, and metal stays as it was. Upsert from a staging table is how data pipelines load daily changes.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch10_q3_c6",
+      "title": "Echo: Debts to the Forge",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: record each hero's open balance in a new ledger. Open means not collected and not cancelled."
+        }
+      ],
+      "task": "Create `balances` (`hero_name` TEXT primary key, `owed` NUMERIC(10,2) required). Then fill it with each hero's total `quantity * unit_price` over orders whose `status` is **not** `collected` or `cancelled`.",
+      "dataset_id": "forge_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "insert",
+        "create_table",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "mutation",
+      "solution_sql": "CREATE TABLE balances (hero_name TEXT PRIMARY KEY, owed NUMERIC(10,2) NOT NULL); INSERT INTO balances (hero_name, owed) SELECT hero_name, SUM(quantity * unit_price) FROM forge_orders WHERE status NOT IN ('collected', 'cancelled') GROUP BY hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": "SELECT * FROM balances ORDER BY hero_name;"
+      },
+      "hints": [
+        {
+          "text": "Two statements: CREATE TABLE, then INSERT ... SELECT with GROUP BY.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE status NOT IN ('collected', 'cancelled') GROUP BY hero_name`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`CREATE TABLE balances (hero_name TEXT PRIMARY KEY, owed NUMERIC(10,2) NOT NULL); INSERT INTO balances (hero_name, owed) SELECT hero_name, SUM(quantity * unit_price) FROM forge_orders WHERE status NOT IN ('collected', 'cancelled') GROUP BY hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Creating the table first (instead of CREATE TABLE AS) lets you choose the exact types and keys.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

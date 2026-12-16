@@ -89,6 +89,16 @@
         "y": 0.28
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch10",
+      "title": "The Forge of Foundations",
+      "topic_line": "Building & Changing Tables",
+      "map_position": {
+        "x": 0.78,
+        "y": 0.16
+      },
+      "side_quests_after": []
     }
   ]
 }

@@ -1,0 +1,14 @@
+{
+ "id": "forge_v1",
+ "title": "The Forge Ledgers",
+ "description": "The smithy's working records: smiths, the price list, open and past orders, incoming price changes, and an empty order archive waiting to be filled.",
+ "schema_file": "forge_v1.schema.sql",
+ "seed_file": "forge_v1.seed.sql",
+ "tables_shown": [
+  "forge_orders",
+  "smiths",
+  "price_list",
+  "new_prices",
+  "order_archive"
+ ]
+}
