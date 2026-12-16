@@ -79,6 +79,16 @@
         "y": 0.4
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch9",
+      "title": "The Hall of Echoes",
+      "topic_line": "Window Analytics",
+      "map_position": {
+        "x": 0.88,
+        "y": 0.28
+      },
+      "side_quests_after": []
     }
   ]
 }

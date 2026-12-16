@@ -1,0 +1,409 @@
+{
+  "id": "ch9_q3",
+  "chapter_id": "ch9",
+  "title": "The Shifting Frame",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "window_frames"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A frame of light drifts along the wall, always seven days wide, sliding one day at a time."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A running total looks at everything before. Sometimes you want only the last week: a frame that slides."
+    },
+    {
+      "speaker": "archmage",
+      "text": "And beware: the frame you didn't ask for is the one that bites you."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "ROWS BETWEEN sets exactly which neighbors a row can see. Rolling averages smooth the noise."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, the echoes that come in unbroken runs, and the silences between them."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch9_q3_l1",
+      "title": "Frames: ROWS BETWEEN",
+      "body": "A **frame** says which rows, relative to the current one, the window function can see:\n\n```sql\nAVG(mana) OVER (\n  ORDER BY reading_day\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n) AS avg_7d\n```\n\nThat's the current day plus the 6 before it: a **7-day moving average**.\n\nFrame bounds:\n- `UNBOUNDED PRECEDING`: the first row of the partition\n- `n PRECEDING` / `n FOLLOWING`: n rows before or after\n- `CURRENT ROW`\n- `UNBOUNDED FOLLOWING`: the last row\n\nThe first few days have fewer than 7 rows available, so they average what exists. To show only full windows, also count the rows: `COUNT(*) OVER (same frame) = 7`.",
+      "examples": [
+        {
+          "sql": "SELECT reading_day, mana, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS avg_7d FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day LIMIT 12;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "7-day moving average"
+        },
+        {
+          "sql": "SELECT reading_day, mana, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING), 1) AS avg_3d_centered FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day LIMIT 6;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "A centered average"
+        }
+      ],
+      "excel_bridge": "In Excel, `=AVERAGE(B2:B8)` dragged down, with a relative range that slides. In Power BI, the \"Rolling average\" quick measure, which writes a `DATESINPERIOD` formula for you."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c1",
+      "title": "The seven-day tide",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Smooth the Southern line: a 7-day moving average of its mana."
+        }
+      ],
+      "task": "From `ley_readings` where `ley_line` is `Southern`, return `reading_day`, `mana` and **avg_7d**: the average of the current and 6 previous days, rounded to 1 decimal. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT reading_day, mana, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS avg_7d FROM ley_readings WHERE ley_line = 'Southern' ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The frame is `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT reading_day, mana, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS avg_7d FROM ley_readings WHERE ley_line = 'Southern' ORDER BY reading_day;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The 7-day rolling average is the most common smoothing in analytics, and a frequent interview question.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "7\\s+PRECEDING",
+          "message": "`7 PRECEDING AND CURRENT ROW` covers 8 rows: the 7 before plus today. For a 7-day window, use `6 PRECEDING`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c2",
+      "title": "Only full weeks",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The first six days of a 7-day average are averages of fewer days. Show the Northern line's average only where a full week exists."
+        }
+      ],
+      "task": "For the `Northern` line, compute **avg_7d** (as before, rounded to 1 decimal) and **days_in_window** (the count of rows in the same frame). Return `reading_day` and **avg_7d** only where **days_in_window** is 7. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames",
+        "cte"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH w AS (SELECT reading_day, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS avg_7d, COUNT(*) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS days_in_window FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, avg_7d FROM w WHERE days_in_window = 7 ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "COUNT(*) over the same frame tells you how many days went into each average.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Compute both in a CTE, then filter `WHERE days_in_window = 7`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH w AS (SELECT reading_day, ROUND(AVG(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 1) AS avg_7d, COUNT(*) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS days_in_window FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, avg_7d FROM w WHERE days_in_window = 7 ORDER BY reading_day;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Reporting partial-window averages as if they were full is a classic dashboard mistake. Counting the frame makes the rule explicit.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(OVER|LAG|LEAD)\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch9_q3_l2",
+      "title": "FIRST_VALUE, LAST_VALUE and the default frame",
+      "body": "`FIRST_VALUE(col)` and `LAST_VALUE(col)` return the value from the first or last row of the **frame**.\n\n**The trap:** when OVER has an ORDER BY but no frame, the default frame is \"from the start up to the current row\". So `LAST_VALUE` just returns the **current** row:\n\n```sql\n-- wrong: returns the current row's mana\nLAST_VALUE(mana) OVER (ORDER BY reading_day)\n\n-- right: look at the whole partition\nLAST_VALUE(mana) OVER (\n  ORDER BY reading_day\n  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n)\n```\n\n`FIRST_VALUE` works with the default frame, because the frame always starts at the first row.\n\n(There's also `RANGE`, which frames by **values** instead of row counts, and treats tied rows as one. Stick with `ROWS` unless you need it.)",
+      "examples": [
+        {
+          "sql": "SELECT reading_day, mana, FIRST_VALUE(mana) OVER (ORDER BY reading_day) AS first_day, LAST_VALUE(mana) OVER (ORDER BY reading_day) AS wrong_last, LAST_VALUE(mana) OVER (ORDER BY reading_day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS true_last FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day LIMIT 6;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "The trap, and the fix"
+        }
+      ],
+      "excel_bridge": "DAX has `FIRSTNONBLANK` and `LASTNONBLANK`. Power Query has `List.First` and `List.Last` on a grouped table. The SQL version just needs the frame spelled out."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c3",
+      "title": "From the first day",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Compare every Northern reading with the line's very first reading in March."
+        }
+      ],
+      "task": "For the `Northern` line, return `reading_day`, `mana`, **first_mana** (`FIRST_VALUE` of mana by day) and **vs_first** = `mana - first_mana`. Sort by `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT reading_day, mana, FIRST_VALUE(mana) OVER (ORDER BY reading_day) AS first_mana, mana - FIRST_VALUE(mana) OVER (ORDER BY reading_day) AS vs_first FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`FIRST_VALUE(mana) OVER (ORDER BY reading_day)`",
+          "xp_cost": 3
+        },
+        {
+          "text": "FIRST_VALUE is safe with the default frame.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT reading_day, mana, FIRST_VALUE(mana) OVER (ORDER BY reading_day) AS first_mana, mana - FIRST_VALUE(mana) OVER (ORDER BY reading_day) AS vs_first FROM ley_readings WHERE ley_line = 'Northern' ORDER BY reading_day;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Comparing to a baseline (the first period) is how \"growth since launch\" charts are built.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c4",
+      "title": "Each line's final word",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show every reading beside its ley line's **last** reading of April."
+        }
+      ],
+      "task": "From `ley_readings`, return `ley_line`, `reading_day`, `mana` and **last_mana**: the mana on the last day of that ley line's readings. Sort by `ley_line`, then `reading_day`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT ley_line, reading_day, mana, LAST_VALUE(mana) OVER (PARTITION BY ley_line ORDER BY reading_day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_mana FROM ley_readings ORDER BY ley_line, reading_day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Did last_mana just equal mana? That's the default-frame trap.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Spell out the whole partition: `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT ley_line, reading_day, mana, LAST_VALUE(mana) OVER (PARTITION BY ley_line ORDER BY reading_day ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING) AS last_mana FROM ley_readings ORDER BY ley_line, reading_day;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "With the full frame, every row sees its partition's true last row. `FIRST_VALUE(mana) OVER (PARTITION BY ley_line ORDER BY reading_day DESC)` is a handy alternative.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c5",
+      "title": "Echo: The market's three-month average",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: monthly revenue with a rolling 3-month average, rounded to 2 decimals."
+        }
+      ],
+      "task": "From `market_sales`, total revenue per **month** (`TO_CHAR(sold_at, 'YYYY-MM')`) in a CTE. Return **month**, **revenue** and **avg_3m** (the average of this month and the 2 before, rounded to 2 decimals). Sort by **month**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')) SELECT month, revenue, ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg_3m FROM monthly ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by month first, then frame over the monthly rows.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH monthly AS (...) SELECT month, revenue, ROUND(AVG(revenue) OVER (ORDER BY month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg_3m FROM monthly ORDER BY month;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Frames over grouped rows are how rolling-quarter figures are made.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q3_c6",
+      "title": "Riddle: Best week of the north",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which 7-day stretch gave the Northern line its greatest total mana? Give me the stretch's last day and its total."
+        }
+      ],
+      "task": "For the `Northern` line, compute **total_7d** = sum of mana over the current and 6 previous days, counting **only full 7-day windows**. Return the `reading_day` (the window's last day) and **total_7d** for the highest total.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_frames",
+        "cte",
+        "scalar_subquery"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH w AS (SELECT reading_day, SUM(mana) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS total_7d, COUNT(*) OVER (ORDER BY reading_day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW) AS n FROM ley_readings WHERE ley_line = 'Northern') SELECT reading_day, total_7d FROM w WHERE n = 7 AND total_7d = (SELECT MAX(total_7d) FROM w WHERE n = 7);",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Sliding SUM plus a COUNT over the same frame, in a CTE.",
+          "xp_cost": 9
+        },
+        {
+          "text": "Keep full windows (n = 7), then find the max of those.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`... SELECT reading_day, total_7d FROM w WHERE n = 7 AND total_7d = (SELECT MAX(total_7d) FROM w WHERE n = 7);`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Rolling sum, full-window filter and max-match: three ideas from three chapters in one query.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\b(OVER|LAG|LEAD)\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    }
+  ]
+}

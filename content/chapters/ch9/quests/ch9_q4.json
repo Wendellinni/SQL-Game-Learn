@@ -1,0 +1,403 @@
+{
+  "id": "ch9_q4",
+  "chapter_id": "ch9",
+  "title": "Streaks and Silences",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "gaps_islands"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Deeper in, the echoes come in bursts: a run of sound, then silence, then another run."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Some heroes came to the Guildhall day after day. Those unbroken runs are called **islands**, and the silences between them are **gaps**."
+    },
+    {
+      "speaker": "archmage",
+      "text": "This is one of the most famous puzzles in SQL interviews. The trick is beautiful, once you see it."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Date minus row number: the same value for every day of a streak. Remember it. You'll be asked."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One more echo remains: who came back, and who never did."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch9_q4_l1",
+      "title": "The islands trick",
+      "body": "Number each hero's visits in date order with ROW_NUMBER. Then subtract that number (as days) from the date:\n\n| visit_date | rn | visit_date − rn |\n|---|---|---|\n| Mar 3 | 1 | **Mar 2** |\n| Mar 4 | 2 | **Mar 2** |\n| Mar 5 | 3 | **Mar 2** |\n| Mar 9 | 4 | **Mar 5** |\n| Mar 10 | 5 | **Mar 5** |\n\nWhile visits are on **consecutive** days, the date and the row number both go up by 1, so the difference stays the same. When a day is skipped, the difference jumps. That difference is a **group key** for each streak:\n\n```sql\nWITH g AS (\n  SELECT hero_name, visit_date,\n    visit_date - ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date)::int AS grp\n  FROM hall_visits\n)\nSELECT hero_name, MIN(visit_date) AS streak_start, MAX(visit_date) AS streak_end, COUNT(*) AS days\nFROM g\nGROUP BY hero_name, grp;\n```\n\n(`::int` is needed because ROW_NUMBER returns a bigint, and Postgres subtracts integers from dates.)",
+      "examples": [
+        {
+          "sql": "SELECT visit_date, ROW_NUMBER() OVER (ORDER BY visit_date) AS rn, visit_date - (ROW_NUMBER() OVER (ORDER BY visit_date))::int AS grp FROM hall_visits WHERE hero_name = 'Nyx Shadowmere' ORDER BY visit_date LIMIT 12;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Watch grp stay constant during a streak"
+        },
+        {
+          "sql": "WITH g AS (SELECT visit_date, visit_date - (ROW_NUMBER() OVER (ORDER BY visit_date))::int AS grp FROM hall_visits WHERE hero_name = 'Nyx Shadowmere') SELECT MIN(visit_date) AS streak_start, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY grp ORDER BY streak_start;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Nyx's streaks"
+        }
+      ],
+      "excel_bridge": "In Excel you'd add a helper column `=IF(A3=A2+1, C2, C2+1)` to number streaks, then pivot. The SQL trick needs no row-by-row logic."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c1",
+      "title": "Ingrid's streaks",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "List each of Ingrid Frostmane's streaks of consecutive visiting days."
+        }
+      ],
+      "task": "From `hall_visits` for `Ingrid Frostmane`, group her visits into streaks of consecutive days. Return **streak_start**, **streak_end** and **days** for each streak. Sort by **streak_start**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT visit_date, visit_date - (ROW_NUMBER() OVER (ORDER BY visit_date))::int AS grp FROM hall_visits WHERE hero_name = 'Ingrid Frostmane') SELECT MIN(visit_date) AS streak_start, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY grp ORDER BY streak_start;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "In a CTE: `visit_date - (ROW_NUMBER() OVER (ORDER BY visit_date))::int AS grp`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Group by grp. MIN and MAX of visit_date give each streak's ends.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH g AS (SELECT visit_date, visit_date - (ROW_NUMBER() OVER (ORDER BY visit_date))::int AS grp FROM hall_visits WHERE hero_name = 'Ingrid Frostmane') SELECT MIN(visit_date) AS streak_start, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY grp ORDER BY streak_start;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A single day with no neighbors is a streak of 1. That's still an island.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "visit_date\\s*-\\s*ROW_NUMBER",
+          "message": "Postgres can't subtract a bigint from a date. Wrap ROW_NUMBER in parentheses and cast it: `(ROW_NUMBER() OVER (...))::int`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c2",
+      "title": "The longest devotion",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each hero, how long was their longest streak?"
+        }
+      ],
+      "task": "Using the islands trick partitioned by hero, return `hero_name` and **longest_streak** (the most consecutive visiting days). Sort by **longest_streak** highest first, then `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date - (ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date))::int AS grp FROM hall_visits), streaks AS (SELECT hero_name, grp, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT hero_name, MAX(days) AS longest_streak FROM streaks GROUP BY hero_name ORDER BY longest_streak DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Partition the ROW_NUMBER by hero_name, so each hero's numbering is separate.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Step 2: count days per (hero_name, grp). Step 3: MAX of that per hero.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH g AS (...), streaks AS (SELECT hero_name, grp, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT hero_name, MAX(days) AS longest_streak FROM streaks GROUP BY hero_name ORDER BY longest_streak DESC, hero_name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Group twice: once to build streaks, once to pick each hero's best. This is the \"longest login streak\" interview question.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch9_q4_l2",
+      "title": "Three days in a row, and the gaps",
+      "body": "Two common variations:\n\n**\"Users active 3 or more days in a row\":** build the streaks, then keep those with `COUNT(*) >= 3` in HAVING.\n\n**The gaps** (silences) can come from LAG: any visit whose previous visit was more than 1 day ago starts a new island. That gives a second way to number streaks, which is also good for questions like \"sessions separated by 30 minutes of inactivity\":\n\n```sql\nWITH flagged AS (\n  SELECT hero_name, visit_date,\n    CASE WHEN visit_date - LAG(visit_date) OVER (PARTITION BY hero_name ORDER BY visit_date) = 1\n         THEN 0 ELSE 1 END AS new_streak\n  FROM hall_visits\n)\nSELECT hero_name, visit_date,\n  SUM(new_streak) OVER (PARTITION BY hero_name ORDER BY visit_date) AS streak_no\nFROM flagged;\n```\n\nFlag the starts, then a **running sum** of the flags numbers the streaks 1, 2, 3...",
+      "examples": [
+        {
+          "sql": "WITH flagged AS (SELECT visit_date, CASE WHEN visit_date - LAG(visit_date) OVER (ORDER BY visit_date) = 1 THEN 0 ELSE 1 END AS new_streak FROM hall_visits WHERE hero_name = 'Zara Sandveil') SELECT visit_date, new_streak, SUM(new_streak) OVER (ORDER BY visit_date) AS streak_no FROM flagged ORDER BY visit_date;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Flag, then run a sum"
+        }
+      ],
+      "excel_bridge": "The flag-and-running-sum method is the SQL version of the Excel helper column `=IF(A3-A2=1, C2, C2+1)`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c3",
+      "title": "The devoted few",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes ever visited on **five or more** days in a row? Count how many such streaks each had."
+        }
+      ],
+      "task": "Return `hero_name` and **long_streaks**: the number of that hero's streaks lasting **5 or more** consecutive days. Include only heroes with at least one. Sort by **long_streaks** highest first, then `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "having"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date - (ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date))::int AS grp FROM hall_visits), streaks AS (SELECT hero_name, grp FROM g GROUP BY hero_name, grp HAVING COUNT(*) >= 5) SELECT hero_name, COUNT(*) AS long_streaks FROM streaks GROUP BY hero_name ORDER BY long_streaks DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build streaks per (hero_name, grp), and keep those with HAVING COUNT(*) >= 5.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Then count the surviving streaks per hero.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH g AS (...), streaks AS (SELECT hero_name, grp FROM g GROUP BY hero_name, grp HAVING COUNT(*) >= 5) SELECT hero_name, COUNT(*) AS long_streaks FROM streaks GROUP BY hero_name ORDER BY long_streaks DESC, hero_name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Users active N days in a row\" is a top-five interview question for analyst roles.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c4",
+      "title": "Numbering the runs",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Number Zara Sandveil's streaks with the flag-and-sum method."
+        }
+      ],
+      "task": "From `hall_visits` for `Zara Sandveil`, flag each visit that starts a new streak (the previous visit was not exactly 1 day earlier, or there was none). Return `visit_date` and **streak_no** (the running sum of the flags). Sort by `visit_date`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "lag_lead",
+        "case_when"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH flagged AS (SELECT visit_date, CASE WHEN visit_date - LAG(visit_date) OVER (ORDER BY visit_date) = 1 THEN 0 ELSE 1 END AS new_streak FROM hall_visits WHERE hero_name = 'Zara Sandveil') SELECT visit_date, SUM(new_streak) OVER (ORDER BY visit_date) AS streak_no FROM flagged ORDER BY visit_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CASE on the LAG gap: 0 if the gap is exactly 1, else 1. The first visit's gap is NULL, so it falls to ELSE 1.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Then `SUM(new_streak) OVER (ORDER BY visit_date)`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH flagged AS (SELECT visit_date, CASE WHEN visit_date - LAG(visit_date) OVER (ORDER BY visit_date) = 1 THEN 0 ELSE 1 END AS new_streak FROM hall_visits WHERE hero_name = 'Zara Sandveil') SELECT visit_date, SUM(new_streak) OVER (ORDER BY visit_date) AS streak_no FROM flagged ORDER BY visit_date;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Same islands, different method. This one also handles rules like \"a gap of more than 2 days starts a new session\". Just change the CASE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c5",
+      "title": "Echo: Streak lengths, bucketed",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Alchemist's Workshop and the Counting House: across all heroes, how many streaks were short, medium and long?"
+        }
+      ],
+      "task": "Build every hero's streaks. Label each `short` (1 day), `medium` (2 to 4 days) or `long` (5 or more) as **length**. Return **length** and the number of streaks as **streaks**. Sort by **streaks** highest first.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "case_when",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date - (ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date))::int AS grp FROM hall_visits), streaks AS (SELECT hero_name, grp, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT CASE WHEN days = 1 THEN 'short' WHEN days <= 4 THEN 'medium' ELSE 'long' END AS length, COUNT(*) AS streaks FROM streaks GROUP BY length ORDER BY streaks DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build streaks, then CASE on the day count, then group by the label.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`CASE WHEN days = 1 THEN 'short' WHEN days <= 4 THEN 'medium' ELSE 'long' END AS length`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... SELECT CASE ... END AS length, COUNT(*) AS streaks FROM streaks GROUP BY length ORDER BY streaks DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A distribution of streak lengths shows how habit-forming something is. It's a real product-analytics chart.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q4_c6",
+      "title": "Riddle: The present devotion",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes are on a streak *right now*: their streak includes 14 June 2042, the last day before today? How long is it so far?"
+        }
+      ],
+      "task": "Return `hero_name` and **current_streak** (its length in days) for heroes whose streak ends on `DATE '2042-06-14'`. Sort by **current_streak** highest first, then `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "gaps_islands",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH g AS (SELECT hero_name, visit_date, visit_date - (ROW_NUMBER() OVER (PARTITION BY hero_name ORDER BY visit_date))::int AS grp FROM hall_visits), streaks AS (SELECT hero_name, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT hero_name, days AS current_streak FROM streaks WHERE streak_end = DATE '2042-06-14' ORDER BY current_streak DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build all streaks with their end dates.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Keep those whose MAX(visit_date) is 2042-06-14.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... streaks AS (SELECT hero_name, MAX(visit_date) AS streak_end, COUNT(*) AS days FROM g GROUP BY hero_name, grp) SELECT hero_name, days AS current_streak FROM streaks WHERE streak_end = DATE '2042-06-14' ORDER BY current_streak DESC, hero_name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Current streak\" is what every habit app shows on its home screen. It's just the island that touches today.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "id": "ch9_q5",
+  "chapter_id": "ch9",
+  "title": "The Leviathan's Wake",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "cohort_retention"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "At the end of the hall, the floor gives way to black water. Something vast moves under the surface, and the echoes it makes are slow and deep."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The last question of the Hall: of the heroes who first came in January, how many came back in February? In March?"
+    },
+    {
+      "speaker": "archmage",
+      "text": "That's a **cohort** analysis. Every company with users asks it every week."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Cohort, months since start, retained count, share. You can now answer the question every product team asks."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The water stirs. Rest. Then face what lives beneath."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch9_q5_l1",
+      "title": "Cohorts",
+      "body": "A **cohort** is a group that started at the same time: here, heroes whose **first visit** was in the same month.\n\nStep 1: tag every visit with the hero's first visit, using a window (no join needed):\n\n```sql\nSELECT hero_name, visit_date,\n       MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit\nFROM hall_visits;\n```\n\nStep 2: turn dates into months, and count **months since the first visit**:\n\n```sql\nDATE_TRUNC('month', first_visit)::date AS cohort_month,\n(EXTRACT(YEAR FROM visit_date) - EXTRACT(YEAR FROM first_visit)) * 12\n  + EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number\n```\n\nMonth 0 is the starting month. Month 1 is the next calendar month, and so on.",
+      "examples": [
+        {
+          "sql": "SELECT hero_name, visit_date, MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit FROM hall_visits ORDER BY hero_name, visit_date LIMIT 8;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Every visit, tagged with the first"
+        },
+        {
+          "sql": "WITH f AS (SELECT hero_name, MIN(visit_date) AS first_visit FROM hall_visits GROUP BY hero_name) SELECT DATE_TRUNC('month', first_visit)::date AS cohort_month, COUNT(*) AS heroes FROM f GROUP BY cohort_month ORDER BY cohort_month;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "Cohort sizes"
+        }
+      ],
+      "excel_bridge": "Power BI cohort charts are usually built with a calculated column for first date, then a matrix with cohort on rows and months-since on columns. You're writing the same thing in SQL."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c1",
+      "title": "The founding cohorts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "How many heroes began in each month?"
+        }
+      ],
+      "task": "From `hall_visits`, find each hero's first visit. Return **cohort_month** (`DATE_TRUNC('month', first_visit)::date`) and the number of heroes as **heroes**. Sort by **cohort_month**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "cte"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "WITH f AS (SELECT hero_name, MIN(visit_date) AS first_visit FROM hall_visits GROUP BY hero_name) SELECT DATE_TRUNC('month', first_visit)::date AS cohort_month, COUNT(*) AS heroes FROM f GROUP BY cohort_month ORDER BY cohort_month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "First visit per hero: `MIN(visit_date)` grouped by hero_name.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Then group those by `DATE_TRUNC('month', first_visit)::date`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WITH f AS (SELECT hero_name, MIN(visit_date) AS first_visit FROM hall_visits GROUP BY hero_name) SELECT DATE_TRUNC('month', first_visit)::date AS cohort_month, COUNT(*) AS heroes FROM f GROUP BY cohort_month ORDER BY cohort_month;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The cohort size is the denominator for every retention percentage that follows.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c2",
+      "title": "Months since the first",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Tag every one of Aldric Vane's visits with how many months it came after his first."
+        }
+      ],
+      "task": "From `hall_visits` for `Aldric Vane`, return `visit_date`, **first_visit** (his earliest visit, using a window) and **month_number** (calendar months from the first visit's month to this visit's month). Sort by `visit_date`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "date_parts"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH t AS (SELECT visit_date, MIN(visit_date) OVER () AS first_visit FROM hall_visits WHERE hero_name = 'Aldric Vane') SELECT visit_date, first_visit, (EXTRACT(YEAR FROM visit_date) - EXTRACT(YEAR FROM first_visit)) * 12 + EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number FROM t ORDER BY visit_date;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`MIN(visit_date) OVER ()` gives his first visit on every row (WHERE already kept only Aldric).",
+          "xp_cost": 4
+        },
+        {
+          "text": "month_number = `(year difference) * 12 + (month difference)`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... (EXTRACT(YEAR FROM visit_date) - EXTRACT(YEAR FROM first_visit)) * 12 + EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number ...`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The year part looks unnecessary when everything is in 2042, but it keeps the formula correct across New Year.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch9_q5_l2",
+      "title": "The retention table",
+      "body": "Put it together. For each cohort and month number, count the **distinct** heroes who visited:\n\n```sql\nWITH tagged AS (\n  SELECT hero_name, visit_date,\n         MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit\n  FROM hall_visits\n),\nbuckets AS (\n  SELECT hero_name,\n         DATE_TRUNC('month', first_visit)::date AS cohort_month,\n         EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number\n  FROM tagged\n)\nSELECT cohort_month, month_number, COUNT(DISTINCT hero_name) AS active\nFROM buckets\nGROUP BY cohort_month, month_number;\n```\n\nThen divide by the month-0 count of the same cohort to get **retention %**. A window does that neatly:\n\n```sql\nFIRST_VALUE(active) OVER (PARTITION BY cohort_month ORDER BY month_number)\n```\n\n(The short month formula above is fine because every visit is in 2042.)",
+      "examples": [
+        {
+          "sql": "WITH tagged AS (SELECT hero_name, visit_date, MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit FROM hall_visits), buckets AS (SELECT hero_name, DATE_TRUNC('month', first_visit)::date AS cohort_month, EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number FROM tagged) SELECT cohort_month, month_number, COUNT(DISTINCT hero_name) AS active FROM buckets GROUP BY cohort_month, month_number ORDER BY cohort_month, month_number;",
+          "dataset_id": "chronicle_v1",
+          "runnable": true,
+          "caption": "The long form of the retention table"
+        }
+      ],
+      "excel_bridge": "This long table is what you'd load into a Power BI matrix: cohort_month on rows, month_number on columns, active (or %) as values."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c3",
+      "title": "Who returned",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Build the retention table: for each cohort and month number, how many heroes visited?"
+        }
+      ],
+      "task": "Return **cohort_month**, **month_number** and **active** (the count of distinct heroes from that cohort who visited in that month). Sort by **cohort_month**, then **month_number**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH tagged AS (SELECT hero_name, visit_date, MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit FROM hall_visits), buckets AS (SELECT hero_name, DATE_TRUNC('month', first_visit)::date AS cohort_month, EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number FROM tagged) SELECT cohort_month, month_number, COUNT(DISTINCT hero_name) AS active FROM buckets GROUP BY cohort_month, month_number ORDER BY cohort_month, month_number;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Tag each visit with first_visit (a window), then derive cohort_month and month_number.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Count DISTINCT heroes, because a hero can visit many times in one month.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... SELECT cohort_month, month_number, COUNT(DISTINCT hero_name) AS active FROM buckets GROUP BY cohort_month, month_number ORDER BY cohort_month, month_number;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "COUNT(DISTINCT) matters: retention counts *people*, not visits.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "COUNT\\s*\\(\\s*\\*\\s*\\)\\s+AS\\s+active",
+          "message": "COUNT(*) counts visits. Retention counts heroes, and one hero can visit many times a month. Use COUNT(DISTINCT hero_name)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c4",
+      "title": "Retention, as a share",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Now the percentages: what share of each cohort was still visiting in each month?"
+        }
+      ],
+      "task": "Extend the retention table with **cohort_size** (that cohort's month-0 active count) and **retention_pct** = `100.0 * active / cohort_size`, rounded to 1 decimal. Return **cohort_month**, **month_number**, **active**, **cohort_size** and **retention_pct**. Sort by **cohort_month**, then **month_number**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "window_frames",
+        "cte_chain"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH tagged AS (SELECT hero_name, visit_date, MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit FROM hall_visits), buckets AS (SELECT hero_name, DATE_TRUNC('month', first_visit)::date AS cohort_month, EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number FROM tagged), retention AS (SELECT cohort_month, month_number, COUNT(DISTINCT hero_name) AS active FROM buckets GROUP BY cohort_month, month_number) SELECT cohort_month, month_number, active, FIRST_VALUE(active) OVER (PARTITION BY cohort_month ORDER BY month_number) AS cohort_size, ROUND(100.0 * active / FIRST_VALUE(active) OVER (PARTITION BY cohort_month ORDER BY month_number), 1) AS retention_pct FROM retention ORDER BY cohort_month, month_number;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Put the previous query in a CTE called retention.",
+          "xp_cost": 9
+        },
+        {
+          "text": "The cohort size is month 0's active count: `FIRST_VALUE(active) OVER (PARTITION BY cohort_month ORDER BY month_number)`.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`... SELECT cohort_month, month_number, active, FIRST_VALUE(active) OVER (...) AS cohort_size, ROUND(100.0 * active / FIRST_VALUE(active) OVER (...), 1) AS retention_pct FROM retention ORDER BY cohort_month, month_number;`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "This is a full retention analysis, the kind analysts present to product teams every week, built from four named steps.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c5",
+      "title": "Echo: Lapsed heroes",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Chronomancer's Tower and the Catacombs: which heroes haven't visited in over 30 days, as of today, 15 June 2042?"
+        }
+      ],
+      "task": "Return `hero_name` and **last_visit** for heroes whose most recent visit was **more than 30 days** before `DATE '2042-06-15'`, and **days_away** (the number of days since). Sort by **days_away** highest first, then `hero_name`.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "date_arithmetic",
+        "having"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT hero_name, MAX(visit_date) AS last_visit, DATE '2042-06-15' - MAX(visit_date) AS days_away FROM hall_visits GROUP BY hero_name HAVING DATE '2042-06-15' - MAX(visit_date) > 30 ORDER BY days_away DESC, hero_name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by hero and take MAX(visit_date).",
+          "xp_cost": 4
+        },
+        {
+          "text": "Filter groups with HAVING: `DATE '2042-06-15' - MAX(visit_date) > 30`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT hero_name, MAX(visit_date) AS last_visit, DATE '2042-06-15' - MAX(visit_date) AS days_away FROM hall_visits GROUP BY hero_name HAVING DATE '2042-06-15' - MAX(visit_date) > 30 ORDER BY days_away DESC, hero_name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Churned\" usually means no activity for N days. This is the list a retention team would email.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch9_q5_c6",
+      "title": "Riddle: Returned the next month",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each cohort: what share of its heroes came back in the very next month (month 1)?"
+        }
+      ],
+      "task": "Return **cohort_month**, **cohort_size** (heroes in the cohort) and **month1_pct**: the percentage who visited in month 1, rounded to 1 decimal (0 if none). Sort by **cohort_month**.",
+      "dataset_id": "chronicle_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cohort_retention",
+        "conditional_aggregation"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH tagged AS (SELECT hero_name, visit_date, MIN(visit_date) OVER (PARTITION BY hero_name) AS first_visit FROM hall_visits), buckets AS (SELECT hero_name, DATE_TRUNC('month', first_visit)::date AS cohort_month, EXTRACT(MONTH FROM visit_date) - EXTRACT(MONTH FROM first_visit) AS month_number FROM tagged) SELECT cohort_month, COUNT(DISTINCT hero_name) AS cohort_size, ROUND(100.0 * COUNT(DISTINCT hero_name) FILTER (WHERE month_number = 1) / COUNT(DISTINCT hero_name), 1) AS month1_pct FROM buckets GROUP BY cohort_month ORDER BY cohort_month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Every hero has a month-0 row, so COUNT(DISTINCT hero_name) per cohort is the cohort size.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`COUNT(DISTINCT hero_name) FILTER (WHERE month_number = 1)` counts the returners.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`... SELECT cohort_month, COUNT(DISTINCT hero_name) AS cohort_size, ROUND(100.0 * COUNT(DISTINCT hero_name) FILTER (WHERE month_number = 1) / COUNT(DISTINCT hero_name), 1) AS month1_pct FROM buckets GROUP BY cohort_month ORDER BY cohort_month;`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Conditional aggregation from the Counting House, on top of window-tagged cohorts. \"Month-1 retention by cohort\" is a headline product metric.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}
