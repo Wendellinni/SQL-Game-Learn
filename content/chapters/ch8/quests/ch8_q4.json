@@ -1,0 +1,391 @@
+{
+  "id": "ch8_q4",
+  "chapter_id": "ch8",
+  "title": "Ranks of the Order",
+  "order": 4,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "ranking_functions"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A pool of perfectly still water. In it, the heroes of the realm appear in a line, each with a number glowing above their head."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A window can do more than total. Give it an ORDER BY and it can **rank**."
+    },
+    {
+      "speaker": "archmage",
+      "text": "There are three ranking spells. They differ only in how they treat a tie, and interviewers love that difference."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "ROW_NUMBER never ties. RANK ties and skips. DENSE_RANK ties and doesn't skip."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Now: the champions of each guild."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch8_q4_l1",
+      "title": "ROW_NUMBER, RANK, DENSE_RANK",
+      "body": "Ranking functions need `ORDER BY` inside the `OVER`:\n\n```sql\nSELECT name, threat_level,\n  ROW_NUMBER() OVER (ORDER BY threat_level DESC) AS row_num,\n  RANK()       OVER (ORDER BY threat_level DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY threat_level DESC) AS dense\nFROM monsters;\n```\n\nWith threat levels 10, 9, 8, 7, **6, 6**, 5:\n\n| threat | ROW_NUMBER | RANK | DENSE_RANK |\n|---|---|---|---|\n| 7 | 4 | 4 | 4 |\n| 6 | 5 | 5 | 5 |\n| 6 | 6 | 5 | 5 |\n| 5 | 7 | **7** | **6** |\n\n- **ROW_NUMBER**: always 1, 2, 3... Ties get an arbitrary order unless you add a tiebreaker.\n- **RANK**: ties share a rank, then it **skips** (like Olympic medals).\n- **DENSE_RANK**: ties share a rank, with **no gaps**.\n\nThe `ORDER BY` inside OVER decides the ranking. The `ORDER BY` at the end only sorts the output.",
+      "examples": [
+        {
+          "sql": "SELECT name, threat_level, ROW_NUMBER() OVER (ORDER BY threat_level DESC, name) AS row_num, RANK() OVER (ORDER BY threat_level DESC) AS rnk, DENSE_RANK() OVER (ORDER BY threat_level DESC) AS dense FROM monsters ORDER BY threat_level DESC, name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "All three, side by side"
+        }
+      ],
+      "excel_bridge": "`RANK()` is Excel's `RANK.EQ`. DAX's `RANKX(..., Skip)` is RANK and `RANKX(..., Dense)` is DENSE_RANK. Excel has no built-in dense rank."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c1",
+      "title": "The bestiary's threat order",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Rank the monsters by threat level, highest first. Tied monsters share a rank, and the next rank skips."
+        }
+      ],
+      "task": "From `monsters`, return `name`, `threat_level` and **threat_rank** using `RANK()` ordered by `threat_level` highest first. Sort by **threat_rank**, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, threat_level, RANK() OVER (ORDER BY threat_level DESC) AS threat_rank FROM monsters ORDER BY threat_rank, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`RANK() OVER (ORDER BY threat_level DESC)`",
+          "xp_cost": 3
+        },
+        {
+          "text": "Sorting the output by the rank, then name, keeps tied monsters in a fixed order.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, threat_level, RANK() OVER (ORDER BY threat_level DESC) AS threat_rank FROM monsters ORDER BY threat_rank, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Two monsters at threat 6 share rank 5. The next one gets rank 7, because two places were used.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c2",
+      "title": "Without gaps",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Now the same order, but with no gaps after a tie."
+        }
+      ],
+      "task": "From `monsters`, return `name`, `threat_level` and **threat_rank** using `DENSE_RANK()` ordered by `threat_level` highest first. Sort by **threat_rank**, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, threat_level, DENSE_RANK() OVER (ORDER BY threat_level DESC) AS threat_rank FROM monsters ORDER BY threat_rank, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Swap RANK for DENSE_RANK.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`DENSE_RANK() OVER (ORDER BY threat_level DESC) AS threat_rank`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, threat_level, DENSE_RANK() OVER (ORDER BY threat_level DESC) AS threat_rank FROM monsters ORDER BY threat_rank, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "DENSE_RANK answers \"what is the Nth distinct value?\" RANK answers \"how many came before me, plus one?\"",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c3",
+      "title": "The roll call",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Number every hero from the highest level down. One number each."
+        }
+      ],
+      "task": "From `heroes`, return **position** using `ROW_NUMBER()` ordered by `level` highest first, plus `name` and `level`. Sort by **position**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT ROW_NUMBER() OVER (ORDER BY level DESC) AS position, name, level FROM heroes ORDER BY position;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`ROW_NUMBER() OVER (ORDER BY level DESC) AS position`",
+          "xp_cost": 2
+        },
+        {
+          "text": "It can come first in the SELECT list, like any column.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT ROW_NUMBER() OVER (ORDER BY level DESC) AS position, name, level FROM heroes ORDER BY position;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "Every hero's level is different here, so the order is fixed. If levels could tie, you'd add a tiebreaker such as `name` inside the OVER.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch8_q4_l2",
+      "title": "Ranking within groups",
+      "body": "Add `PARTITION BY` and the ranking **restarts** in each group:\n\n```sql\nSELECT name, class, level,\n  RANK() OVER (PARTITION BY class ORDER BY level DESC) AS class_rank\nFROM heroes;\n```\n\nThe top hero of **each** class gets rank 1.\n\nYou can also rank by an aggregate. Rank on top of a GROUP BY, or rank a CTE:\n\n```sql\nSELECT hero_id, COUNT(*) AS fights,\n  RANK() OVER (ORDER BY COUNT(*) DESC) AS fight_rank\nFROM encounters\nGROUP BY hero_id;\n```",
+      "examples": [
+        {
+          "sql": "SELECT name, class, level, RANK() OVER (PARTITION BY class ORDER BY level DESC) AS class_rank FROM heroes ORDER BY class, class_rank;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Ranks restart in each class"
+        }
+      ],
+      "excel_bridge": "`RANKX(ALLEXCEPT(Heroes, Heroes[class]), Heroes[level])` in DAX. In Excel, a `COUNTIFS` trick: 1 + the number of same-class heroes with a higher level."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c4",
+      "title": "First of their calling",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Rank each hero within their class by level."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class`, `level` and **class_rank** (`RANK()` within each class, highest level first). Sort by `class`, then **class_rank**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level, RANK() OVER (PARTITION BY class ORDER BY level DESC) AS class_rank FROM heroes ORDER BY class, class_rank;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Partition by class, order by level descending.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`RANK() OVER (PARTITION BY class ORDER BY level DESC) AS class_rank`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, class, level, RANK() OVER (PARTITION BY class ORDER BY level DESC) AS class_rank FROM heroes ORDER BY class, class_rank;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "PARTITION BY makes the ranking restart for each class.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c5",
+      "title": "Podium of victories",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Place the heroes by victories. Ties share a place, with no gaps."
+        }
+      ],
+      "task": "With a CTE of victories per hero, return `name`, **victories** and **place** (`DENSE_RANK()` by victories, highest first). Sort by **place**, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH wins AS (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id) SELECT h.name, w.victories, DENSE_RANK() OVER (ORDER BY w.victories DESC) AS place FROM wins AS w JOIN heroes AS h ON h.hero_id = w.hero_id ORDER BY place, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Count victories in a CTE, then rank the CTE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`DENSE_RANK() OVER (ORDER BY w.victories DESC) AS place`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH wins AS (...) SELECT h.name, w.victories, DENSE_RANK() OVER (ORDER BY w.victories DESC) AS place FROM wins AS w JOIN heroes AS h ON h.hero_id = w.hero_id ORDER BY place, h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Many heroes tie here. DENSE_RANK gives places 1, 2 and 3 with no gaps. RANK would skip.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q4_c6",
+      "title": "Riddle: The third-greatest worth",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "\"Find the Nth highest value\" is asked in nearly every SQL interview. What is the **third**-highest distinct `base_value` among items, and which item holds it?"
+        }
+      ],
+      "task": "Return `name` and `base_value` of the item(s) whose `base_value` has `DENSE_RANK()` 3 when ordered highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT name, base_value, DENSE_RANK() OVER (ORDER BY base_value DESC) AS r FROM items) SELECT name, base_value FROM ranked WHERE r = 3;",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Rank in a CTE, then filter the CTE (you can't filter a window directly).",
+          "xp_cost": 4
+        },
+        {
+          "text": "`DENSE_RANK() OVER (ORDER BY base_value DESC) AS r`, then `WHERE r = 3`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH ranked AS (SELECT name, base_value, DENSE_RANK() OVER (ORDER BY base_value DESC) AS r FROM items) SELECT name, base_value FROM ranked WHERE r = 3;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "DENSE_RANK = N gives the Nth highest *distinct* value, even with ties above it. This works for any N, unlike the nested-MAX trick.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    }
+  ]
+}

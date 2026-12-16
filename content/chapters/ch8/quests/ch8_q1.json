@@ -1,0 +1,396 @@
+{
+  "id": "ch8_q1",
+  "chapter_id": "ch8",
+  "title": "The Named Vision",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "cte"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Beyond the Catacombs lies a cavern of still, silver pools. Each one shows a different picture when you lean over it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Scrying Pools. In the Catacombs, you nested questions inside questions until they were hard to read. Here, you give each vision a **name**, and then build on it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Remember the hoard riddle, where you wrote the same subquery twice? Today you write it once."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A named step can be read, checked and reused. Professionals write CTEs constantly for exactly that reason."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, many visions in a row, one feeding the next."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch8_q1_l1",
+      "title": "WITH: naming a step",
+      "body": "A **CTE** (common table expression) names a query so you can use it like a table:\n\n```sql\nWITH hoards AS (\n  SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard\n  FROM inventory AS inv\n  JOIN items AS it ON it.item_id = inv.item_id\n  GROUP BY inv.hero_id\n)\nSELECT hero_id, hoard\nFROM hoards\nWHERE hoard > (SELECT AVG(hoard) FROM hoards);\n```\n\n- `WITH name AS ( ... )` comes **before** the main `SELECT`.\n- The CTE exists only for this one query.\n- You can refer to it **more than once**. Above, `hoards` is used in FROM and again inside the subquery.\n\nA CTE does the same job as a derived table, but it reads top to bottom instead of inside out.",
+      "examples": [
+        {
+          "sql": "WITH hoards AS (SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard FROM inventory AS inv JOIN items AS it ON it.item_id = inv.item_id GROUP BY inv.hero_id) SELECT hero_id, hoard FROM hoards ORDER BY hoard DESC LIMIT 5;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Name the step, then use it"
+        },
+        {
+          "sql": "WITH hoards AS (SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard FROM inventory AS inv JOIN items AS it ON it.item_id = inv.item_id GROUP BY inv.hero_id) SELECT ROUND(AVG(hoard), 1) AS avg_hoard, MAX(hoard) AS max_hoard FROM hoards;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Use it again for a summary"
+        }
+      ],
+      "excel_bridge": "A CTE is a named query in Power Query: you build `Hoards` as its own query, then reference it from another. In DAX, it's like `VAR hoards = ...` followed by `RETURN`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c1",
+      "title": "The hoard riddle, retold",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Catacombs' hoard riddle again, but this time write the hoard query only once."
+        }
+      ],
+      "task": "Using a CTE named `hoards` (one row per hero, with total `base_value * quantity` as **hoard**), return `name` and **hoard** for heroes whose hoard is above the average hoard. Sort by **hoard** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH hoards AS (SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard FROM inventory AS inv JOIN items AS it ON it.item_id = inv.item_id GROUP BY inv.hero_id) SELECT h.name, ho.hoard FROM hoards AS ho JOIN heroes AS h ON h.hero_id = ho.hero_id WHERE ho.hoard > (SELECT AVG(hoard) FROM hoards) ORDER BY ho.hoard DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Start with `WITH hoards AS (SELECT inv.hero_id, SUM(...) AS hoard FROM inventory ... GROUP BY inv.hero_id)`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Then join `hoards` to `heroes` for the names, and compare to `(SELECT AVG(hoard) FROM hoards)`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH hoards AS (...) SELECT h.name, ho.hoard FROM hoards AS ho JOIN heroes AS h ON h.hero_id = ho.hero_id WHERE ho.hoard > (SELECT AVG(hoard) FROM hoards) ORDER BY ho.hoard DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Same answer as the Catacombs version, with half the code. The hoard logic lives in one place, so a fix there fixes every use.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c2",
+      "title": "The proven",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have won at least three times?"
+        }
+      ],
+      "task": "Write a CTE `wins` with each hero's number of `victory` encounters as **victories**. Then return `name` and **victories** for heroes with **3 or more**. Sort by **victories** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "WITH wins AS (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id) SELECT h.name, w.victories FROM wins AS w JOIN heroes AS h ON h.hero_id = w.hero_id WHERE w.victories >= 3 ORDER BY w.victories DESC, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The CTE groups encounters by hero. The main query joins and filters.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WITH wins AS (SELECT hero_id, COUNT(*) AS victories FROM encounters WHERE outcome = 'victory' GROUP BY hero_id)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`... SELECT h.name, w.victories FROM wins AS w JOIN heroes AS h ON h.hero_id = w.hero_id WHERE w.victories >= 3 ORDER BY w.victories DESC, h.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Because the count is a plain column of `wins`, the main query filters it with WHERE. No HAVING needed.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c3",
+      "title": "Gold per sword",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A rich guild with many members may be poorer, per head, than a small one. Show the gold per member."
+        }
+      ],
+      "task": "Write a CTE `members` with each `guild_id` and its hero count as **members**. Join it to `guilds` and return the guild `name` as **guild**, **members**, and `treasury_gold` divided by members, rounded to 1 decimal, as **gold_per_member**. Sort by **gold_per_member** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "type_casting"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH members AS (SELECT guild_id, COUNT(*) AS members FROM heroes WHERE guild_id IS NOT NULL GROUP BY guild_id) SELECT g.name AS guild, m.members, ROUND(g.treasury_gold::numeric / m.members, 1) AS gold_per_member FROM guilds AS g JOIN members AS m ON m.guild_id = g.guild_id ORDER BY gold_per_member DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Count heroes per guild in the CTE. Leave out the NULL guild.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Integer divided by integer drops the decimals in Postgres. Cast one side: `g.treasury_gold::numeric / m.members`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH members AS (SELECT guild_id, COUNT(*) AS members FROM heroes WHERE guild_id IS NOT NULL GROUP BY guild_id) SELECT g.name AS guild, m.members, ROUND(g.treasury_gold::numeric / m.members, 1) AS gold_per_member FROM guilds AS g JOIN members AS m ON m.guild_id = g.guild_id ORDER BY gold_per_member DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Pre-counting members in a CTE means the join has one row per guild, so there's no Doubling Curse.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch8_q1_l2",
+      "title": "Several uses of one name",
+      "body": "Because a CTE has a name, you can compare rows to a summary of the **same** step:\n\n```sql\nWITH fights AS (\n  SELECT monster_id, COUNT(*) AS encounters\n  FROM encounters\n  GROUP BY monster_id\n)\nSELECT m.name, f.encounters\nFROM fights AS f\nJOIN monsters AS m ON m.monster_id = f.monster_id\nWHERE f.encounters > (SELECT AVG(encounters) FROM fights);\n```\n\nCompare that to the Catacombs version, which needed a derived table inside a scalar subquery inside HAVING. Same logic, much easier to read.",
+      "examples": [
+        {
+          "sql": "WITH fights AS (SELECT monster_id, COUNT(*) AS encounters FROM encounters GROUP BY monster_id) SELECT ROUND(AVG(encounters), 2) AS avg_fights FROM fights;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "The summary of the step"
+        }
+      ],
+      "excel_bridge": "Like a helper column plus a single `=AVERAGE()` cell that every row compares against."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c4",
+      "title": "Often fought, plainly written",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Rewrite a Catacomb riddle: monsters fought more often than the average fought monster."
+        }
+      ],
+      "task": "With a CTE of encounter counts per monster, return the monster's `name` and **encounters** for monsters above the average count. Sort by **encounters** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH fights AS (SELECT monster_id, COUNT(*) AS encounters FROM encounters GROUP BY monster_id) SELECT m.name, f.encounters FROM fights AS f JOIN monsters AS m ON m.monster_id = f.monster_id WHERE f.encounters > (SELECT AVG(encounters) FROM fights) ORDER BY f.encounters DESC, m.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CTE: `SELECT monster_id, COUNT(*) AS encounters FROM encounters GROUP BY monster_id`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Compare each row to `(SELECT AVG(encounters) FROM fights)`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH fights AS (...) SELECT m.name, f.encounters FROM fights AS f JOIN monsters AS m ON m.monster_id = f.monster_id WHERE f.encounters > (SELECT AVG(encounters) FROM fights) ORDER BY f.encounters DESC, m.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Interviewers often ask you to rewrite a nested query as a CTE. This is that exercise.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c5",
+      "title": "Echo: Every dungeon's toll",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Bridge of Bonds, LEFT JOIN. Every dungeon and its number of encounters, the unvisited ones too."
+        }
+      ],
+      "task": "With a CTE of encounter counts per `dungeon_id`, LEFT JOIN `dungeons` to it. Return the dungeon `name` and **encounters**, showing 0 where there are none. Sort by **encounters** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "left_join",
+        "coalesce_nullif"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH visits AS (SELECT dungeon_id, COUNT(*) AS encounters FROM encounters GROUP BY dungeon_id) SELECT d.name, COALESCE(v.encounters, 0) AS encounters FROM dungeons AS d LEFT JOIN visits AS v ON v.dungeon_id = d.dungeon_id ORDER BY encounters DESC, d.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Count per dungeon in the CTE. Keep every dungeon with a LEFT JOIN.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Unvisited dungeons get NULL from the CTE. `COALESCE(v.encounters, 0)` turns that into 0.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH visits AS (...) SELECT d.name, COALESCE(v.encounters, 0) AS encounters FROM dungeons AS d LEFT JOIN visits AS v ON v.dungeon_id = d.dungeon_id ORDER BY encounters DESC, d.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Counting in a CTE and then LEFT JOINing is a clean way to report \"every X and its count, including zero\".",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q1_c6",
+      "title": "Riddle: The bloodiest month",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "In which month of 2042 were the most encounters fought? If months tie, show them all."
+        }
+      ],
+      "task": "With a CTE of encounters per month (`TO_CHAR(fought_on, 'YYYY-MM')` as **month**), return **month** and **encounters** for the month(s) with the highest count. Sort by **month**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "date_formatting"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(fought_on, 'YYYY-MM') AS month, COUNT(*) AS encounters FROM encounters GROUP BY TO_CHAR(fought_on, 'YYYY-MM')) SELECT month, encounters FROM monthly WHERE encounters = (SELECT MAX(encounters) FROM monthly) ORDER BY month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "CTE: group encounters by `TO_CHAR(fought_on, 'YYYY-MM')`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Keep the rows that equal `(SELECT MAX(encounters) FROM monthly)`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH monthly AS (SELECT TO_CHAR(fought_on, 'YYYY-MM') AS month, COUNT(*) AS encounters FROM encounters GROUP BY TO_CHAR(fought_on, 'YYYY-MM')) SELECT month, encounters FROM monthly WHERE encounters = (SELECT MAX(encounters) FROM monthly) ORDER BY month;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Name the step, then compare it to its own maximum. That keeps ties, which LIMIT 1 would hide.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "id": "ch8_q2",
+  "chapter_id": "ch8",
+  "title": "Chained Visions",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "cte_chain"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The pools are linked by thin channels. Water from one runs into the next, and each pool shows the last one's vision, refined."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You know Power Query's *Applied Steps*: each step takes the one before it. A chain of CTEs works exactly the same way."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Today you'll build analyses three and four steps deep, and every step will be readable."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Step by step, each with a name. If an answer looks wrong, you can look at any step on its own."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, a new kind of vision: one where each row can see the rows around it."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch8_q2_l1",
+      "title": "Chaining CTEs",
+      "body": "Write several CTEs separated by **commas**, with only one `WITH` at the start. Each one can use the CTEs above it:\n\n```sql\nWITH stats AS (\n  SELECT hero_id,\n         COUNT(*) AS fights,\n         COUNT(*) FILTER (WHERE outcome = 'victory') AS wins\n  FROM encounters\n  GROUP BY hero_id\n),\nrates AS (\n  SELECT hero_id, fights, ROUND(100.0 * wins / fights, 1) AS win_pct\n  FROM stats\n)\nSELECT h.name, r.fights, r.win_pct\nFROM rates AS r\nJOIN heroes AS h ON h.hero_id = r.hero_id;\n```\n\nRead it like a recipe: gather the stats, turn them into rates, then attach names.",
+      "examples": [
+        {
+          "sql": "WITH stats AS (SELECT hero_id, COUNT(*) AS fights, COUNT(*) FILTER (WHERE outcome = 'victory') AS wins FROM encounters GROUP BY hero_id), rates AS (SELECT hero_id, fights, ROUND(100.0 * wins / fights, 1) AS win_pct FROM stats) SELECT h.name, r.fights, r.win_pct FROM rates AS r JOIN heroes AS h ON h.hero_id = r.hero_id ORDER BY r.win_pct DESC, h.name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "A three-step recipe"
+        }
+      ],
+      "excel_bridge": "This is the Applied Steps pane, written out. Each CTE is a step with a name you chose, instead of `#\"Grouped Rows1\"`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c1",
+      "title": "Rates of triumph",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Each seasoned hero's win rate: only those with three or more encounters."
+        }
+      ],
+      "task": "Chain two CTEs: `stats` (per hero: **fights** and **wins**) and `rates` (adds **win_pct** = `100.0 * wins / fights`, rounded to 1 decimal). Return `name`, **fights** and **win_pct** for heroes with **3 or more** fights. Sort by **win_pct** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte_chain",
+        "conditional_aggregation"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH stats AS (SELECT hero_id, COUNT(*) AS fights, COUNT(*) FILTER (WHERE outcome = 'victory') AS wins FROM encounters GROUP BY hero_id), rates AS (SELECT hero_id, fights, ROUND(100.0 * wins / fights, 1) AS win_pct FROM stats) SELECT h.name, r.fights, r.win_pct FROM rates AS r JOIN heroes AS h ON h.hero_id = r.hero_id WHERE r.fights >= 3 ORDER BY r.win_pct DESC, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`stats`: `COUNT(*) AS fights, COUNT(*) FILTER (WHERE outcome = 'victory') AS wins`, grouped by hero_id.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`rates` reads from `stats`. Separate the CTEs with a comma, and write WITH only once.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH stats AS (...), rates AS (SELECT hero_id, fights, ROUND(100.0 * wins / fights, 1) AS win_pct FROM stats) SELECT h.name, r.fights, r.win_pct FROM rates AS r JOIN heroes AS h ON h.hero_id = r.hero_id WHERE r.fights >= 3 ORDER BY r.win_pct DESC, h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Each step does one thing. If a rate looks odd, run `SELECT * FROM stats` to check the step before it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\)\\s*,?\\s*WITH\\s",
+          "message": "Only write WITH once. Separate the following CTEs with commas: `WITH a AS (...), b AS (...)`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c2",
+      "title": "Months of plenty",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Counting House's market ledger: which months brought in more coin than the average month?"
+        }
+      ],
+      "task": "From `market_sales`, chain `monthly` (each **month** as `TO_CHAR(sold_at, 'YYYY-MM')` and **revenue** = `SUM(quantity * unit_price)`) and `avg_month` (the average revenue as **avg_revenue**). Return **month** and **revenue** for months above the average. Sort by **month**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte_chain",
+        "date_formatting"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')), avg_month AS (SELECT AVG(revenue) AS avg_revenue FROM monthly) SELECT m.month, m.revenue FROM monthly AS m CROSS JOIN avg_month AS a WHERE m.revenue > a.avg_revenue ORDER BY m.month;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`avg_month` has exactly one row. You can CROSS JOIN it so every month can see the average.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`FROM monthly AS m CROSS JOIN avg_month AS a WHERE m.revenue > a.avg_revenue`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH monthly AS (...), avg_month AS (SELECT AVG(revenue) AS avg_revenue FROM monthly) SELECT m.month, m.revenue FROM monthly AS m CROSS JOIN avg_month AS a WHERE m.revenue > a.avg_revenue ORDER BY m.month;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "CROSS JOIN to a one-row CTE is a tidy way to put a single summary number on every row. A scalar subquery works too.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c3",
+      "title": "The guilds' war-tally",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each guild: how many members fought, their combined damage, and the damage per fighter."
+        }
+      ],
+      "task": "Chain `hero_damage` (total `damage_dealt` per hero) and `guild_damage` (per `guild_id`: **fighters** = number of heroes, **damage** = sum of their totals). Join to `guilds` and return the guild's name as **guild**, **fighters**, **damage**, and **per_fighter** = damage / fighters rounded to 1 decimal. Sort by **per_fighter** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte_chain",
+        "multi_join"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH hero_damage AS (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id), guild_damage AS (SELECT h.guild_id, COUNT(*) AS fighters, SUM(hd.total) AS damage FROM hero_damage AS hd JOIN heroes AS h ON h.hero_id = hd.hero_id WHERE h.guild_id IS NOT NULL GROUP BY h.guild_id) SELECT g.name AS guild, gd.fighters, gd.damage, ROUND(gd.damage::numeric / gd.fighters, 1) AS per_fighter FROM guild_damage AS gd JOIN guilds AS g ON g.guild_id = gd.guild_id ORDER BY per_fighter DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Step 1 totals per hero. Step 2 joins heroes for the guild and groups by guild_id.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Leave out heroes with no guild in step 2: `WHERE h.guild_id IS NOT NULL`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... SELECT g.name AS guild, gd.fighters, gd.damage, ROUND(gd.damage::numeric / gd.fighters, 1) AS per_fighter FROM guild_damage AS gd JOIN guilds AS g ON g.guild_id = gd.guild_id ORDER BY per_fighter DESC;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Three levels of grain (encounter, hero, guild), each in its own named step. That's how analysts keep big queries readable.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch8_q2_l2",
+      "title": "Reading and debugging a chain",
+      "body": "When a chained query gives a strange answer:\n\n1. Change the final `SELECT` to `SELECT * FROM` the **first** CTE, and check it.\n2. Move down the chain one step at a time.\n3. Watch the **row count** at each step. A jump usually means a join multiplied rows.\n\nNaming tips: name each CTE after **what its rows are** (`hero_damage`, `monthly`), not after what you did (`step2`).\n\nA CTE isn't saved anywhere. It disappears when the query finishes. To keep a query around, you'd make a **view**, which you'll meet in the Forge.",
+      "examples": [
+        {
+          "sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')) SELECT * FROM monthly ORDER BY month;",
+          "dataset_id": "market_v1",
+          "runnable": true,
+          "caption": "Checking one step on its own"
+        }
+      ],
+      "excel_bridge": "Exactly like clicking an earlier step in Power Query's Applied Steps to preview what it produced."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c4",
+      "title": "Each merchant's share",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "What share of all market revenue did each merchant take?"
+        }
+      ],
+      "task": "Chain `merchant_rev` (each **merchant** with **revenue** = `SUM(quantity * unit_price)`) and `total` (the grand total). Return **merchant**, **revenue** and **pct** = revenue as a percentage of the total, rounded to 1 decimal. Sort by **revenue** highest first.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte_chain"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH merchant_rev AS (SELECT merchant, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY merchant), total AS (SELECT SUM(revenue) AS grand FROM merchant_rev) SELECT mr.merchant, mr.revenue, ROUND(100.0 * mr.revenue / t.grand, 1) AS pct FROM merchant_rev AS mr CROSS JOIN total AS t ORDER BY mr.revenue DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The total can be summed from the first CTE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`total AS (SELECT SUM(revenue) AS grand FROM merchant_rev)`, then CROSS JOIN it.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... SELECT mr.merchant, mr.revenue, ROUND(100.0 * mr.revenue / t.grand, 1) AS pct FROM merchant_rev AS mr CROSS JOIN total AS t ORDER BY mr.revenue DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A share-of-total in two named steps. In the next quest you'll learn a one-line way with a window function.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c5",
+      "title": "Echo: The market's busiest days",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Chronomancer's Tower, EXTRACT. On which days of the week does the market sell most?"
+        }
+      ],
+      "task": "From `market_sales`, with a CTE that labels each sale with **dow** = `EXTRACT(ISODOW FROM sold_at)` (1 = Monday ... 7 = Sunday), return **dow** and the number of sales as **sales**. Sort by **dow**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "date_parts"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "WITH days AS (SELECT EXTRACT(ISODOW FROM sold_at) AS dow FROM market_sales) SELECT dow, COUNT(*) AS sales FROM days GROUP BY dow ORDER BY dow;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The CTE only adds a label. The main query groups by it.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WITH days AS (SELECT EXTRACT(ISODOW FROM sold_at) AS dow FROM market_sales)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WITH days AS (SELECT EXTRACT(ISODOW FROM sold_at) AS dow FROM market_sales) SELECT dow, COUNT(*) AS sales FROM days GROUP BY dow ORDER BY dow;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A CTE that just computes a label, so the main query can group by a clean name, is a common little pattern.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q2_c6",
+      "title": "Riddle: The most-tested, plainly",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Catacombs' \"most-tested hero\" riddle needed a subquery inside a subquery. Write it as a chain."
+        }
+      ],
+      "task": "Chain `counts` (encounters per hero as **encounters**) and `top` (the maximum of those counts). Return `name` and **encounters** for the hero(es) with the top count. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte_chain"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH counts AS (SELECT hero_id, COUNT(*) AS encounters FROM encounters GROUP BY hero_id), top AS (SELECT MAX(encounters) AS best FROM counts) SELECT h.name, c.encounters FROM counts AS c JOIN top AS t ON c.encounters = t.best JOIN heroes AS h ON h.hero_id = c.hero_id ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`top` is one row: `SELECT MAX(encounters) AS best FROM counts`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Join `counts` to `top` on `c.encounters = t.best`. That keeps only the top rows.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH counts AS (...), top AS (SELECT MAX(encounters) AS best FROM counts) SELECT h.name, c.encounters FROM counts AS c JOIN top AS t ON c.encounters = t.best JOIN heroes AS h ON h.hero_id = c.hero_id ORDER BY h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Joining to a one-row CTE on equality is a neat filter. It keeps every row that ties for the top.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

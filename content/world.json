@@ -69,6 +69,16 @@
         "y": 0.48
       },
       "side_quests_after": []
+    },
+    {
+      "id": "ch8",
+      "title": "The Scrying Pools",
+      "topic_line": "CTEs & Ranking",
+      "map_position": {
+        "x": 0.82,
+        "y": 0.4
+      },
+      "side_quests_after": []
     }
   ]
 }
