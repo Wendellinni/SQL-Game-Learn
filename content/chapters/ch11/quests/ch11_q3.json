@@ -1,0 +1,392 @@
+{
+  "id": "ch11_q3",
+  "chapter_id": "ch11",
+  "title": "Turning the Table",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "pivoting"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A stone table, carved with a grid. Turn a lever, and the grid rotates: what ran down the side now runs across the top."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A long table, one row per shrine per day, is perfect for SQL. People, though, like to read wide tables: shrines across the top, months down the side."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Pivoting turns rows into columns. Unpivoting turns them back."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Pivot with conditional aggregation, unpivot with UNION ALL, and fill every gap with a spine."
+    },
+    {
+      "speaker": "archmage",
+      "text": "One rite remains before the Sovereign: cleansing the corrupted scrolls."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch11_q3_l1",
+      "title": "Pivoting with conditional aggregation",
+      "body": "Postgres has no PIVOT keyword. You build each column yourself with a **conditional aggregate**, which you met in the Counting House:\n\n```sql\nSELECT\n  EXTRACT(ISODOW FROM offering_day) AS dow,\n  SUM(amount) FILTER (WHERE shrine = 'Moonwell') AS moonwell,\n  SUM(amount) FILTER (WHERE shrine = 'Sunspire') AS sunspire,\n  SUM(amount) FILTER (WHERE shrine = 'Deepfire') AS deepfire\nFROM offerings\nGROUP BY dow;\n```\n\n- GROUP BY decides the **rows**.\n- Each `FILTER` (or `CASE WHEN`) decides one **column**.\n- `SUM(CASE WHEN shrine = 'Moonwell' THEN amount ELSE 0 END)` does the same, and works in every database.\n\nYou must know the column values in advance. SQL can't create columns from data on its own.",
+      "examples": [
+        {
+          "sql": "SELECT EXTRACT(ISODOW FROM offering_day) AS dow, SUM(amount) FILTER (WHERE shrine = 'Moonwell') AS moonwell, SUM(amount) FILTER (WHERE shrine = 'Sunspire') AS sunspire, SUM(amount) FILTER (WHERE shrine = 'Deepfire') AS deepfire FROM offerings GROUP BY dow ORDER BY dow;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Shrines across, weekdays down"
+        }
+      ],
+      "excel_bridge": "This is a PivotTable: GROUP BY is the Rows area, each FILTER column is one item dragged into Columns, and SUM is the Values area. In Power Query, it's **Pivot Column**."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c1",
+      "title": "Offerings by week",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Shrines across the top, weeks of March down the side."
+        }
+      ],
+      "task": "From `offerings`, return **week** (`EXTRACT(WEEK FROM offering_day)`) and the total `amount` for each shrine as **moonwell**, **sunspire** and **deepfire** (use 0 where a shrine has nothing). Sort by **week**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "pivoting",
+        "conditional_aggregation"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT EXTRACT(WEEK FROM offering_day) AS week, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Moonwell'), 0) AS moonwell, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Sunspire'), 0) AS sunspire, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Deepfire'), 0) AS deepfire FROM offerings GROUP BY week ORDER BY week;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "GROUP BY the week. One FILTER column per shrine.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SUM(amount) FILTER (WHERE shrine = 'Moonwell')` gives NULL for a week with no Moonwell rows. Wrap it in COALESCE.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT EXTRACT(WEEK FROM offering_day) AS week, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Moonwell'), 0) AS moonwell, ... FROM offerings GROUP BY week ORDER BY week;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "`SUM(CASE WHEN shrine = 'Moonwell' THEN amount ELSE 0 END)` gives 0 instead of NULL with no COALESCE needed. Both are fine.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c2",
+      "title": "How often each shrine was served",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Now counts instead of sums: on how many days did each shrine receive offerings, by week?"
+        }
+      ],
+      "task": "From `offerings`, return **week** (`EXTRACT(WEEK FROM offering_day)`) and the **number of rows** for each shrine as **moonwell_days**, **sunspire_days** and **deepfire_days**. Sort by **week**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "pivoting",
+        "conditional_aggregation"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT EXTRACT(WEEK FROM offering_day) AS week, COUNT(*) FILTER (WHERE shrine = 'Moonwell') AS moonwell_days, COUNT(*) FILTER (WHERE shrine = 'Sunspire') AS sunspire_days, COUNT(*) FILTER (WHERE shrine = 'Deepfire') AS deepfire_days FROM offerings GROUP BY week ORDER BY week;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same pivot, with COUNT(*) instead of SUM.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`COUNT(*) FILTER (WHERE shrine = 'Moonwell') AS moonwell_days`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT EXTRACT(WEEK FROM offering_day) AS week, COUNT(*) FILTER (WHERE shrine = 'Moonwell') AS moonwell_days, ... FROM offerings GROUP BY week ORDER BY week;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "COUNT with FILTER returns 0, not NULL, when nothing matches. No COALESCE needed.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch11_q3_l2",
+      "title": "Unpivoting, and filling a grid",
+      "body": "**Unpivot** (wide → long) by stacking one SELECT per column:\n\n```sql\nSELECT shrine, 'Q1' AS quarter, q1 AS tithe FROM quarterly_tithes\nUNION ALL SELECT shrine, 'Q2', q2 FROM quarterly_tithes\nUNION ALL SELECT shrine, 'Q3', q3 FROM quarterly_tithes\nUNION ALL SELECT shrine, 'Q4', q4 FROM quarterly_tithes;\n```\n\n**Filling missing dates per group:** CROSS JOIN a date spine with the list of groups to get every (day, shrine) pair, then LEFT JOIN the data:\n\n```sql\nWITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 6) AS n),\n     shrines AS (SELECT DISTINCT shrine FROM offerings)\nSELECT s.day, sh.shrine, COALESCE(o.amount, 0) AS amount\nFROM spine AS s\nCROSS JOIN shrines AS sh\nLEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = sh.shrine;\n```",
+      "examples": [
+        {
+          "sql": "SELECT shrine, 'Q1' AS quarter, q1 AS tithe FROM quarterly_tithes UNION ALL SELECT shrine, 'Q2', q2 FROM quarterly_tithes UNION ALL SELECT shrine, 'Q3', q3 FROM quarterly_tithes UNION ALL SELECT shrine, 'Q4', q4 FROM quarterly_tithes ORDER BY shrine, quarter;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Wide to long"
+        }
+      ],
+      "excel_bridge": "Unpivot is Power Query's **Unpivot Columns**, which analysts use constantly to tidy spreadsheet-shaped data. The CROSS JOIN grid is like a PivotTable with *Show items with no data* turned on."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c3",
+      "title": "The tithes, laid long",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The quarterly tithes were written wide, spreadsheet-style. Lay them long, so we can query them properly."
+        }
+      ],
+      "task": "Unpivot `quarterly_tithes` into **shrine**, **quarter** (`Q1` to `Q4`) and **tithe**. Sort by **shrine**, then **quarter**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "pivoting",
+        "set_operations"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT shrine, 'Q1' AS quarter, q1 AS tithe FROM quarterly_tithes UNION ALL SELECT shrine, 'Q2', q2 FROM quarterly_tithes UNION ALL SELECT shrine, 'Q3', q3 FROM quarterly_tithes UNION ALL SELECT shrine, 'Q4', q4 FROM quarterly_tithes ORDER BY shrine, quarter;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One SELECT per quarter column, stacked with UNION ALL.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Each SELECT returns the shrine, a text label and that quarter's column.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT shrine, 'Q1' AS quarter, q1 AS tithe FROM quarterly_tithes UNION ALL SELECT shrine, 'Q2', q2 FROM quarterly_tithes UNION ALL ... ORDER BY shrine, quarter;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Long data is easy to filter, group and window. Wide data is easy to read. Know how to go both ways.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c4",
+      "title": "Every shrine, every day",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For the first week of March: every shrine on every day, with 0 where nothing was offered."
+        }
+      ],
+      "task": "Build every (**day**, **shrine**) pair for `2042-03-01` to `2042-03-07` and the three shrines in `offerings`. LEFT JOIN the offerings and return **day**, **shrine** and **amount** (0 if none). Sort by **day**, then **shrine**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "pivoting",
+        "recursive_cte",
+        "left_join"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 6) AS n), shrines AS (SELECT DISTINCT shrine FROM offerings) SELECT s.day, sh.shrine, COALESCE(o.amount, 0) AS amount FROM spine AS s CROSS JOIN shrines AS sh LEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = sh.shrine ORDER BY s.day, sh.shrine;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Spine of 7 days, CROSS JOIN 3 shrines: 21 rows.",
+          "xp_cost": 6
+        },
+        {
+          "text": "LEFT JOIN offerings on **both** the day and the shrine.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH spine AS (...), shrines AS (SELECT DISTINCT shrine FROM offerings) SELECT s.day, sh.shrine, COALESCE(o.amount, 0) AS amount FROM spine AS s CROSS JOIN shrines AS sh LEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = sh.shrine ORDER BY s.day, sh.shrine;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "A complete grid is what you need before per-group running totals or moving averages, so every group has a row for every day.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c5",
+      "title": "Echo: The tithe report",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House and the Alchemist's Workshop: for each shrine, its yearly total, its best quarter's tithe, and a label: `rising` if Q4 beat Q1, otherwise `falling`."
+        }
+      ],
+      "task": "From `quarterly_tithes`, return `shrine`, **year_total** (q1 + q2 + q3 + q4), **best_quarter** (`GREATEST(q1, q2, q3, q4)`) and **trend** (`rising` if `q4 > q1`, else `falling`). Sort by **year_total** highest first.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "case_when",
+        "numeric_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT shrine, q1 + q2 + q3 + q4 AS year_total, GREATEST(q1, q2, q3, q4) AS best_quarter, CASE WHEN q4 > q1 THEN 'rising' ELSE 'falling' END AS trend FROM quarterly_tithes ORDER BY year_total DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Wide tables make across-the-row math easy: just add the columns.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`GREATEST(q1, q2, q3, q4)` picks the largest value in a row.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT shrine, q1 + q2 + q3 + q4 AS year_total, GREATEST(q1, q2, q3, q4) AS best_quarter, CASE WHEN q4 > q1 THEN 'rising' ELSE 'falling' END AS trend FROM quarterly_tithes ORDER BY year_total DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Row-wise math favors wide data. Column-wise math (SUM, AVG, windows) favors long data. That's why you pivot.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q3_c6",
+      "title": "Riddle: A pivot with totals",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Make the report a scribe would hand-write: shrines across, weeks down, a total column on the right, and a final `total` row."
+        }
+      ],
+      "task": "Pivot `offerings` by **week** (as text: `EXTRACT(WEEK FROM offering_day)::text`) with columns **moonwell**, **sunspire**, **deepfire** (0 if none) and **total**. Then add a final row with week `total` and the column totals. Sort so the weeks come in order and `total` is last.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "pivoting",
+        "set_operations",
+        "cte"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH p AS (SELECT EXTRACT(WEEK FROM offering_day)::int AS wk, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Moonwell'), 0) AS moonwell, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Sunspire'), 0) AS sunspire, COALESCE(SUM(amount) FILTER (WHERE shrine = 'Deepfire'), 0) AS deepfire, SUM(amount) AS total FROM offerings GROUP BY wk) SELECT week, moonwell, sunspire, deepfire, total FROM (SELECT wk::text AS week, moonwell, sunspire, deepfire, total, wk AS sort_key FROM p UNION ALL SELECT 'total', SUM(moonwell), SUM(sunspire), SUM(deepfire), SUM(total), 999 FROM p) AS r ORDER BY sort_key;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build the pivot in a CTE, keeping the week as a number to sort on.",
+          "xp_cost": 9
+        },
+        {
+          "text": "UNION ALL a totals row that sums the CTE's columns. Give each row a sort key so the total comes last.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`... SELECT week, ... FROM (SELECT wk::text AS week, ..., wk AS sort_key FROM p UNION ALL SELECT 'total', SUM(moonwell), ..., 999 FROM p) AS r ORDER BY sort_key;`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "A sort-key column is the standard trick for putting a totals row at the bottom. (Postgres also offers `GROUP BY ROLLUP`, which builds subtotal rows for you.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

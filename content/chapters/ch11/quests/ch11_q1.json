@@ -1,0 +1,416 @@
+{
+  "id": "ch11_q1",
+  "chapter_id": "ch11",
+  "title": "The Endless Stair",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "recursive_cte"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Below the Forge, a stair spirals down into the dark. Every step is carved with a number, and every number is one more than the last."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Abyssal Codex: the oldest pages of the Archives. This is where the Null Blight began, in the gaps, the missing days and the rows that were never written."
+    },
+    {
+      "speaker": "archmage",
+      "text": "To fill a gap, you first need something to fill it with: a row for every day, every number, every step. Today you learn to make rows from nothing."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "generate_series for simple sequences, WITH RECURSIVE for anything that builds on the step before."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, the recursion walks a hierarchy, all the way down the chain of command."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch11_q1_l1",
+      "title": "Rows from nothing: generate_series",
+      "body": "`generate_series(start, stop)` produces a column of numbers, one row each:\n\n```sql\nSELECT n FROM generate_series(1, 5) AS n;   -- 1, 2, 3, 4, 5\n```\n\nAdd a number to a DATE and you get another date, so a series makes a **date spine**, one row for every day:\n\n```sql\nSELECT DATE '2042-03-01' + n AS day\nFROM generate_series(0, 13) AS n;   -- 1 to 14 March\n```\n\nWhy bother? Real data has **gaps**. If nobody made an offering on 9 March, there is no row for 9 March, and a daily chart silently skips it. LEFT JOIN the data onto a spine, and every day appears, with 0 where nothing happened:\n\n```sql\nWITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 13) AS n)\nSELECT s.day, COALESCE(SUM(o.amount), 0) AS total\nFROM spine AS s\nLEFT JOIN offerings AS o ON o.offering_day = s.day\nGROUP BY s.day;\n```",
+      "examples": [
+        {
+          "sql": "SELECT n, n * n AS squared FROM generate_series(1, 6) AS n;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "A series of numbers"
+        },
+        {
+          "sql": "WITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 13) AS n) SELECT s.day, COALESCE(SUM(o.amount), 0) AS total FROM spine AS s LEFT JOIN offerings AS o ON o.offering_day = s.day GROUP BY s.day ORDER BY s.day;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "A date spine fills the missing days"
+        }
+      ],
+      "excel_bridge": "A date spine is the Date table every Power BI model has: one row per day, so measures show zeros instead of skipping blank days. In Power Query you'd make it with `List.Dates`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c1",
+      "title": "The first week",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Give me one row for each day of the first week of March 2042."
+        }
+      ],
+      "task": "Return one column, **day**: every date from `2042-03-01` to `2042-03-07`, using `generate_series`. Sort by **day**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte",
+        "date_arithmetic"
+      ],
+      "difficulty": 1,
+      "mode": "query",
+      "solution_sql": "SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 6) AS n ORDER BY day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "A DATE plus a whole number is a date that many days later.",
+          "xp_cost": 2
+        },
+        {
+          "text": "`DATE '2042-03-01' + n` with n from `generate_series(0, 6)`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 6) AS n ORDER BY day;`",
+          "xp_cost": 6
+        }
+      ],
+      "reveal": {
+        "explanation": "0 through 6 is seven numbers, so seven days. (`generate_series` can also step through timestamps by an interval, but the integer form keeps dates as plain DATEs.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 20,
+        "wrong_attempt_penalty": 2,
+        "min": 4
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c2",
+      "title": "The Moonwell's full ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Moonwell's offerings for the first two weeks of March, with **every** day shown. Days with no offering show 0."
+        }
+      ],
+      "task": "Build a spine of days `2042-03-01` to `2042-03-14`. LEFT JOIN `offerings` for shrine `Moonwell`. Return **day** and **amount** (0 where there was none). Sort by **day**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte",
+        "left_join",
+        "coalesce_nullif"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 13) AS n) SELECT s.day, COALESCE(o.amount, 0) AS amount FROM spine AS s LEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = 'Moonwell' ORDER BY s.day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Spine in a CTE, then LEFT JOIN offerings onto it.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Put the shrine filter in the ON clause, or the LEFT JOIN turns inner (chapter 6!).",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH spine AS (...) SELECT s.day, COALESCE(o.amount, 0) AS amount FROM spine AS s LEFT JOIN offerings AS o ON o.offering_day = s.day AND o.shrine = 'Moonwell' ORDER BY s.day;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The spine guarantees 14 rows. COALESCE turns the missing days' NULLs into 0.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "LEFT JOIN[^;]*WHERE[^;]*shrine\\s*=",
+          "message": "A WHERE on the offerings side removes the empty days again. Put `o.shrine = 'Moonwell'` in the ON clause."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch11_q1_l2",
+      "title": "WITH RECURSIVE",
+      "body": "A **recursive CTE** builds rows from the rows before them:\n\n```sql\nWITH RECURSIVE stair AS (\n  SELECT 1 AS step, 1 AS mana          -- anchor: the first row\n  UNION ALL\n  SELECT step + 1, mana * 2            -- recursive step: uses stair\n  FROM stair\n  WHERE step < 10                      -- stop condition\n)\nSELECT * FROM stair;\n```\n\nHow it runs:\n1. The **anchor** query runs once.\n2. The **recursive** part runs on the rows from the previous round, again and again.\n3. It stops when a round produces **no new rows**. That's why the WHERE matters. Without it, the stair never ends.\n\ngenerate_series covers simple counting. Recursion shines when each row depends on the one before, as with hierarchies, paths and running calculations.",
+      "examples": [
+        {
+          "sql": "WITH RECURSIVE stair AS (SELECT 1 AS step, 1 AS mana UNION ALL SELECT step + 1, mana * 2 FROM stair WHERE step < 10) SELECT * FROM stair;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Doubling mana, step by step"
+        }
+      ],
+      "excel_bridge": "Excel users do this with a formula that refers to the cell above, dragged down. The recursive part is that formula, and the WHERE decides how far to drag."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c3",
+      "title": "The doubling stair",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Each step of the stair costs twice the mana of the last, starting at 3. List the steps until the cost would pass 1,000."
+        }
+      ],
+      "task": "Using `WITH RECURSIVE`, return **step** (starting at 1) and **mana** (starting at 3, doubling each step), for every step whose mana is **at most 1000**. Sort by **step**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE stair AS (SELECT 1 AS step, 3 AS mana UNION ALL SELECT step + 1, mana * 2 FROM stair WHERE mana * 2 <= 1000) SELECT step, mana FROM stair ORDER BY step;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Anchor: `SELECT 1 AS step, 3 AS mana`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Recursive step: `SELECT step + 1, mana * 2 FROM stair WHERE mana * 2 <= 1000`. The WHERE tests the *next* value.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH RECURSIVE stair AS (SELECT 1 AS step, 3 AS mana UNION ALL SELECT step + 1, mana * 2 FROM stair WHERE mana * 2 <= 1000) SELECT step, mana FROM stair ORDER BY step;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Putting the stop test on the next value (`mana * 2 <= 1000`) stops exactly before the limit is crossed.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c4",
+      "title": "A spine by recursion",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Build the same week of days, but by recursion instead of generate_series."
+        }
+      ],
+      "task": "Using `WITH RECURSIVE`, return **day** for every date from `2042-03-01` to `2042-03-07`. Sort by **day**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte",
+        "date_arithmetic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE days AS (SELECT DATE '2042-03-01' AS day UNION ALL SELECT day + 1 FROM days WHERE day < DATE '2042-03-07') SELECT day FROM days ORDER BY day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Anchor: the first date. Step: `day + 1`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Stop with `WHERE day < DATE '2042-03-07'`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`WITH RECURSIVE days AS (SELECT DATE '2042-03-01' AS day UNION ALL SELECT day + 1 FROM days WHERE day < DATE '2042-03-07') SELECT day FROM days ORDER BY day;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Recursion works in every SQL dialect. generate_series is Postgres-only. Interviews in other databases may expect this form.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c5",
+      "title": "Echo: The unbroken tally",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Hall of Echoes: the running total of **all** offerings through March, with every day present, even the empty ones."
+        }
+      ],
+      "task": "Build a spine for all 31 days of March 2042. LEFT JOIN `offerings` and total per day as **total** (0 if none). Return **day**, **total** and **running_total**. Sort by **day**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte",
+        "running_totals",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH spine AS (SELECT DATE '2042-03-01' + n AS day FROM generate_series(0, 30) AS n), daily AS (SELECT s.day, COALESCE(SUM(o.amount), 0) AS total FROM spine AS s LEFT JOIN offerings AS o ON o.offering_day = s.day GROUP BY s.day) SELECT day, total, SUM(total) OVER (ORDER BY day) AS running_total FROM daily ORDER BY day;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Spine, then daily totals (LEFT JOIN plus GROUP BY), then a running SUM.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`daily AS (SELECT s.day, COALESCE(SUM(o.amount), 0) AS total FROM spine AS s LEFT JOIN offerings AS o ON o.offering_day = s.day GROUP BY s.day)`",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... SELECT day, total, SUM(total) OVER (ORDER BY day) AS running_total FROM daily ORDER BY day;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Without the spine, empty days would be missing, and a 7-day moving average would quietly cover more than 7 days. Spines make window functions honest.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q1_c6",
+      "title": "Riddle: Velloran's spiral",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "My old master carved a spiral where each number is the sum of the two before it: 1, 1, 2, 3, 5... Give me the first fifteen."
+        }
+      ],
+      "task": "Using `WITH RECURSIVE`, return **n** (1 to 15) and **value**, the Fibonacci sequence starting 1, 1. Sort by **n**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "recursive_cte"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE fib AS (SELECT 1 AS n, 1 AS value, 1 AS next_value UNION ALL SELECT n + 1, next_value, value + next_value FROM fib WHERE n < 15) SELECT n, value FROM fib ORDER BY n;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Each row needs to remember **two** numbers: the current value and the next one.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Anchor: `SELECT 1 AS n, 1 AS value, 1 AS next_value`. Step: the next row's value is this row's next_value.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH RECURSIVE fib AS (SELECT 1 AS n, 1 AS value, 1 AS next_value UNION ALL SELECT n + 1, next_value, value + next_value FROM fib WHERE n < 15) SELECT n, value FROM fib ORDER BY n;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "A recursive CTE can only see the previous row, so it carries forward everything the next step needs in extra columns.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    }
+  ]
+}

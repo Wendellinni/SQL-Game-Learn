@@ -1,0 +1,475 @@
+{
+  "id": "ch11_q2",
+  "chapter_id": "ch11",
+  "title": "Lines of Succession",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "hierarchy_paths"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Carved into the wall, a great tree of names: the Order's chain of command, from the Grandmaster at the root down to the newest recruit."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A self-join climbs one rung: from a member to their superior. But how many rungs separate the recruit from the Grandmaster? You don't know in advance."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Recursion doesn't need to know. It keeps climbing until there's nowhere left to go."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Down the tree, up the tree, along every tunnel. Paths, depths and totals."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, a different kind of turning: rows into columns."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch11_q2_l1",
+      "title": "Walking down a hierarchy",
+      "body": "Each member has a `reports_to` pointing at their superior. To walk the whole tree:\n\n```sql\nWITH RECURSIVE chain AS (\n  SELECT member_id, name, title, 0 AS depth\n  FROM guild_ranks\n  WHERE reports_to IS NULL                 -- anchor: the top\n  UNION ALL\n  SELECT g.member_id, g.name, g.title, c.depth + 1\n  FROM guild_ranks AS g\n  JOIN chain AS c ON g.reports_to = c.member_id   -- the next level down\n)\nSELECT * FROM chain;\n```\n\nRound 1 finds the Grandmaster. Round 2 finds everyone who reports to her. Round 3 finds everyone who reports to *them*, and so on, until a round finds nobody.\n\nTo get just one branch, start the anchor at that member instead of at the top.",
+      "examples": [
+        {
+          "sql": "WITH RECURSIVE chain AS (SELECT member_id, name, title, 0 AS depth FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, g.title, c.depth + 1 FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id) SELECT name, title, depth FROM chain ORDER BY depth, name;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "The whole chain, level by level"
+        }
+      ],
+      "excel_bridge": "Power BI has `PATH()` and `PATHITEM()` for parent-child hierarchies. A recursive CTE is the SQL tool for the same job."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c1",
+      "title": "The ranks, by depth",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "List every member with how many levels below the Grandmaster they stand."
+        }
+      ],
+      "task": "Using `WITH RECURSIVE` on `guild_ranks`, return `name`, `title` and **depth** (0 for the member with no `reports_to`). Sort by **depth**, then `name`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "recursive_cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE chain AS (SELECT member_id, name, title, 0 AS depth FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, g.title, c.depth + 1 FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id) SELECT name, title, depth FROM chain ORDER BY depth, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Anchor: `WHERE reports_to IS NULL`, with `0 AS depth`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Recursive step: join guild_ranks to chain on `g.reports_to = c.member_id`, with `c.depth + 1`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH RECURSIVE chain AS (SELECT member_id, name, title, 0 AS depth FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, g.title, c.depth + 1 FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id) SELECT name, title, depth FROM chain ORDER BY depth, name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The depth is carried from parent to child, plus one each round.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c2",
+      "title": "Theron's command",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Marshal Theron Pike commands a branch of the Order. Who serves under him, at any level?"
+        }
+      ],
+      "task": "Using recursion, return the `name` and `title` of everyone **below** `Theron Pike` (member 2), directly or indirectly. Don't include Theron himself. Sort by `name`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "recursive_cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE branch AS (SELECT member_id, name, title FROM guild_ranks WHERE reports_to = 2 UNION ALL SELECT g.member_id, g.name, g.title FROM guild_ranks AS g JOIN branch AS b ON g.reports_to = b.member_id) SELECT name, title FROM branch ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Start the anchor one level below Theron: `WHERE reports_to = 2`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "The recursive step is the same as before.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH RECURSIVE branch AS (SELECT member_id, name, title FROM guild_ranks WHERE reports_to = 2 UNION ALL SELECT g.member_id, g.name, g.title FROM guild_ranks AS g JOIN branch AS b ON g.reports_to = b.member_id) SELECT name, title FROM branch ORDER BY name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Everyone in this manager's org\" is a real query HR and finance teams run constantly.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c3",
+      "title": "The recruit's ladder",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Recruit Lio Marsh wants to know everyone above him, all the way to the top."
+        }
+      ],
+      "task": "Walk **up** from `Lio Marsh` (member 15). Return `name`, `title` and **steps_up** (1 for his direct superior, 2 for theirs, and so on). Sort by **steps_up**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "recursive_cte"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE up AS (SELECT g.member_id, g.name, g.title, g.reports_to, 1 AS steps_up FROM guild_ranks AS g WHERE g.member_id = (SELECT reports_to FROM guild_ranks WHERE member_id = 15) UNION ALL SELECT g.member_id, g.name, g.title, g.reports_to, u.steps_up + 1 FROM guild_ranks AS g JOIN up AS u ON g.member_id = u.reports_to) SELECT name, title, steps_up FROM up ORDER BY steps_up;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Walking up flips the join: the next row is the one whose member_id equals the current row's reports_to.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Anchor: Lio's superior, `WHERE g.member_id = (SELECT reports_to FROM guild_ranks WHERE member_id = 15)`. Carry `reports_to` so the next round can use it.",
+          "xp_cost": 13
+        },
+        {
+          "text": "Recursive step: `JOIN up AS u ON g.member_id = u.reports_to`, with `u.steps_up + 1`.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Down the tree, you join child to parent. Up the tree, you join parent to child. The recursion stops at the Grandmaster, whose reports_to is NULL and matches nothing.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch11_q2_l2",
+      "title": "Building paths",
+      "body": "Carry a growing text column to record the route:\n\n```sql\nWITH RECURSIVE route AS (\n  SELECT to_chamber AS at,\n         from_chamber || ' > ' || to_chamber AS path,\n         distance AS total\n  FROM tunnels\n  WHERE from_chamber = 'Gate'\n  UNION ALL\n  SELECT t.to_chamber, r.path || ' > ' || t.to_chamber, r.total + t.distance\n  FROM route AS r\n  JOIN tunnels AS t ON t.from_chamber = r.at\n)\nSELECT path, total FROM route WHERE at = 'Heart of the Codex';\n```\n\nEvery possible route is followed, so you get **all** routes with their total distance. Then ORDER BY total to find the shortest.\n\n**Cycles:** if tunnels looped back (A → B → A), the recursion would never end. Guard against it by refusing to revisit a chamber, e.g. `WHERE r.path NOT LIKE '%' || t.to_chamber || '%'`. These tunnels only run one way, so they can't loop, but real graphs often do.",
+      "examples": [
+        {
+          "sql": "WITH RECURSIVE route AS (SELECT to_chamber AS at, from_chamber || ' > ' || to_chamber AS path, distance AS total FROM tunnels WHERE from_chamber = 'Gate' UNION ALL SELECT t.to_chamber, r.path || ' > ' || t.to_chamber, r.total + t.distance FROM route AS r JOIN tunnels AS t ON t.from_chamber = r.at) SELECT path, total FROM route WHERE at = 'Heart of the Codex' ORDER BY total, path;",
+          "dataset_id": "codex_v1",
+          "runnable": true,
+          "caption": "Every route from the Gate to the Heart"
+        }
+      ],
+      "excel_bridge": "This is a breadth-first search, the classic graph algorithm, written as a query."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c4",
+      "title": "Names of the chain",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each member, write out their full line of command from the Grandmaster down, like `Aurelia Voss > Theron Pike > ...`."
+        }
+      ],
+      "task": "Return `name` and **lineage**: the names from the top of the hierarchy down to this member, joined with `' > '`. Sort by **lineage**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "string_functions"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE chain AS (SELECT member_id, name, name AS lineage FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, c.lineage || ' > ' || g.name FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id) SELECT name, lineage FROM chain ORDER BY lineage;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Anchor: the Grandmaster, with `name AS lineage`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Each step adds a link: `c.lineage || ' > ' || g.name`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`WITH RECURSIVE chain AS (SELECT member_id, name, name AS lineage FROM guild_ranks WHERE reports_to IS NULL UNION ALL SELECT g.member_id, g.name, c.lineage || ' > ' || g.name FROM guild_ranks AS g JOIN chain AS c ON g.reports_to = c.member_id) SELECT name, lineage FROM chain ORDER BY lineage;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Sorting by the lineage text lists the tree in outline order: each member right after their superior.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c5",
+      "title": "The shortest way to the Heart",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which route from the Gate to the Heart of the Codex is shortest?"
+        }
+      ],
+      "task": "Using recursion over `tunnels`, find every route from `Gate` to `Heart of the Codex`. Return the **path** (chamber names joined with `' > '`) and **total** distance of the shortest route.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "scalar_subquery"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE route AS (SELECT to_chamber AS at, from_chamber || ' > ' || to_chamber AS path, distance AS total FROM tunnels WHERE from_chamber = 'Gate' UNION ALL SELECT t.to_chamber, r.path || ' > ' || t.to_chamber, r.total + t.distance FROM route AS r JOIN tunnels AS t ON t.from_chamber = r.at) SELECT path, total FROM route WHERE at = 'Heart of the Codex' AND total = (SELECT MIN(total) FROM route WHERE at = 'Heart of the Codex');",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build every route with its running distance, as in the lesson.",
+          "xp_cost": 6
+        },
+        {
+          "text": "Keep routes that end at the Heart, then match the minimum total.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... SELECT path, total FROM route WHERE at = 'Heart of the Codex' AND total = (SELECT MIN(total) FROM route WHERE at = 'Heart of the Codex');`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "The shortest route has the most stops. Fewer hops isn't the same as less distance.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c6",
+      "title": "Echo: Direct reports",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Bridge of Bonds: no recursion this time. How many members report **directly** to each member who has any?"
+        }
+      ],
+      "task": "Self-join `guild_ranks`. Return each superior's `name` as **superior** and their number of direct reports as **direct_reports**. Sort by **direct_reports** highest first, then **superior**.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "self_join",
+        "group_by"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT s.name AS superior, COUNT(*) AS direct_reports FROM guild_ranks AS g JOIN guild_ranks AS s ON s.member_id = g.reports_to GROUP BY s.name ORDER BY direct_reports DESC, superior;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Join each member to their superior, then count per superior.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`FROM guild_ranks AS g JOIN guild_ranks AS s ON s.member_id = g.reports_to GROUP BY s.name`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT s.name AS superior, COUNT(*) AS direct_reports FROM guild_ranks AS g JOIN guild_ranks AS s ON s.member_id = g.reports_to GROUP BY s.name ORDER BY direct_reports DESC, superior;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "One level needs only a self-join. Recursion is for when the number of levels is unknown.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch11_q2_c7",
+      "title": "Riddle: The weight of command",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each member: how many people serve under them in total, at every level?"
+        }
+      ],
+      "task": "Return each member's `name` and **total_reports** (everyone below them, directly or indirectly), for members with at least one. Sort by **total_reports** highest first, then `name`.",
+      "dataset_id": "codex_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "hierarchy_paths",
+        "recursive_cte",
+        "group_by"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH RECURSIVE below AS (SELECT reports_to AS boss_id, member_id FROM guild_ranks WHERE reports_to IS NOT NULL UNION ALL SELECT b.boss_id, g.member_id FROM below AS b JOIN guild_ranks AS g ON g.reports_to = b.member_id) SELECT m.name, COUNT(*) AS total_reports FROM below AS b JOIN guild_ranks AS m ON m.member_id = b.boss_id GROUP BY m.name ORDER BY total_reports DESC, m.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build every (boss, subordinate) pair at every distance, then count pairs per boss.",
+          "xp_cost": 9
+        },
+        {
+          "text": "Anchor: each direct link `(reports_to, member_id)`. Step: keep the same boss, and move the subordinate one level down.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`WITH RECURSIVE below AS (SELECT reports_to AS boss_id, member_id FROM guild_ranks WHERE reports_to IS NOT NULL UNION ALL SELECT b.boss_id, g.member_id FROM below AS b JOIN guild_ranks AS g ON g.reports_to = b.member_id) SELECT m.name, COUNT(*) AS total_reports FROM below AS b JOIN guild_ranks AS m ON m.member_id = b.boss_id GROUP BY m.name ORDER BY total_reports DESC, m.name;`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "This builds the *transitive closure*: every ancestor-descendant pair. Counting it gives the size of each member's whole command.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WITH\\s+RECURSIVE(?![\\s\\S]*UNION)",
+          "message": "A recursive CTE needs two parts joined by UNION ALL: the starting row(s), then the step that refers back to the CTE."
+        }
+      ]
+    }
+  ]
+}

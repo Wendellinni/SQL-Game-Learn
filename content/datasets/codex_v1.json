@@ -1,0 +1,14 @@
+{
+ "id": "codex_v1",
+ "title": "The Abyssal Codex",
+ "description": "The Archives' oldest pages: the Order's chain of command, the tunnels beneath the Codex, daily shrine offerings (with missing days), a wide table of quarterly tithes, and a badly kept scroll registry.",
+ "schema_file": "codex_v1.schema.sql",
+ "seed_file": "codex_v1.seed.sql",
+ "tables_shown": [
+  "guild_ranks",
+  "tunnels",
+  "offerings",
+  "quarterly_tithes",
+  "scroll_registry"
+ ]
+}
