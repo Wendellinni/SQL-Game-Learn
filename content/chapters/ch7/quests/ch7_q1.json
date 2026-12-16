@@ -1,0 +1,410 @@
+{
+  "id": "ch7_q1",
+  "chapter_id": "ch7",
+  "title": "Questions Within Questions",
+  "order": 1,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "scalar_subquery"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Below the Bridge of Bonds, a stair winds down into the dark. The walls are carved with spells, and inside each spell is a smaller spell."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Nested Catacombs. Here the ancients learned to ask a question *inside* another question."
+    },
+    {
+      "speaker": "archmage",
+      "text": "You already know how to find the average level. Now you'll use that answer, without ever writing the number down, to find who stands above it."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A question that answers with a single value can stand anywhere a value can stand. Remember that."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, questions that answer with a whole list."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q1_l1",
+      "title": "A question inside a question",
+      "body": "A **subquery** is a full `SELECT` in parentheses, used inside another query. The inner query runs first, and its answer is plugged into the outer one.\n\nWhen the subquery returns **exactly one value** (one row, one column), it's a **scalar subquery**. You can use it anywhere you'd write a number:\n\n```sql\nSELECT name, level\nFROM heroes\nWHERE level > (SELECT AVG(level) FROM heroes);\n```\n\nRead it inside-out: first *what's the average level?*, then *who is above it?* You never type the average yourself, so the query stays right even when the data changes.",
+      "examples": [
+        {
+          "sql": "SELECT AVG(level) FROM heroes;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "The inner question alone"
+        },
+        {
+          "sql": "SELECT name, level FROM heroes WHERE level > (SELECT AVG(level) FROM heroes) ORDER BY level DESC, name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Plugged into the outer question"
+        }
+      ],
+      "excel_bridge": "Like an Excel formula that refers to a cell holding `=AVERAGE(B:B)`, or a DAX measure that compares each row to `CALCULATE(AVERAGE(...), ALL(...))`. The subquery is that helper cell, written inline."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c1",
+      "title": "Above the common rank",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes stand above the realm's average level?"
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` for heroes whose level is **above the average** level of all heroes. Sort by `level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE level > (SELECT AVG(level) FROM heroes) ORDER BY level DESC, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The average is its own little query: `SELECT AVG(level) FROM heroes`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "Put that query in parentheses where the number would go: `WHERE level > (...)`.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, level FROM heroes WHERE level > (SELECT AVG(level) FROM heroes) ORDER BY level DESC, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The subquery computes the average once, and WHERE compares every hero to it. You can't write `WHERE level > AVG(level)`, because aggregates aren't allowed in WHERE. The subquery is the way around that.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*>\\s*AVG\\s*\\(",
+          "message": "Aggregates like AVG can't go directly in WHERE. Wrap it in its own query: `(SELECT AVG(level) FROM heroes)`."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c2",
+      "title": "The priciest relic",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Find the single most valuable item in the Archives, without peeking at the number first."
+        }
+      ],
+      "task": "From `items`, return `name` and `base_value` for the item(s) whose `base_value` **equals the maximum** base value.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, base_value FROM items WHERE base_value = (SELECT MAX(base_value) FROM items);",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "First question: what's the highest base_value?",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE base_value = (SELECT MAX(base_value) FROM items)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, base_value FROM items WHERE base_value = (SELECT MAX(base_value) FROM items);`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "`ORDER BY base_value DESC LIMIT 1` also finds it, but would hide a tie. Matching the maximum returns *every* item that shares the top value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch7_q1_l2",
+      "title": "Subqueries in SELECT",
+      "body": "A scalar subquery can also sit in the `SELECT` list, so every row can be compared to the whole table:\n\n```sql\nSELECT name, level,\n       level - (SELECT AVG(level) FROM heroes) AS vs_average\nFROM heroes;\n```\n\nIt's also how you get a **share of the total**:\n\n```sql\nSELECT class, COUNT(*) AS heroes,\n       ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM heroes), 1) AS pct\nFROM heroes\nGROUP BY class;\n```",
+      "examples": [
+        {
+          "sql": "SELECT name, level, ROUND(level - (SELECT AVG(level) FROM heroes), 1) AS vs_average FROM heroes ORDER BY vs_average DESC, name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Each hero against the average"
+        },
+        {
+          "sql": "SELECT class, COUNT(*) AS heroes, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM heroes), 1) AS pct FROM heroes GROUP BY class ORDER BY heroes DESC, class;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Share of the total"
+        }
+      ],
+      "excel_bridge": "This is the `% of Grand Total` option in a PivotTable, or `DIVIDE([Count], CALCULATE([Count], ALL(Table)))` in DAX."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c3",
+      "title": "Weapons against the mean",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each weapon, how far above or below the average item value is it?"
+        }
+      ],
+      "task": "From `items`, for rows where `category` is `weapon`, return `name`, `base_value` and `base_value` minus the average base value of **all** items, rounded to 1 decimal, as **vs_average**. Sort by `base_value` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "numeric_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, base_value, ROUND(base_value - (SELECT AVG(base_value) FROM items), 1) AS vs_average FROM items WHERE category = 'weapon' ORDER BY base_value DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The average must cover all items, not just weapons. The subquery has no WHERE.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROUND(base_value - (SELECT AVG(base_value) FROM items), 1) AS vs_average`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name, base_value, ROUND(base_value - (SELECT AVG(base_value) FROM items), 1) AS vs_average FROM items WHERE category = 'weapon' ORDER BY base_value DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The outer WHERE filters to weapons, but the subquery is its own query with its own FROM, so it still averages every item.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c4",
+      "title": "Defeats despite the blows",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Some heroes struck harder than average and *still* lost. Find those defeats."
+        }
+      ],
+      "task": "From `encounters`, return `encounter_id`, `hero_id` and `damage_dealt` for encounters with outcome `defeat` whose `damage_dealt` is **above the average damage of all encounters**. Sort by `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "where_logic"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT encounter_id, hero_id, damage_dealt FROM encounters WHERE outcome = 'defeat' AND damage_dealt > (SELECT AVG(damage_dealt) FROM encounters) ORDER BY encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two conditions joined with AND. One of them uses a subquery.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`AND damage_dealt > (SELECT AVG(damage_dealt) FROM encounters)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT encounter_id, hero_id, damage_dealt FROM encounters WHERE outcome = 'defeat' AND damage_dealt > (SELECT AVG(damage_dealt) FROM encounters) ORDER BY encounter_id;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The subquery averages every encounter, victories and defeats alike, because it has no WHERE of its own.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c5",
+      "title": "Echo: How the battles ended",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: count encounters by outcome. Now add each outcome's share of all encounters."
+        }
+      ],
+      "task": "From `encounters`, return `outcome`, the count as **encounters**, and the percentage of all encounters, rounded to 1 decimal, as **pct**. Sort by **encounters** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "group_by"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT outcome, COUNT(*) AS encounters, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM encounters), 1) AS pct FROM encounters GROUP BY outcome ORDER BY encounters DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by outcome, then divide each count by the total count.",
+          "xp_cost": 4
+        },
+        {
+          "text": "The total is `(SELECT COUNT(*) FROM encounters)`. Use `100.0` so the division isn't whole-number division.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT outcome, COUNT(*) AS encounters, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM encounters), 1) AS pct FROM encounters GROUP BY outcome ORDER BY encounters DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Inside a group, COUNT(*) counts only that group. The subquery escapes the group and counts everything.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "\\(\\s*100\\s*\\*",
+          "message": "`100 * COUNT(*) / ...` uses whole numbers and rounds down. Write `100.0` to get decimals."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q1_c6",
+      "title": "Riddle: The second-highest",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Everyone knows the highest level in the realm. Who stands *second*? Give me that level."
+        }
+      ],
+      "task": "Return one value, **second_highest**: the highest `level` that is **below** the maximum level.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "aggregate_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT MAX(level) AS second_highest FROM heroes WHERE level < (SELECT MAX(level) FROM heroes);",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Remove the top level, then take the max of what's left.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE level < (SELECT MAX(level) FROM heroes)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT MAX(level) AS second_highest FROM heroes WHERE level < (SELECT MAX(level) FROM heroes);`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Find the second-highest salary\" is one of the most common SQL interview questions. This is the classic answer. It still works if several people share the top value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "id": "ch7_boss",
+  "chapter_id": "ch7",
+  "title": "The Nested Revenant",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The crypt door grinds open. On a throne of bones sits a crowned shape with nothing inside the crown. The bounty board called it the Hollow King. The scholars call it the Nested Revenant."
+    },
+    {
+      "speaker": "revenant",
+      "text": "A BOUNTY ON MY HEAD, AND NO PAGE OF THE BESTIARY THAT KNOWS MY NAME. I AM WHAT IS LEFT WHEN A QUESTION IS ASKED INSIDE A QUESTION INSIDE A QUESTION."
+    },
+    {
+      "speaker": "revenant",
+      "text": "ANSWER MY RIDDLES, LITTLE SCRIBE. EVERY ONE IS NESTED."
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Work from the inside out, and watch for NULLs."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The empty crown topples from the throne and rings on the stone. The shape beneath it is gone."
+    },
+    {
+      "speaker": "revenant",
+      "text": "...EVEN THE HOLLOW... CAN BE ANSWERED..."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Catacombs are cleared. Ahead lie the Scrying Pools, where every row can see its own rank. Your Arena trials grow harder from here."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "revenant",
+      "text": "YOUR SPELL RETURNS NOTHING. AS DO YOU."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check each inner query alone first. Then check what the outer query does with it."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 325,
+  "badge": {
+    "id": "badge_ch7",
+    "name": "Crownbreaker",
+    "description": "Descended the Nested Catacombs and unmade the Nested Revenant."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c1",
+      "title": "The unbowed",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "THOSE ABOVE THE REALM'S AVERAGE LEVEL WHO HAVE NEVER KNOWN DEFEAT."
+        }
+      ],
+      "task": "Return `name` and `level` of heroes whose level is above the average level of all heroes, and who have **no** encounter with outcome `defeat`. Sort by `level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "exists"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, h.level FROM heroes AS h WHERE h.level > (SELECT AVG(level) FROM heroes) AND NOT EXISTS (SELECT 1 FROM encounters AS e WHERE e.hero_id = h.hero_id AND e.outcome = 'defeat') ORDER BY h.level DESC, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A scalar subquery and a NOT EXISTS, side by side.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c2",
+      "title": "Common treasures",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "THE ITEMS CARRIED BY THREE OR MORE HEROES."
+        }
+      ],
+      "task": "Return the `name` and `rarity` of items held by **3 or more** different heroes. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery",
+        "having"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, rarity FROM items WHERE item_id IN (SELECT item_id FROM inventory GROUP BY item_id HAVING COUNT(*) >= 3) ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "The list inside IN can be grouped and filtered with HAVING.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c3",
+      "title": "Two ledgers, disagreeing",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "EVERY NAME THAT ONE LEDGER KNOWS AND THE OTHER DOES NOT. BOTH WAYS."
+        }
+      ],
+      "task": "Return every name that is in `monsters.name` but not in `bounties.monster_name`, **or** in `bounties.monster_name` but not in `monsters.name`, as **name**. Sort by **name**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "set_operations"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "(SELECT name FROM monsters EXCEPT SELECT monster_name FROM bounties) UNION (SELECT monster_name FROM bounties EXCEPT SELECT name FROM monsters) ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Two EXCEPTs in parentheses, joined by UNION.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c4",
+      "title": "Above their banner",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "THOSE WHO STAND ABOVE THE AVERAGE OF THEIR OWN GUILD."
+        }
+      ],
+      "task": "Return `name`, `guild_id` and `level` of guild members whose level is **above the average level of their own guild**. Sort by `guild_id`, then `level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, h.guild_id, h.level FROM heroes AS h WHERE h.level > (SELECT AVG(h2.level) FROM heroes AS h2 WHERE h2.guild_id = h.guild_id) ORDER BY h.guild_id, h.level DESC, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A correlated average. Heroes without a guild compare against NULL and drop out on their own.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c5",
+      "title": "The mightiest of each banner",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "FOR EACH GUILD: THE GREATEST TOTAL DAMAGE DEALT BY ANY ONE MEMBER."
+        }
+      ],
+      "task": "For each guild with fighting members, return the guild's name as **guild** and the highest **total** `damage_dealt` of any single member as **top_member_damage**. Sort by **top_member_damage** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "multi_join",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT g.name AS guild, MAX(t.total) AS top_member_damage FROM (SELECT hero_id, SUM(damage_dealt) AS total FROM encounters GROUP BY hero_id) AS t JOIN heroes AS h ON h.hero_id = t.hero_id JOIN guilds AS g ON g.guild_id = h.guild_id GROUP BY g.name ORDER BY top_member_damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Total per hero first, then the max per guild: an aggregate of an aggregate.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_boss_c6",
+      "title": "Outstanding blows",
+      "story": [
+        {
+          "speaker": "revenant",
+          "text": "LAST. HOW MANY STRIKES EXCEEDED THE AVERAGE STRIKE AGAINST THAT SAME MONSTER?"
+        }
+      ],
+      "task": "Return one number, **standout_strikes**: the count of encounters whose `damage_dealt` is above the average `damage_dealt` of all encounters **against the same monster**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT COUNT(*) AS standout_strikes FROM encounters AS e WHERE e.damage_dealt > (SELECT AVG(e2.damage_dealt) FROM encounters AS e2 WHERE e2.monster_id = e.monster_id);",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A correlated average per monster, then a count.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

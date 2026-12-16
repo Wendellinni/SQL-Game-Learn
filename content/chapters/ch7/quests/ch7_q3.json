@@ -1,0 +1,400 @@
+{
+  "id": "ch7_q3",
+  "chapter_id": "ch7",
+  "title": "Does It Exist?",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "exists"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The tunnels branch and rejoin. Every word you speak comes back changed, as though the catacomb answers each row in its own voice."
+    },
+    {
+      "speaker": "archmage",
+      "text": "So far the inner question was asked once. Now it will be asked **again for every row**, and each time it will know which row is asking."
+    },
+    {
+      "speaker": "archmage",
+      "text": "These are *correlated* subqueries. They are slower, and stronger."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A question that knows who is asking: *is there a match for me? Am I above my own group's average?*"
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, the inner question becomes a whole chamber: a table of its own."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q3_l1",
+      "title": "EXISTS and correlated subqueries",
+      "body": "`EXISTS (subquery)` is true when the subquery returns **at least one row**. It doesn't care what the row contains.\n\n```sql\nSELECT g.name\nFROM guilds AS g\nWHERE EXISTS (\n  SELECT 1 FROM heroes AS h\n  WHERE h.guild_id = g.guild_id\n);\n```\n\nThe subquery mentions `g.guild_id`, a column from the **outer** query. That makes it **correlated**: it runs once per guild, each time with that guild's id.\n\n`NOT EXISTS` is the opposite: keep rows with **no** match. Unlike NOT IN, it has **no NULL trap**, which makes it the safest way to write an anti-join.",
+      "examples": [
+        {
+          "sql": "SELECT g.name FROM guilds AS g WHERE EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) ORDER BY g.name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Guilds with members"
+        },
+        {
+          "sql": "SELECT g.name FROM guilds AS g WHERE NOT EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) ORDER BY g.name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Guilds without"
+        }
+      ],
+      "excel_bridge": "Think of a calculated column in Power Query that looks up *this row's* key in another table and returns true or false. In DAX, a correlated subquery is like an iterator (`FILTER`, `SUMX`) that evaluates an expression once per row, using that row's context."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c1",
+      "title": "Halls of loss",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "In which dungeons has at least one hero been defeated?"
+        }
+      ],
+      "task": "From `dungeons`, return `name` and `depth` of dungeons where **there exists** an encounter in that dungeon with outcome `defeat`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT d.name, d.depth FROM dungeons AS d WHERE EXISTS (SELECT 1 FROM encounters AS e WHERE e.dungeon_id = d.dungeon_id AND e.outcome = 'defeat') ORDER BY d.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The subquery must point back at the outer dungeon: `e.dungeon_id = d.dungeon_id`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE EXISTS (SELECT 1 FROM encounters AS e WHERE e.dungeon_id = d.dungeon_id AND e.outcome = 'defeat')`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT d.name, d.depth FROM dungeons AS d WHERE EXISTS (SELECT 1 FROM encounters AS e WHERE e.dungeon_id = d.dungeon_id AND e.outcome = 'defeat') ORDER BY d.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "For each dungeon, the inner query looks for a defeat there. One is enough.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c2",
+      "title": "The untested",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have never faced a single monster?"
+        }
+      ],
+      "task": "From `heroes`, return `name` and `level` for heroes with **no** encounters. Use NOT EXISTS. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "anti_join"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, h.level FROM heroes AS h WHERE NOT EXISTS (SELECT 1 FROM encounters AS e WHERE e.hero_id = h.hero_id) ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Keep heroes for whom the encounter search finds nothing.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE NOT EXISTS (SELECT 1 FROM encounters AS e WHERE e.hero_id = h.hero_id)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT h.name, h.level FROM heroes AS h WHERE NOT EXISTS (SELECT 1 FROM encounters AS e WHERE e.hero_id = h.hero_id) ORDER BY h.name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Same result as chapter 6's `LEFT JOIN ... WHERE e.encounter_id IS NULL`. Many analysts prefer NOT EXISTS because it says exactly what it means.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch7_q3_l2",
+      "title": "Comparing to your own group",
+      "body": "A correlated subquery can compute something **for the row's own group**. Here's each hero against the average of their **own class**:\n\n```sql\nSELECT h.name, h.class, h.level\nFROM heroes AS h\nWHERE h.level > (\n  SELECT AVG(h2.level) FROM heroes AS h2\n  WHERE h2.class = h.class\n);\n```\n\nThe same table appears twice, so it needs two aliases: `h` for the outer row and `h2` for the inner one. The inner query re-runs for each hero, averaging only that hero's class.\n\nCorrelated subqueries also work in `SELECT`, to look up a value per row:\n\n```sql\nSELECT h.name,\n  (SELECT COUNT(*) FROM encounters AS e WHERE e.hero_id = h.hero_id) AS fights\nFROM heroes AS h;\n```",
+      "examples": [
+        {
+          "sql": "SELECT h.name, h.class, h.level FROM heroes AS h WHERE h.level > (SELECT AVG(h2.level) FROM heroes AS h2 WHERE h2.class = h.class) ORDER BY h.class, h.name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Above their class average"
+        },
+        {
+          "sql": "SELECT h.name, (SELECT COUNT(*) FROM encounters AS e WHERE e.hero_id = h.hero_id) AS fights FROM heroes AS h ORDER BY fights DESC, h.name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "A count per hero, no GROUP BY"
+        }
+      ],
+      "excel_bridge": "This is the DAX pattern `CALCULATE(AVERAGE(...), ALLEXCEPT(Heroes, Heroes[class]))`: the average over the current row's group."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c3",
+      "title": "Above their own kind",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "A level-20 hero is mighty among mages and ordinary among paladins. Who stands above the average of their own class?"
+        }
+      ],
+      "task": "Return `name`, `class` and `level` of heroes whose level is **above the average level of their own class**. Sort by `class`, then `level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, h.class, h.level FROM heroes AS h WHERE h.level > (SELECT AVG(h2.level) FROM heroes AS h2 WHERE h2.class = h.class) ORDER BY h.class, h.level DESC, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two copies of heroes: the outer `h` and an inner `h2`.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Inside: `SELECT AVG(h2.level) FROM heroes AS h2 WHERE h2.class = h.class`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT h.name, h.class, h.level FROM heroes AS h WHERE h.level > (SELECT AVG(h2.level) FROM heroes AS h2 WHERE h2.class = h.class) ORDER BY h.class, h.level DESC, h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The inner query re-runs for every hero, filtered to that hero's class. \"Employees who earn more than their department's average\" is a classic interview question with exactly this shape.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c4",
+      "title": "The Order's best blows",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each hero of the Order of Dawn (guild 3), what was their hardest single strike?"
+        }
+      ],
+      "task": "From `heroes` where `guild_id` is 3, return `name` and, using a correlated subquery in SELECT, the highest `damage_dealt` in their encounters as **best_hit**. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, (SELECT MAX(e.damage_dealt) FROM encounters AS e WHERE e.hero_id = h.hero_id) AS best_hit FROM heroes AS h WHERE h.guild_id = 3 ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The subquery in SELECT returns one value per hero.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`(SELECT MAX(e.damage_dealt) FROM encounters AS e WHERE e.hero_id = h.hero_id) AS best_hit`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT h.name, (SELECT MAX(e.damage_dealt) FROM encounters AS e WHERE e.hero_id = h.hero_id) AS best_hit FROM heroes AS h WHERE h.guild_id = 3 ORDER BY h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "A hero with no encounters gets NULL, because MAX of nothing is NULL. A LEFT JOIN with GROUP BY gives the same answer.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c5",
+      "title": "Pricey for its kind",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which items cost more than the average of their own category?"
+        }
+      ],
+      "task": "Return `name`, `category` and `base_value` of items whose `base_value` is above the average `base_value` of items in the **same category**. Sort by `category`, then `base_value` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT i.name, i.category, i.base_value FROM items AS i WHERE i.base_value > (SELECT AVG(i2.base_value) FROM items AS i2 WHERE i2.category = i.category) ORDER BY i.category, i.base_value DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Same shape as the class-average quest, on items.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE i.base_value > (SELECT AVG(i2.base_value) FROM items AS i2 WHERE i2.category = i.category)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT i.name, i.category, i.base_value FROM items AS i WHERE i.base_value > (SELECT AVG(i2.base_value) FROM items AS i2 WHERE i2.category = i.category) ORDER BY i.category, i.base_value DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Once you know the pattern, \"above my group's average\" is always: outer row, inner aggregate, and a WHERE that ties the inner group to the outer row.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q3_c6",
+      "title": "Riddle: No weak links",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which guilds have members, and **every** member at level 15 or higher?"
+        }
+      ],
+      "task": "Return the `name` of each guild that has at least one hero **and** has **no** hero below level 15. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT g.name FROM guilds AS g WHERE EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) AND NOT EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id AND h.level < 15) ORDER BY g.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "\"Every member is 15+\" means \"no member is below 15\".",
+          "xp_cost": 6
+        },
+        {
+          "text": "You need two checks: EXISTS any member, and NOT EXISTS a member below 15. Empty guilds pass the second check, so the first is needed.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`... WHERE EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) AND NOT EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id AND h.level < 15) ...`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "SQL has no \"for all\". You write it as \"there is no counter-example\". Without the EXISTS check, empty guilds would sneak in, because they have no members below 15.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

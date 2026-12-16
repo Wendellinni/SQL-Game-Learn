@@ -1,0 +1,457 @@
+{
+  "id": "ch7_q2",
+  "chapter_id": "ch7",
+  "title": "The Roster Within",
+  "order": 2,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "in_subquery"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "A long hall, its walls lined with names. Some are lit, some are dark."
+    },
+    {
+      "speaker": "archmage",
+      "text": "A subquery can return a whole column, a *list*. Then you ask: is this row's value **on the list**?"
+    },
+    {
+      "speaker": "archmage",
+      "text": "And beware the dark names. A single NULL on the list can blind the spell entirely."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "IN for the names on the list, NOT IN for the names off it, and always ask whether the list hides a NULL."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Deeper down, the tunnels start to echo."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q2_l1",
+      "title": "IN with a subquery",
+      "body": "In chapter 2 you wrote `WHERE class IN ('mage', 'cleric')` with a typed list. A subquery can **build the list** for you:\n\n```sql\nSELECT name\nFROM heroes\nWHERE hero_id IN (SELECT hero_id FROM encounters WHERE outcome = 'defeat');\n```\n\nThe subquery returns one column of hero_ids. The outer query keeps heroes whose id is on that list. Each hero appears **once**, however many times they lost, because nothing was joined.",
+      "examples": [
+        {
+          "sql": "SELECT hero_id FROM encounters WHERE outcome = 'defeat';",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "The list (with repeats)"
+        },
+        {
+          "sql": "SELECT name FROM heroes WHERE hero_id IN (SELECT hero_id FROM encounters WHERE outcome = 'defeat') ORDER BY name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Heroes on the list, once each"
+        }
+      ],
+      "excel_bridge": "This is a Power Query **Left Semi** join (keep rows that have a match, add no columns), or `COUNTIF(list, value) > 0` in Excel."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c1",
+      "title": "The fallen, once each",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Name every hero who has suffered at least one defeat. Each name once."
+        }
+      ],
+      "task": "Return the `name` of every hero whose `hero_id` appears in `encounters` with outcome `defeat`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE hero_id IN (SELECT hero_id FROM encounters WHERE outcome = 'defeat') ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Build the list of defeated hero_ids, then check against it.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE hero_id IN (SELECT hero_id FROM encounters WHERE outcome = 'defeat')`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE hero_id IN (SELECT hero_id FROM encounters WHERE outcome = 'defeat') ORDER BY name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A JOIN would repeat a hero once per defeat. IN only asks yes or no, so each hero appears once.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c2",
+      "title": "Wanted beasts",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which monsters in the bestiary have a price on their heads?"
+        }
+      ],
+      "task": "From `monsters`, return `name` and `threat_level` for monsters whose `name` appears in `bounties.monster_name`. Sort by `threat_level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, threat_level FROM monsters WHERE name IN (SELECT monster_name FROM bounties) ORDER BY threat_level DESC, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The list is every monster_name in bounties.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE name IN (SELECT monster_name FROM bounties)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, threat_level FROM monsters WHERE name IN (SELECT monster_name FROM bounties) ORDER BY threat_level DESC, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "The columns have different names (`name` and `monster_name`), but the values match, and that's all IN needs.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c3",
+      "title": "Bearers of legend",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Who carries a legendary item? Nest the spell twice if you must."
+        }
+      ],
+      "task": "Return the `name` of every hero who holds at least one item whose `rarity` is `legendary`. Use subqueries, not joins. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE hero_id IN (SELECT hero_id FROM inventory WHERE item_id IN (SELECT item_id FROM items WHERE rarity = 'legendary')) ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Work inside-out: which item_ids are legendary? Which hero_ids hold those items? Which names go with those heroes?",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SELECT hero_id FROM inventory WHERE item_id IN (SELECT item_id FROM items WHERE rarity = 'legendary')`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE hero_id IN (SELECT hero_id FROM inventory WHERE item_id IN (SELECT item_id FROM items WHERE rarity = 'legendary')) ORDER BY name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Subqueries can nest as deep as you need. Read them from the innermost out. Each level narrows the list for the one above.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch7_q2_l2",
+      "title": "NOT IN, and the NULL trap",
+      "body": "`NOT IN` keeps rows whose value is **not** on the list:\n\n```sql\nSELECT name FROM items\nWHERE item_id NOT IN (SELECT item_id FROM inventory);\n```\n\nThat finds items nobody owns. It's the same answer as the anti-join from chapter 6.\n\n**The trap:** if the list contains a **NULL**, `NOT IN` returns **nothing at all**. SQL can't be sure a value is \"not equal to unknown\", so every row fails. Try this in the editor:\n\n```sql\nSELECT name FROM heroes\nWHERE hero_id NOT IN (SELECT mentor_id FROM heroes);\n```\n\nZero rows, because most heroes have a NULL `mentor_id`. The fix is to remove the NULLs from the list:\n\n```sql\nWHERE hero_id NOT IN (SELECT mentor_id FROM heroes WHERE mentor_id IS NOT NULL)\n```\n\n`IN` has no such trap. Only `NOT IN` does.",
+      "examples": [
+        {
+          "sql": "SELECT name, rarity FROM items WHERE item_id NOT IN (SELECT item_id FROM inventory) ORDER BY name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Items no one owns"
+        },
+        {
+          "sql": "SELECT DISTINCT mentor_id FROM heroes ORDER BY mentor_id;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "The mentor list: note the NULL at the end"
+        }
+      ],
+      "excel_bridge": "Power Query's **Left Anti** join. In Excel, `COUNTIF(list, value) = 0`. Excel's COUNTIF ignores blanks, but SQL's NOT IN does not."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c4",
+      "title": "Unclaimed treasures",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which items has no hero ever owned?"
+        }
+      ],
+      "task": "From `items`, return `name` and `rarity` for items whose `item_id` does **not** appear in `inventory`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, rarity FROM items WHERE item_id NOT IN (SELECT item_id FROM inventory) ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The list is every item_id in inventory. You want items *off* the list.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`WHERE item_id NOT IN (SELECT item_id FROM inventory)`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, rarity FROM items WHERE item_id NOT IN (SELECT item_id FROM inventory) ORDER BY name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "inventory.item_id is NOT NULL, so the trap can't spring here.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c5",
+      "title": "Those who teach no one",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes have never taken an apprentice? Mind the dark names."
+        }
+      ],
+      "task": "Return the `name` of every hero whose `hero_id` is **not** anyone's `mentor_id`. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery",
+        "null_handling"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name FROM heroes WHERE hero_id NOT IN (SELECT mentor_id FROM heroes WHERE mentor_id IS NOT NULL) ORDER BY name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Did you get zero rows? Look at what's on the mentor_id list.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Most heroes have a NULL mentor_id. Remove the NULLs inside the subquery.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT name FROM heroes WHERE hero_id NOT IN (SELECT mentor_id FROM heroes WHERE mentor_id IS NOT NULL) ORDER BY name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "One NULL in a NOT IN list makes every comparison unknown, so nothing passes. Filtering out NULLs, or using NOT EXISTS (next quest), avoids it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "NOT\\s+IN\\s*\\(\\s*SELECT\\s+(\\w+\\.)?(mentor_id|guild_id)\\s+FROM\\s+heroes(\\s+AS\\s+\\w+|\\s+\\w+)?\\s*\\)",
+          "message": "Careful: that column contains NULLs. If the list inside NOT IN holds even one NULL, NOT IN returns no rows at all. Add `WHERE ... IS NOT NULL` inside the subquery, or use NOT EXISTS."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c6",
+      "title": "Echo: Lumen's middle ranks",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Sieve Halls, BETWEEN. Find heroes of middling level who belong to a guild whose hall stands in Lumen."
+        }
+      ],
+      "task": "Return `name` and `level` of heroes whose `guild_id` is in the list of guilds with `hall_region` `Lumen`, and whose `level` is **between 10 and 30**. Sort by `level` highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery",
+        "where_in_between"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, level FROM heroes WHERE guild_id IN (SELECT guild_id FROM guilds WHERE hall_region = 'Lumen') AND level BETWEEN 10 AND 30 ORDER BY level DESC, name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "One condition uses a subquery list, the other uses BETWEEN.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`guild_id IN (SELECT guild_id FROM guilds WHERE hall_region = 'Lumen') AND level BETWEEN 10 AND 30`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, level FROM heroes WHERE guild_id IN (SELECT guild_id FROM guilds WHERE hall_region = 'Lumen') AND level BETWEEN 10 AND 30 ORDER BY level DESC, name;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "A subquery condition combines with AND like any other condition.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q2_c7",
+      "title": "Riddle: Lifting the Doubling Curse",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "On the Bridge, joining guilds to heroes doubled every treasury. Now you have the tool to avoid the join entirely. What is the total treasury of guilds that have at least one member?"
+        }
+      ],
+      "task": "Return one number, **total_treasury**: the sum of `treasury_gold` over guilds that have **at least one** hero, each guild counted once.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "in_subquery",
+        "join_fanout"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT SUM(treasury_gold) AS total_treasury FROM guilds WHERE guild_id IN (SELECT guild_id FROM heroes);",
+      "check": {
+        "order_matters": false,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Membership is a yes/no question. It shouldn't multiply rows.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Don't join. Check whether each guild's id is in the heroes table.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT SUM(treasury_gold) AS total_treasury FROM guilds WHERE guild_id IN (SELECT guild_id FROM heroes);`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "IN keeps each guild once, however many members it has, so SUM counts each treasury once. (IN is safe with the NULL guild_ids. Only NOT IN would break.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

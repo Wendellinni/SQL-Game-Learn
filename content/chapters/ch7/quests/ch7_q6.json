@@ -1,0 +1,400 @@
+{
+  "id": "ch7_q6",
+  "chapter_id": "ch7",
+  "title": "The Deepest Crypt",
+  "order": 6,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "scalar_subquery",
+    "in_subquery",
+    "exists",
+    "derived_table"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The last tunnel ends in a crypt cut from black stone. Its walls hold every pattern of the Catacombs, carved one inside another."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Here you must choose your own tools. No one will tell you whether it's IN, EXISTS or a chamber in FROM."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Beyond that door, something old is waiting. It has been waiting a long time."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "You chose well. A subquery is a question you answer on the way to a bigger one."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Rest, then face the door."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch7_q6_l1",
+      "title": "Choosing your tool",
+      "body": "Many questions can be answered several ways. A rough guide:\n\n| You want... | Reach for |\n|---|---|\n| Compare to one overall number | **scalar subquery** |\n| Rows whose key is (not) in another table | **IN / NOT EXISTS** |\n| Compare to the row's own group | **correlated subquery** |\n| Aggregate of an aggregate, or join summaries | **derived table** |\n| Stack or compare two lists | **UNION / INTERSECT / EXCEPT** |\n| Columns from both tables | **JOIN** |\n\nRemember: **IN** and **EXISTS** never multiply rows. **JOIN** can. Prefer **NOT EXISTS** over NOT IN when NULLs might lurk.\n\nA very common interview pattern is \"the row(s) with the top value per group\":\n\n```sql\nSELECT h.name, h.class, h.level\nFROM heroes AS h\nWHERE h.level = (SELECT MAX(h2.level) FROM heroes AS h2 WHERE h2.class = h.class);\n```\n\n(Chapter 8's window functions give another way to do it.)",
+      "examples": [
+        {
+          "sql": "SELECT h.name, h.class, h.level FROM heroes AS h WHERE h.level = (SELECT MAX(h2.level) FROM heroes AS h2 WHERE h2.class = h.class) ORDER BY h.class, h.name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Top of each class"
+        }
+      ],
+      "excel_bridge": "In DAX you'd write the top-per-group question with `CALCULATE(MAX(...), ALLEXCEPT(...))` in a calculated column, then filter. Same idea, row by row."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c1",
+      "title": "Masters of the races",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Who is the highest-level hero of each race?"
+        }
+      ],
+      "task": "Return `name`, `race` and `level` for each hero whose level equals the **highest level in their race**. Sort by `race`, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "exists",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, h.race, h.level FROM heroes AS h WHERE h.level = (SELECT MAX(h2.level) FROM heroes AS h2 WHERE h2.race = h.race) ORDER BY h.race, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Top-per-group: a correlated MAX.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WHERE h.level = (SELECT MAX(h2.level) FROM heroes AS h2 WHERE h2.race = h.race)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT h.name, h.race, h.level FROM heroes AS h WHERE h.level = (SELECT MAX(h2.level) FROM heroes AS h2 WHERE h2.race = h.race) ORDER BY h.race, h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "The inner query finds each race's top level. If two heroes share it, both appear, which is usually what you want.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c2",
+      "title": "The most-tested",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which hero has fought the most encounters? If several tie, name them all."
+        }
+      ],
+      "task": "Return `name` and the encounter count as **encounters** for the hero(es) whose count equals the **highest** count. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "scalar_subquery"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, t.encounters FROM heroes AS h JOIN (SELECT hero_id, COUNT(*) AS encounters FROM encounters GROUP BY hero_id) AS t ON t.hero_id = h.hero_id WHERE t.encounters = (SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM encounters GROUP BY hero_id) AS c) ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You need the counts per hero, and also the maximum of those counts.",
+          "xp_cost": 6
+        },
+        {
+          "text": "The maximum is an aggregate of an aggregate: `(SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM encounters GROUP BY hero_id) AS c)`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "Join heroes to a derived table of counts, then `WHERE t.encounters = (that maximum)`.",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "`ORDER BY ... LIMIT 1` would silently drop a tie. Comparing to the maximum returns every hero who shares it. (Postgres also allows `HAVING COUNT(*) = (SELECT MAX(...) ...)`.)",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c3",
+      "title": "Rich and peopled",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which guilds hold more gold than the average guild *and* actually have members?"
+        }
+      ],
+      "task": "Return `name` and `treasury_gold` of guilds whose treasury is above the average treasury of **all** guilds, and that have at least one hero. Sort by `treasury_gold` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "scalar_subquery",
+        "exists"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT g.name, g.treasury_gold FROM guilds AS g WHERE g.treasury_gold > (SELECT AVG(treasury_gold) FROM guilds) AND EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) ORDER BY g.treasury_gold DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two subquery conditions: one scalar, one EXISTS (or IN).",
+          "xp_cost": 4
+        },
+        {
+          "text": "`g.treasury_gold > (SELECT AVG(treasury_gold) FROM guilds)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... AND EXISTS (SELECT 1 FROM heroes AS h WHERE h.guild_id = g.guild_id) ORDER BY g.treasury_gold DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Different kinds of subqueries mix freely in one WHERE.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c4",
+      "title": "Often fought",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which monsters have been fought more often than the typical fought monster?"
+        }
+      ],
+      "task": "Join `encounters` to `monsters`. Return the monster's `name` and its encounter count as **encounters**, for monsters whose count is **above the average count** among monsters that have been fought. Sort by **encounters** highest first, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "scalar_subquery",
+        "having"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT m.name, COUNT(*) AS encounters FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id GROUP BY m.name HAVING COUNT(*) > (SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM encounters GROUP BY monster_id) AS t) ORDER BY encounters DESC, m.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Group by monster. The threshold is an average of counts, which needs two steps.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`HAVING COUNT(*) > (SELECT AVG(n) FROM (SELECT COUNT(*) AS n FROM encounters GROUP BY monster_id) AS t)`",
+          "xp_cost": 13
+        },
+        {
+          "text": "`SELECT m.name, COUNT(*) AS encounters FROM ... GROUP BY m.name HAVING COUNT(*) > (...) ORDER BY encounters DESC, m.name;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "Subqueries work in HAVING just like in WHERE. Here a derived table lives inside a scalar subquery inside HAVING: three levels down.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c5",
+      "title": "Echo: Long out of the field",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Chronomancer's Tower: whose last battle was long ago? The realm's today is 15 June 2042."
+        }
+      ],
+      "task": "Using a derived table of each hero's latest `fought_on` date, return `name` and that date as **last_fight**, for heroes whose last fight was **more than 120 days** before `DATE '2042-06-15'`. Sort by **last_fight**, then `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "date_arithmetic"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, t.last_fight FROM heroes AS h JOIN (SELECT hero_id, MAX(fought_on) AS last_fight FROM encounters GROUP BY hero_id) AS t ON t.hero_id = h.hero_id WHERE DATE '2042-06-15' - t.last_fight > 120 ORDER BY t.last_fight, h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Inner: MAX(fought_on) per hero. Outer: date subtraction.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Subtracting two DATEs gives a number of days: `DATE '2042-06-15' - t.last_fight`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT h.name, t.last_fight FROM heroes AS h JOIN (SELECT hero_id, MAX(fought_on) AS last_fight FROM encounters GROUP BY hero_id) AS t ON t.hero_id = h.hero_id WHERE DATE '2042-06-15' - t.last_fight > 120 ORDER BY t.last_fight, h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Days since last activity\" is the root of every churn analysis. A derived table gives each customer one latest date to compare.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch7_q6_c6",
+      "title": "Riddle: Hoarders of value",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Which heroes carry goods worth more than the average hero's hoard?"
+        }
+      ],
+      "task": "A hero's hoard is the sum of `base_value * quantity` over their inventory. Return `name` and hoard as **hoard** for heroes whose hoard is **above the average hoard** of heroes who own anything. Sort by **hoard** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "derived_table",
+        "scalar_subquery",
+        "multi_join"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "SELECT h.name, t.hoard FROM heroes AS h JOIN (SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard FROM inventory AS inv JOIN items AS it ON it.item_id = inv.item_id GROUP BY inv.hero_id) AS t ON t.hero_id = h.hero_id WHERE t.hoard > (SELECT AVG(hoard) FROM (SELECT inv.hero_id, SUM(it.base_value * inv.quantity) AS hoard FROM inventory AS inv JOIN items AS it ON it.item_id = inv.item_id GROUP BY inv.hero_id) AS a) ORDER BY t.hoard DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The hoard per hero is a derived table (inventory joined to items, grouped by hero).",
+          "xp_cost": 9
+        },
+        {
+          "text": "The average hoard is the average over that same derived table, so you'll write it twice. Chapter 8's CTEs fix that repetition.",
+          "xp_cost": 18
+        },
+        {
+          "text": "`... JOIN (<hoards>) AS t ON t.hero_id = h.hero_id WHERE t.hoard > (SELECT AVG(hoard) FROM (<hoards>) AS a) ORDER BY t.hoard DESC;`",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Writing the same subquery twice works, but it's clumsy and easy to get out of sync. In the Scrying Pools you'll name it once with WITH and reuse it.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "FROM\\s*\\(\\s*SELECT",
+          "message": "A subquery in FROM needs a name: close the parenthesis and add `AS t` (any name will do)."
+        }
+      ]
+    }
+  ]
+}
