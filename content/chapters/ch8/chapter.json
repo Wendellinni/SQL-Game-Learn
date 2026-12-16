@@ -1,0 +1,41 @@
+{
+  "id": "ch8",
+  "title": "The Scrying Pools",
+  "topic_line": "CTEs & Ranking",
+  "order": 8,
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "Past the Catacombs, the tunnels open into a cavern of silver pools, each one showing a vision of the Archives."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Scrying Pools. Here you'll name your steps, and learn to let each row see the rows around it. The Null Blight hides in tangled queries, and clear sight is the cure."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "The Oracle is silenced. Beyond the pools, a vaulted hall carries every sound back, changed: the Hall of Echoes, where rows remember the rows before them."
+    }
+  ],
+  "skills": [
+    "cte",
+    "cte_chain",
+    "window_basics",
+    "ranking_functions",
+    "top_n_per_group"
+  ],
+  "quest_ids": [
+    "ch8_q1",
+    "ch8_q2",
+    "ch8_q3",
+    "ch8_q4",
+    "ch8_q5"
+  ],
+  "boss_id": "ch8_boss",
+  "dataset_ids": [
+    "realm_v1",
+    "market_v1"
+  ]
+}

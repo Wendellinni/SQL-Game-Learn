@@ -1,0 +1,403 @@
+{
+  "id": "ch8_q3",
+  "chapter_id": "ch8",
+  "title": "The Window Opens",
+  "order": 3,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "window_basics"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "At the center of the cavern lies the largest pool. Lean over it and you see not one row, but every row, and each one can see the others."
+    },
+    {
+      "speaker": "archmage",
+      "text": "GROUP BY folds rows together. Sometimes you want the total *and* every row still standing beside it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "That is a window. It may be the most important spell in the analyst's book."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "A window keeps every row and gives each one a view of its partition. Averages, totals and counts, without folding."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Next, the window learns to rank."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch8_q3_l1",
+      "title": "OVER (): aggregates that don't collapse",
+      "body": "Add `OVER ()` after an aggregate, and it stops collapsing rows. Every row keeps its own values, and the aggregate is shown beside it:\n\n```sql\nSELECT name, level,\n       AVG(level) OVER () AS realm_avg\nFROM heroes;\n```\n\nCompare:\n- `SELECT AVG(level) FROM heroes` → **1 row**.\n- `SELECT name, AVG(level) OVER () FROM heroes` → **30 rows**, each showing the same average.\n\nThe empty `()` means the window is **all rows**. You can then do math with it: `level - AVG(level) OVER ()`.",
+      "examples": [
+        {
+          "sql": "SELECT name, level, ROUND(AVG(level) OVER (), 1) AS realm_avg FROM heroes ORDER BY name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Every row keeps its place"
+        },
+        {
+          "sql": "SELECT name, base_value, SUM(base_value) OVER () AS all_items FROM items ORDER BY base_value DESC LIMIT 6;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "A grand total on each row"
+        }
+      ],
+      "excel_bridge": "This is the DAX trick `CALCULATE(AVERAGE(...), ALL(Table))` in a calculated column, or an Excel column where every row has `=AVERAGE($B$2:$B$31)`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c1",
+      "title": "Each against all",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show every hero beside the realm's average level, and their distance from it."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `level`, the average level of all heroes rounded to 1 decimal as **realm_avg**, and `level` minus that average, rounded to 1 decimal, as **diff**. Use window functions. Sort by **diff** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, level, ROUND(AVG(level) OVER (), 1) AS realm_avg, ROUND(level - AVG(level) OVER (), 1) AS diff FROM heroes ORDER BY diff DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`AVG(level) OVER ()` gives the realm average on every row.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ROUND(level - AVG(level) OVER (), 1) AS diff`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, level, ROUND(AVG(level) OVER (), 1) AS realm_avg, ROUND(level - AVG(level) OVER (), 1) AS diff FROM heroes ORDER BY diff DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "In the Catacombs this needed a scalar subquery. A window does it inline, and it gets far more powerful once you add PARTITION BY.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c2",
+      "title": "Share of the Archives' worth",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "What share of all item value does each item hold?"
+        }
+      ],
+      "task": "From `items`, return `name`, `base_value` and its share of the total `base_value` of all items as a percentage rounded to 1 decimal, **pct**. Sort by `base_value` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, base_value, ROUND(100.0 * base_value / SUM(base_value) OVER (), 1) AS pct FROM items ORDER BY base_value DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The total is `SUM(base_value) OVER ()`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ROUND(100.0 * base_value / SUM(base_value) OVER (), 1) AS pct`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, base_value, ROUND(100.0 * base_value / SUM(base_value) OVER (), 1) AS pct FROM items ORDER BY base_value DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Share of total in one line. This is the pattern behind every \"% of total\" column.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "lesson",
+      "id": "ch8_q3_l2",
+      "title": "PARTITION BY",
+      "body": "`PARTITION BY` splits the window into groups, much like GROUP BY, but **without collapsing** rows:\n\n```sql\nSELECT name, class, level,\n       AVG(level) OVER (PARTITION BY class) AS class_avg\nFROM heroes;\n```\n\nEach hero sees the average of **their own class**. Every row stays.\n\n**Order of operations:** windows are computed **after** WHERE, GROUP BY and HAVING. So you **can't** use a window function in WHERE. To filter on one, compute it in a CTE first:\n\n```sql\nWITH x AS (\n  SELECT name, class, level, AVG(level) OVER (PARTITION BY class) AS class_avg\n  FROM heroes\n)\nSELECT * FROM x WHERE level > class_avg;\n```",
+      "examples": [
+        {
+          "sql": "SELECT name, class, level, ROUND(AVG(level) OVER (PARTITION BY class), 1) AS class_avg FROM heroes ORDER BY class, name;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Each hero beside their class average"
+        },
+        {
+          "sql": "SELECT name, class, COUNT(*) OVER (PARTITION BY class) AS classmates FROM heroes ORDER BY class, name LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Group sizes on every row"
+        }
+      ],
+      "excel_bridge": "This is `CALCULATE(AVERAGE(Heroes[level]), ALLEXCEPT(Heroes, Heroes[class]))` in DAX: the average for the current row's group. In Excel, `AVERAGEIFS(level, class, [@class])`."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c3",
+      "title": "Kin of a class",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Show each hero beside the average and the top level of their class."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `class`, `level`, the class average level rounded to 1 decimal as **class_avg**, and the class's highest level as **class_max**. Sort by `class`, then `level` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, class, level, ROUND(AVG(level) OVER (PARTITION BY class), 1) AS class_avg, MAX(level) OVER (PARTITION BY class) AS class_max FROM heroes ORDER BY class, level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Two windows, both `OVER (PARTITION BY class)`.",
+          "xp_cost": 3
+        },
+        {
+          "text": "`ROUND(AVG(level) OVER (PARTITION BY class), 1) AS class_avg, MAX(level) OVER (PARTITION BY class) AS class_max`",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, class, level, ROUND(AVG(level) OVER (PARTITION BY class), 1) AS class_avg, MAX(level) OVER (PARTITION BY class) AS class_max FROM heroes ORDER BY class, level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Any aggregate can be a window: SUM, AVG, MIN, MAX, COUNT.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c4",
+      "title": "The Flask's ledger",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each sale at The Gilded Flask, show its revenue and its share of that merchant's revenue."
+        }
+      ],
+      "task": "From `market_sales` where `merchant` is `The Gilded Flask`, return `sale_id`, **revenue** (`quantity * unit_price`), and **pct**: revenue as a percentage of the merchant's total revenue, rounded to 1 decimal. Sort by `sale_id`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT sale_id, quantity * unit_price AS revenue, ROUND(100.0 * quantity * unit_price / SUM(quantity * unit_price) OVER (PARTITION BY merchant), 1) AS pct FROM market_sales WHERE merchant = 'The Gilded Flask' ORDER BY sale_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "The window runs after WHERE, so it only sees the Flask's sales.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`SUM(quantity * unit_price) OVER (PARTITION BY merchant)` is the merchant's total. Here `OVER ()` gives the same, since only one merchant is left.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`SELECT sale_id, quantity * unit_price AS revenue, ROUND(100.0 * quantity * unit_price / SUM(quantity * unit_price) OVER (PARTITION BY merchant), 1) AS pct FROM market_sales WHERE merchant = 'The Gilded Flask' ORDER BY sale_id;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "WHERE filters first, then the window sees what's left. That's why the shares add up to 100.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c5",
+      "title": "Above their kind, by window",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "The Catacombs' riddle again: heroes above their class average. This time with a window, and no correlated subquery."
+        }
+      ],
+      "task": "In a CTE, compute each hero's `name`, `class`, `level` and class average as **class_avg**. Then return `name`, `class` and `level` for heroes whose level is above **class_avg**. Sort by `class`, then `level` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH x AS (SELECT name, class, level, AVG(level) OVER (PARTITION BY class) AS class_avg FROM heroes) SELECT name, class, level FROM x WHERE level > class_avg ORDER BY class, level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "You can't put a window in WHERE. Compute it in a CTE first.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`WITH x AS (SELECT name, class, level, AVG(level) OVER (PARTITION BY class) AS class_avg FROM heroes)`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`... SELECT name, class, level FROM x WHERE level > class_avg ORDER BY class, level DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Window in a CTE, filter outside. You'll use this pattern constantly, and it's how top-N-per-group works too.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q3_c6",
+      "title": "Riddle: Windows over groups",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Counting House: count encounters per monster kind. Then give each kind's share of all encounters, in the same query, with no subquery."
+        }
+      ],
+      "task": "Join `encounters` to `monsters`. Return `kind`, the count as **encounters**, and **pct**: that count as a percentage of all encounters, rounded to 1 decimal. Sort by **encounters** highest first, then `kind`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics",
+        "group_by"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "SELECT m.kind, COUNT(*) AS encounters, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id GROUP BY m.kind ORDER BY encounters DESC, m.kind;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Windows run *after* GROUP BY, so a window can see the grouped counts.",
+          "xp_cost": 6
+        },
+        {
+          "text": "The total of the group counts is `SUM(COUNT(*)) OVER ()`.",
+          "xp_cost": 13
+        },
+        {
+          "text": "`SELECT m.kind, COUNT(*) AS encounters, ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 1) AS pct FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id GROUP BY m.kind ORDER BY encounters DESC, m.kind;`",
+          "xp_cost": 20
+        }
+      ],
+      "reveal": {
+        "explanation": "`SUM(COUNT(*)) OVER ()` looks odd, but it reads cleanly: the inner COUNT is per group, and the outer SUM window adds those group counts together.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": []
+    }
+  ]
+}

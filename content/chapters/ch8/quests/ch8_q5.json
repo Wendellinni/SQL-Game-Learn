@@ -1,0 +1,421 @@
+{
+  "id": "ch8_q5",
+  "chapter_id": "ch8",
+  "title": "The Champions of Each Guild",
+  "order": 5,
+  "estimated_minutes": 30,
+  "skills_taught": [
+    "top_n_per_group"
+  ],
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The last pool shows many small pictures at once, one for each guild, and in each picture a few heroes stand forward."
+    },
+    {
+      "speaker": "archmage",
+      "text": "\"The top three per category.\" \"The most recent order per customer.\" These questions have one answer shape, and you're about to learn it."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Rank inside each group. Keep the ranks you want."
+    }
+  ],
+  "outro_story": [
+    {
+      "speaker": "archmage",
+      "text": "Rank in a CTE, then filter. Top-N per group, latest row per key, and quartiles too."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Oracle waits at the deepest pool. It sees every rank."
+    }
+  ],
+  "steps": [
+    {
+      "kind": "lesson",
+      "id": "ch8_q5_l1",
+      "title": "Top N per group",
+      "body": "The recipe:\n\n1. In a CTE, number the rows **within each group** with `ROW_NUMBER() OVER (PARTITION BY group ORDER BY measure DESC, tiebreaker)`.\n2. Outside, keep `WHERE rn <= N`.\n\n```sql\nWITH ranked AS (\n  SELECT name, class, level,\n    ROW_NUMBER() OVER (PARTITION BY class ORDER BY level DESC, name) AS rn\n  FROM heroes\n)\nSELECT class, name, level\nFROM ranked\nWHERE rn <= 2;\n```\n\nThat's the top 2 heroes of every class. Use `ROW_NUMBER` for **exactly N** rows per group. Use `RANK` or `DENSE_RANK` if tied rows should all be included.",
+      "examples": [
+        {
+          "sql": "WITH ranked AS (SELECT name, class, level, ROW_NUMBER() OVER (PARTITION BY class ORDER BY level DESC, name) AS rn FROM heroes) SELECT class, name, level FROM ranked WHERE rn <= 2 ORDER BY class, level DESC;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Top 2 per class"
+        }
+      ],
+      "excel_bridge": "In Power Query you'd Group By class with *All Rows*, add an index column inside each table, then filter. In DAX, `TOPN` inside a `GENERATE`. SQL's version is shorter."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c1",
+      "title": "Each guild's first blade",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Name the highest-level member of each guild."
+        }
+      ],
+      "task": "Return the guild's name as **guild**, the hero's name as **hero**, and `level`, for the highest-level hero in each guild. Sort by **guild**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "inner_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT h.name, h.level, h.guild_id, ROW_NUMBER() OVER (PARTITION BY h.guild_id ORDER BY h.level DESC, h.name) AS rn FROM heroes AS h WHERE h.guild_id IS NOT NULL) SELECT g.name AS guild, r.name AS hero, r.level FROM ranked AS r JOIN guilds AS g ON g.guild_id = r.guild_id WHERE r.rn = 1 ORDER BY guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Number heroes within each guild_id, highest level first.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROW_NUMBER() OVER (PARTITION BY h.guild_id ORDER BY h.level DESC, h.name) AS rn`, then keep `rn = 1`.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH ranked AS (...) SELECT g.name AS guild, r.name AS hero, r.level FROM ranked AS r JOIN guilds AS g ON g.guild_id = r.guild_id WHERE r.rn = 1 ORDER BY guild;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Top-1 per group is the simplest form. The CTE ranks, and the outer query filters and adds names.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c2",
+      "title": "Each merchant's two best sales",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each merchant, their two biggest sales by revenue."
+        }
+      ],
+      "task": "From `market_sales`, return `merchant`, `sale_id` and **revenue** (`quantity * unit_price`) for each merchant's top 2 sales by revenue (ties broken by lower `sale_id`). Sort by `merchant`, then **revenue** highest first.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT merchant, sale_id, quantity * unit_price AS revenue, ROW_NUMBER() OVER (PARTITION BY merchant ORDER BY quantity * unit_price DESC, sale_id) AS rn FROM market_sales) SELECT merchant, sale_id, revenue FROM ranked WHERE rn <= 2 ORDER BY merchant, revenue DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Partition by merchant, order by revenue descending, then sale_id.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROW_NUMBER() OVER (PARTITION BY merchant ORDER BY quantity * unit_price DESC, sale_id) AS rn`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH ranked AS (...) SELECT merchant, sale_id, revenue FROM ranked WHERE rn <= 2 ORDER BY merchant, revenue DESC;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "\"Top N per group\" is one of the most-asked interview patterns. This is the standard answer.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "lesson",
+      "id": "ch8_q5_l2",
+      "title": "Latest row per key, and NTILE",
+      "body": "**Deduplicating** is the same recipe. To keep only each hero's **most recent** encounter:\n\n```sql\nWITH ranked AS (\n  SELECT e.*,\n    ROW_NUMBER() OVER (PARTITION BY hero_id ORDER BY fought_on DESC, encounter_id DESC) AS rn\n  FROM encounters AS e\n)\nSELECT * FROM ranked WHERE rn = 1;\n```\n\nThe tiebreaker matters. Two encounters on the same day need a rule for which counts as latest.\n\n**NTILE(n)** splits ordered rows into `n` buckets of (nearly) equal size, like quartiles:\n\n```sql\nSELECT name, level, NTILE(4) OVER (ORDER BY level DESC) AS quartile\nFROM heroes;\n```",
+      "examples": [
+        {
+          "sql": "WITH ranked AS (SELECT hero_id, fought_on, outcome, ROW_NUMBER() OVER (PARTITION BY hero_id ORDER BY fought_on DESC, encounter_id DESC) AS rn FROM encounters) SELECT hero_id, fought_on, outcome FROM ranked WHERE rn = 1 ORDER BY hero_id LIMIT 8;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Latest encounter per hero"
+        },
+        {
+          "sql": "SELECT name, level, NTILE(4) OVER (ORDER BY level DESC) AS quartile FROM heroes ORDER BY level DESC LIMIT 10;",
+          "dataset_id": "realm_v1",
+          "runnable": true,
+          "caption": "Quartiles"
+        }
+      ],
+      "excel_bridge": "Removing duplicates while keeping the newest row is a classic Power Query job: sort descending, then Remove Duplicates. That relies on a buffer trick to keep the sort. ROW_NUMBER makes the rule explicit."
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c3",
+      "title": "Last seen in battle",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For every hero who has fought, their most recent encounter and how it ended."
+        }
+      ],
+      "task": "Return each fighting hero's `name`, the date of their latest encounter as **last_fight**, and its `outcome`. If two encounters share a date, the higher `encounter_id` is the later one. Sort by `name`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "inner_join"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT hero_id, fought_on, outcome, ROW_NUMBER() OVER (PARTITION BY hero_id ORDER BY fought_on DESC, encounter_id DESC) AS rn FROM encounters) SELECT h.name, r.fought_on AS last_fight, r.outcome FROM ranked AS r JOIN heroes AS h ON h.hero_id = r.hero_id WHERE r.rn = 1 ORDER BY h.name;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Partition by hero_id, order by date descending, then encounter_id descending.",
+          "xp_cost": 4
+        },
+        {
+          "text": "Keep `rn = 1`, then join heroes for the name.",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH ranked AS (SELECT hero_id, fought_on, outcome, ROW_NUMBER() OVER (PARTITION BY hero_id ORDER BY fought_on DESC, encounter_id DESC) AS rn FROM encounters) SELECT h.name, r.fought_on AS last_fight, r.outcome FROM ranked AS r JOIN heroes AS h ON h.hero_id = r.hero_id WHERE r.rn = 1 ORDER BY h.name;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "MAX(fought_on) gives the date, but not the outcome that goes with it. ROW_NUMBER keeps the whole row.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c4",
+      "title": "Quarters of might",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "Split the heroes into four bands by level."
+        }
+      ],
+      "task": "From `heroes`, return `name`, `level` and **quartile** = `NTILE(4)` ordered by `level` highest first. Sort by `level` highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "ranking_functions"
+      ],
+      "difficulty": 2,
+      "mode": "query",
+      "solution_sql": "SELECT name, level, NTILE(4) OVER (ORDER BY level DESC) AS quartile FROM heroes ORDER BY level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "`NTILE(4) OVER (ORDER BY level DESC)`",
+          "xp_cost": 3
+        },
+        {
+          "text": "30 heroes don't split evenly into 4. NTILE gives the first buckets one extra row.",
+          "xp_cost": 6
+        },
+        {
+          "text": "`SELECT name, level, NTILE(4) OVER (ORDER BY level DESC) AS quartile FROM heroes ORDER BY level DESC;`",
+          "xp_cost": 9
+        }
+      ],
+      "reveal": {
+        "explanation": "Quartile 1 is the top band. With 30 rows, the buckets have 8, 8, 7 and 7 heroes.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 30,
+        "wrong_attempt_penalty": 3,
+        "min": 6
+      },
+      "style_checks": [],
+      "feedback": []
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c5",
+      "title": "Echo: Each guild's first purchase",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "From the Sieve Halls, NULLs. For each guild that has bought at the market, its first purchase. Sales with no buyer guild don't count."
+        }
+      ],
+      "task": "From `market_sales`, for rows where `buyer_guild` is **not NULL**, return `buyer_guild`, `item_name` and `sold_at` of each guild's **earliest** sale. Sort by `buyer_guild`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "null_handling"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT buyer_guild, item_name, sold_at, ROW_NUMBER() OVER (PARTITION BY buyer_guild ORDER BY sold_at, sale_id) AS rn FROM market_sales WHERE buyer_guild IS NOT NULL) SELECT buyer_guild, item_name, sold_at FROM ranked WHERE rn = 1 ORDER BY buyer_guild;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Filter out NULL buyer_guild inside the CTE, before ranking.",
+          "xp_cost": 4
+        },
+        {
+          "text": "`ROW_NUMBER() OVER (PARTITION BY buyer_guild ORDER BY sold_at, sale_id) AS rn`",
+          "xp_cost": 9
+        },
+        {
+          "text": "`WITH ranked AS (... WHERE buyer_guild IS NOT NULL) SELECT buyer_guild, item_name, sold_at FROM ranked WHERE rn = 1 ORDER BY buyer_guild;`",
+          "xp_cost": 14
+        }
+      ],
+      "reveal": {
+        "explanation": "Without the NULL filter, all the anonymous sales would form their own partition and show up as a \"guild\".",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_q5_c6",
+      "title": "Riddle: Bane of each kind",
+      "story": [
+        {
+          "speaker": "archmage",
+          "text": "For each kind of monster: which hero has dealt it the most total damage?"
+        }
+      ],
+      "task": "Total `damage_dealt` per hero per monster `kind`. Then for each `kind`, return `kind`, the top hero's name as **hero** and their total as **damage** (ties broken by hero name, A first). Sort by `kind`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "cte_chain",
+        "group_by_multi"
+      ],
+      "difficulty": 5,
+      "mode": "query",
+      "solution_sql": "WITH totals AS (SELECT m.kind, e.hero_id, SUM(e.damage_dealt) AS damage FROM encounters AS e JOIN monsters AS m ON m.monster_id = e.monster_id GROUP BY m.kind, e.hero_id), ranked AS (SELECT t.kind, h.name, t.damage, ROW_NUMBER() OVER (PARTITION BY t.kind ORDER BY t.damage DESC, h.name) AS rn FROM totals AS t JOIN heroes AS h ON h.hero_id = t.hero_id) SELECT kind, name AS hero, damage FROM ranked WHERE rn = 1 ORDER BY kind;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [
+        {
+          "text": "Step 1: GROUP BY kind and hero to get totals.",
+          "xp_cost": 9
+        },
+        {
+          "text": "Step 2: join heroes for names, and ROW_NUMBER within each kind by damage descending, then name.",
+          "xp_cost": 18
+        },
+        {
+          "text": "Step 3: keep `rn = 1`.",
+          "xp_cost": 27
+        }
+      ],
+      "reveal": {
+        "explanation": "Aggregate, then rank, then filter: three named steps. That's the shape of most \"best X per Y\" questions.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 90,
+        "wrong_attempt_penalty": 9,
+        "min": 18
+      },
+      "style_checks": [],
+      "feedback": [
+        {
+          "match": "WHERE[^;]*\\bOVER\\s*\\(",
+          "message": "Window functions can't go in WHERE, because WHERE runs before windows are computed. Compute the window in a CTE first, then filter the CTE."
+        }
+      ]
+    }
+  ]
+}

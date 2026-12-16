@@ -1,0 +1,306 @@
+{
+  "id": "ch8_boss",
+  "chapter_id": "ch8",
+  "title": "The Oracle of Ranks",
+  "intro_story": [
+    {
+      "speaker": "narrator",
+      "text": "The deepest pool does not reflect you. It reflects everyone, in order, and at the bottom of the order something with a hundred eyes looks back."
+    },
+    {
+      "speaker": "oracle",
+      "text": "I SEE EVERY ROW AND WHERE IT STANDS. DO YOU?"
+    },
+    {
+      "speaker": "archmage",
+      "text": "No hints. Name your steps. Mind your tiebreakers."
+    }
+  ],
+  "victory_story": [
+    {
+      "speaker": "narrator",
+      "text": "The hundred eyes close one by one, from the highest rank to the lowest."
+    },
+    {
+      "speaker": "oracle",
+      "text": "YOUR ORDER IS TRUE."
+    },
+    {
+      "speaker": "archmage",
+      "text": "The Pools are clear. The Proving Grounds open their Silver trials to you. Ahead, a long hall where every sound returns: the Hall of Echoes."
+    }
+  ],
+  "defeat_story": [
+    {
+      "speaker": "oracle",
+      "text": "A RANK OUT OF PLACE. A TIE UNBROKEN."
+    },
+    {
+      "speaker": "archmage",
+      "text": "Check what's inside each OVER. And remember: no window in WHERE."
+    }
+  ],
+  "hints_allowed": false,
+  "pass_rule": {
+    "must_solve": "all"
+  },
+  "boss_hp": 100,
+  "xp_bonus_on_victory": 350,
+  "badge": {
+    "id": "badge_ch8",
+    "name": "Seer of Ranks",
+    "description": "Read the Scrying Pools and outstared the Oracle of Ranks."
+  },
+  "challenges": [
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c1",
+      "title": "Strong banners",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "THE GUILDS WHOSE MEMBERS' AVERAGE LEVEL EXCEEDS THE REALM'S."
+        }
+      ],
+      "task": "With a CTE of average member level per guild, return the guild's name as **guild** and that average rounded to 1 decimal as **avg_level**, for guilds whose average is above the average level of all heroes. Sort by **avg_level** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "scalar_subquery"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH g_avg AS (SELECT guild_id, AVG(level) AS avg_level FROM heroes WHERE guild_id IS NOT NULL GROUP BY guild_id) SELECT g.name AS guild, ROUND(ga.avg_level, 1) AS avg_level FROM g_avg AS ga JOIN guilds AS g ON g.guild_id = ga.guild_id WHERE ga.avg_level > (SELECT AVG(level) FROM heroes) ORDER BY avg_level DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A CTE compared to a realm-wide average.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c2",
+      "title": "Months, ranked",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "EVERY MONTH OF THE MARKET, AND ITS RANK BY COIN."
+        }
+      ],
+      "task": "From `market_sales`, return each **month** (`TO_CHAR(sold_at, 'YYYY-MM')`), its **revenue** (`SUM(quantity * unit_price)`) and **revenue_rank** (`RANK()` by revenue, highest first). Sort by **revenue_rank**.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "cte",
+        "ranking_functions"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH monthly AS (SELECT TO_CHAR(sold_at, 'YYYY-MM') AS month, SUM(quantity * unit_price) AS revenue FROM market_sales GROUP BY TO_CHAR(sold_at, 'YYYY-MM')) SELECT month, revenue, RANK() OVER (ORDER BY revenue DESC) AS revenue_rank FROM monthly ORDER BY revenue_rank;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Aggregate in a CTE, then rank.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c3",
+      "title": "Distance from the top",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "EACH GUILDED HERO, AND HOW FAR BELOW THEIR GUILD'S STRONGEST THEY STAND."
+        }
+      ],
+      "task": "For heroes with a guild, return `name`, `guild_id`, `level` and **gap** = the highest level in their guild minus their level. Sort by `guild_id`, then **gap**.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "window_basics"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "SELECT name, guild_id, level, MAX(level) OVER (PARTITION BY guild_id) - level AS gap FROM heroes WHERE guild_id IS NOT NULL ORDER BY guild_id, gap;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "A partitioned MAX, minus the row's own value.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c4",
+      "title": "The five fiercest blows",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "THE STRIKES WHOSE DAMAGE RANKS IN THE TOP FIVE DISTINCT VALUES. ALL OF THEM."
+        }
+      ],
+      "task": "From `encounters`, return `encounter_id`, `damage_dealt` and **damage_rank** (`DENSE_RANK()` by damage, highest first), for rows with **damage_rank** 5 or better. Sort by **damage_rank**, then `encounter_id`.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "ranking_functions",
+        "cte"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT encounter_id, damage_dealt, DENSE_RANK() OVER (ORDER BY damage_dealt DESC) AS damage_rank FROM encounters) SELECT encounter_id, damage_dealt, damage_rank FROM ranked WHERE damage_rank <= 5 ORDER BY damage_rank, encounter_id;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "DENSE_RANK keeps every tied strike within the top five values.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c5",
+      "title": "Two champions per calling",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "FOR EACH CLASS, THE TWO HEROES WITH THE GREATEST TOTAL DAMAGE."
+        }
+      ],
+      "task": "Total `damage_dealt` per hero. For each `class`, return `class`, `name` and total as **damage** for the top 2 heroes (ties broken by name, A first). Sort by `class`, then **damage** highest first.",
+      "dataset_id": "realm_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group",
+        "cte_chain"
+      ],
+      "difficulty": 4,
+      "mode": "query",
+      "solution_sql": "WITH totals AS (SELECT h.name, h.class, SUM(e.damage_dealt) AS damage FROM encounters AS e JOIN heroes AS h ON h.hero_id = e.hero_id GROUP BY h.name, h.class), ranked AS (SELECT class, name, damage, ROW_NUMBER() OVER (PARTITION BY class ORDER BY damage DESC, name) AS rn FROM totals) SELECT class, name, damage FROM ranked WHERE rn <= 2 ORDER BY class, damage DESC;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": true,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Aggregate, rank within class, keep the top two.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 65,
+        "wrong_attempt_penalty": 6,
+        "min": 13
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 20
+    },
+    {
+      "kind": "challenge",
+      "id": "ch8_boss_c6",
+      "title": "The latest word",
+      "story": [
+        {
+          "speaker": "oracle",
+          "text": "LAST. EACH MERCHANT'S MOST RECENT SALE."
+        }
+      ],
+      "task": "From `market_sales`, return `merchant`, `item_name` and `sold_at` of each merchant's latest sale (ties broken by the higher `sale_id`). Sort by `merchant`.",
+      "dataset_id": "market_v1",
+      "setup_sql": null,
+      "starter_sql": "",
+      "skills": [
+        "top_n_per_group"
+      ],
+      "difficulty": 3,
+      "mode": "query",
+      "solution_sql": "WITH ranked AS (SELECT merchant, item_name, sold_at, ROW_NUMBER() OVER (PARTITION BY merchant ORDER BY sold_at DESC, sale_id DESC) AS rn FROM market_sales) SELECT merchant, item_name, sold_at FROM ranked WHERE rn = 1 ORDER BY merchant;",
+      "check": {
+        "order_matters": true,
+        "column_names_matter": false,
+        "column_order_matters": true,
+        "numeric_tolerance": 0.001,
+        "verify_sql": null
+      },
+      "hints": [],
+      "reveal": {
+        "explanation": "Latest row per key with ROW_NUMBER.",
+        "xp_cost": "all"
+      },
+      "xp": {
+        "base": 45,
+        "wrong_attempt_penalty": 4,
+        "min": 9
+      },
+      "style_checks": [],
+      "feedback": [],
+      "damage": 15
+    }
+  ]
+}

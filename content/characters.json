@@ -58,5 +58,11 @@
     "name": "The Nested Revenant",
     "portrait": "boss_ch7",
     "role": "Boss, chapter 7"
+  },
+  {
+    "id": "oracle",
+    "name": "The Oracle of Ranks",
+    "portrait": "boss_ch8",
+    "role": "Boss, chapter 8"
   }
 ]
